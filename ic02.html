@@ -1633,34 +1633,48 @@
         </div>
 
         <!-- View 1: Concentric 3-Layer Reality Model (Fig 2-2) -->
-        <div id="s7RingsPanel" class="tech-card reveal d3" style="flex:1;display:flex;flex-direction:column;justify-content:space-between;" data-no-swipe="true">
-          <svg id="s7RingsSvg" viewBox="0 0 320 162" style="width:100%;height:156px;display:block;">
-            <!-- Outer: Code Layer -->
-            <circle class="s7-ring" data-ring="code" cx="160" cy="81" r="74" fill="rgba(0,184,217,0.06)" stroke="#38E8FF" stroke-width="1.4" stroke-dasharray="5 4" style="cursor:pointer;"/>
-            <!-- Middle: Intermediate -->
-            <circle class="s7-ring" data-ring="mid" cx="160" cy="81" r="50" fill="rgba(226,183,110,0.08)" stroke="#E2B76E" stroke-width="1.5" style="cursor:pointer;"/>
-            <!-- Inner: Render Layer -->
-            <circle class="s7-ring" data-ring="render" cx="160" cy="81" r="27" fill="rgba(217,56,44,0.16)" stroke="#FF6B35" stroke-width="1.6" style="cursor:pointer;"/>
-            <!-- Traversing Holographic / Probability Wave -->
-            <path d="M 14 81 Q 50 56, 86 81 T 158 81 T 230 81 T 306 81" fill="none" stroke="#FF6B35" stroke-width="1.6" opacity="0.85" style="pointer-events:none;"/>
-            <text x="160" y="21" text-anchor="middle" fill="#38E8FF" font-size="9.5" font-family="serif" style="pointer-events:none;">高维信息场（代码层 · ∞密度）</text>
-            <text x="160" y="45" text-anchor="middle" fill="#E2B76E" font-size="9" font-family="serif" style="pointer-events:none;">中间维度（叠加态/信道）</text>
-            <text x="160" y="84" text-anchor="middle" fill="#FFF" font-size="9.5" font-family="serif" font-weight="700" style="pointer-events:none;">渲染层</text>
-            <text x="275" y="68" text-anchor="middle" fill="#FF6B35" font-size="8.5" font-family="serif" style="pointer-events:none;">全息/概率波</text>
-          </svg>
-          <div id="s7RingReadout" style="padding:7px 9px;border-radius:9px;background:rgba(5,12,20,0.86);border:1px solid rgba(56,232,255,0.28);font-size:11.5px;line-height:1.48;color:var(--ink);">
+        <div id="s7RingsPanel" class="tech-card reveal d3" style="flex:1;display:flex;flex-direction:column;justify-content:space-between;min-height:0;" data-no-swipe="true">
+          <div style="flex:1;display:flex;align-items:center;justify-content:center;min-height:230px;padding:10px 4px;">
+            <svg id="s7RingsSvg" viewBox="0 0 340 260" style="width:100%;max-width:330px;height:auto;max-height:256px;display:block;overflow:visible;">
+              <defs>
+                <filter id="s7WaveGlow" x="-20%" y="-20%" width="140%" height="140%">
+                  <feGaussianBlur stdDeviation="2.5" result="blur"/>
+                  <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+                </filter>
+              </defs>
+              <!-- Outer: Code Layer (r=102, plenty of top/bottom margin in 260px height) -->
+              <circle class="s7-ring" data-ring="code" cx="170" cy="130" r="102" fill="rgba(0,184,217,0.06)" stroke="#38E8FF" stroke-width="1.5" stroke-dasharray="6 4" style="cursor:pointer;"/>
+              <!-- Middle: Intermediate Dimension -->
+              <circle class="s7-ring" data-ring="mid" cx="170" cy="130" r="68" fill="rgba(226,183,110,0.08)" stroke="#E2B76E" stroke-width="1.6" style="cursor:pointer;"/>
+              <!-- Inner: Render Layer -->
+              <circle class="s7-ring" data-ring="render" cx="170" cy="130" r="36" fill="rgba(217,56,44,0.18)" stroke="#FF6B35" stroke-width="1.8" style="cursor:pointer;"/>
+
+              <!-- Animated Traversing Holographic / Probability Wave -->
+              <path id="s7OscWave" d="M 18 130 Q 56 102, 94 130 T 170 130 T 246 130 T 322 130" fill="none" stroke="#FF6B35" stroke-width="1.8" opacity="0.88" filter="url(#s7WaveGlow)" style="pointer-events:none;"/>
+
+              <!-- Cleanly spaced labels inside each ring -->
+              <text x="170" y="48" text-anchor="middle" fill="#38E8FF" font-size="10.5" font-family="serif" style="pointer-events:none;">高维信息场（代码层 · ∞密度）</text>
+              <text x="170" y="82" text-anchor="middle" fill="#E2B76E" font-size="10" font-family="serif" style="pointer-events:none;">中间维度（叠加态 / 信道）</text>
+              <text x="170" y="134" text-anchor="middle" fill="#FFF" font-size="11" font-family="serif" font-weight="700" style="pointer-events:none;">渲染层</text>
+              <text x="170" y="218" text-anchor="middle" fill="rgba(143,168,184,0.85)" font-size="9.5" font-family="serif" style="pointer-events:none;">点击任意同心环查看解析</text>
+              <text x="292" y="114" text-anchor="middle" fill="#FF6B35" font-size="9" font-family="serif" style="pointer-events:none;">全息/概率波</text>
+            </svg>
+          </div>
+          <div id="s7RingReadout" style="padding:8px 10px;border-radius:9px;background:rgba(5,12,20,0.88);border:1px solid rgba(56,232,255,0.28);font-size:11.5px;line-height:1.48;color:var(--ink);flex-shrink:0;">
             点击同心环查看：<strong style="color:var(--cyan);">高维代码层</strong>存储所有过去未来可能，无线性时间；借全息波将信息逐帧投影至物质渲染层。
           </div>
         </div>
 
-        <!-- View 2: Quantum Trajectory Tree (Fig 2-3) -->
-        <div id="s7TreePanel" class="tech-card" style="display:none;flex:1;flex-direction:column;justify-content:space-between;" data-no-swipe="true">
-          <div style="display:flex;justify-content:space-between;align-items:center;font-size:10.5px;">
-            <span style="font-family:var(--font-serif);color:var(--cyan);">选择触发帧坍塌 · 生长平行时空切片</span>
-            <span id="s7FrameCounter" style="font-family:var(--font-mono);color:var(--gold);">当前帧: T₀</span>
+        <!-- View 2: Quantum Trajectory Tree (Fig 2-3) — Enlarged Viewport, Full 5-Level Visibility -->
+        <div id="s7TreePanel" class="tech-card" style="display:none;flex:1;flex-direction:column;justify-content:space-between;min-height:0;" data-no-swipe="true">
+          <div style="display:flex;justify-content:space-between;align-items:center;font-size:10.5px;flex-shrink:0;">
+            <span style="font-family:var(--font-serif);color:var(--cyan);">选择触发帧坍塌 · 自底向上生长时空切片</span>
+            <span id="s7FrameCounter" style="font-family:var(--font-mono);color:var(--gold);">帧深度 0/5</span>
           </div>
-          <svg id="s7TreeSvg" viewBox="0 0 320 132" style="width:100%;height:126px;background:rgba(4,10,16,0.85);border-radius:9px;border:1px solid rgba(56,232,255,0.18);margin:5px 0;"></svg>
-          <div style="display:grid;grid-template-columns:1fr 1fr 56px;gap:6px;">
+          <div style="flex:1;min-height:256px;display:flex;align-items:center;justify-content:center;margin:6px 0;background:rgba(4,10,16,0.9);border-radius:11px;border:1px solid rgba(56,232,255,0.22);overflow:hidden;">
+            <svg id="s7TreeSvg" viewBox="0 0 320 270" style="width:100%;height:100%;max-height:286px;display:block;"></svg>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr 56px;gap:6px;flex-shrink:0;">
             <button class="rune-pill active-cyan" id="btnBranchA" style="height:34px;justify-content:center;border-radius:9px;">↖ 抬左手 (A帧)</button>
             <button class="rune-pill active-crimson" id="btnBranchB" style="height:34px;justify-content:center;border-radius:9px;">↗ 抬右手 (B帧)</button>
             <button class="rune-pill" id="btnResetTree" style="height:34px;justify-content:center;border-radius:9px;">重置</button>
@@ -3081,73 +3095,73 @@
     });
   });
 
-  const S7_RING_TXT = {
-    code: '<strong style="color:var(--cyan);">外层 · 高维信息场（代码层）：</strong>信息密度无穷大、全息全域多元，过去现在未来同时共存，无空间阻隔与线性时间。',
-    mid: '<strong style="color:var(--gold);">中层 · 中间维度（叠加态信道）：</strong>能量-信息转换缓存区（如电脑内存与总线），所有待渲染的平行轨迹代码在此以概率波渗透。',
-    render: '<strong style="color:var(--ember);">内层 · 物质世界（渲染层）：</strong>受普朗克常数（基础像素）限制，按元运动节拍逐帧刷新，形成因果与线性时间感知。'
-  };
-  document.querySelectorAll('.s7-ring').forEach(el => {
-    el.addEventListener('click', () => {
-      stopCinema(true);
-      document.getElementById('s7RingReadout').innerHTML = S7_RING_TXT[el.dataset.ring];
-      sfx.playRuneClick(el.dataset.ring === 'code' ? 1.25 : el.dataset.ring === 'mid' ? 1.0 : 0.8);
-    });
-  });
-
-  // Quantum Trajectory Tree Branching Simulator
-  let treePath = []; // array of 'A' or 'B', max depth 4
+  // Quantum Trajectory Tree Branching Simulator (Bottom-to-Top, Full 5-Level Safe Framing)
+  let treePath = []; // array of 'A' or 'B', max depth 5
+  const MAX_TREE_DEPTH = 5;
   const s7TreeSvg = document.getElementById('s7TreeSvg');
   const s7FrameCounter = document.getElementById('s7FrameCounter');
 
   function renderTree() {
-    let nodes = [{ x: 34, y: 66, label: 'T₀', active: true }];
+    const W = 320, H = 270;
+    const rootY = H - 24; // 246
+    const topY = 30;
+    const dy = (rootY - topY) / MAX_TREE_DEPTH; // 43.2px per level
+
+    let gridLines = '';
+    for (let lv = 1; lv <= MAX_TREE_DEPTH; lv++) {
+      const ly = rootY - lv * dy;
+      gridLines += `<line x1="12" y1="${ly.toFixed(1)}" x2="${W - 12}" y2="${ly.toFixed(1)}" stroke="rgba(56,232,255,0.1)" stroke-dasharray="3 4"/>`;
+      gridLines += `<text x="14" y="${(ly - 4).toFixed(1)}" fill="rgba(143,168,184,0.6)" font-family="monospace" font-size="8.5">T${lv}</text>`;
+    }
+
+    let nodes = [{ x: W / 2, y: rootY, label: 'T0', active: true, col: '#E2B76E' }];
     let lines = '';
-    let curX = 34, curY = 66;
+    let curX = W / 2, curY = rootY;
     let labelPrefix = '';
 
-    for (let d = 0; d < 4; d++) {
-      const nextX = 34 + (d + 1) * 68;
-      const spread = 40 / Math.pow(1.45, d);
-      const yA = curY - spread;
-      const yB = curY + spread;
+    for (let d = 0; d < MAX_TREE_DEPTH; d++) {
+      const nextY = rootY - (d + 1) * dy;
+      const dx = 70 / Math.pow(1.42, d);
+      const xA = Math.max(24, Math.min(W - 24, curX - dx));
+      const xB = Math.max(24, Math.min(W - 24, curX + dx));
 
       if (d < treePath.length) {
         const chosen = treePath[d];
-        const ghostY = chosen === 'A' ? yB : yA;
-        const chosenY = chosen === 'A' ? yA : yB;
+        const ghostX = chosen === 'A' ? xB : xA;
+        const chosenX = chosen === 'A' ? xA : xB;
         labelPrefix += chosen;
 
-        // Ghost unchosen parallel branch
-        lines += `<line x1="${curX}" y1="${curY}" x2="${nextX}" y2="${ghostY.toFixed(1)}" stroke="rgba(143,168,184,0.22)" stroke-dasharray="3 3" stroke-width="1.2"/>`;
-        nodes.push({ x: nextX, y: ghostY, label: '平行帧', active: false });
+        // Unchosen parallel ghost branch
+        lines += `<line x1="${curX.toFixed(1)}" y1="${curY.toFixed(1)}" x2="${ghostX.toFixed(1)}" y2="${nextY.toFixed(1)}" stroke="rgba(143,168,184,0.26)" stroke-dasharray="3 3" stroke-width="1.2"/>`;
+        nodes.push({ x: ghostX, y: nextY, label: '平行帧', active: false });
 
         // Chosen collapsed branch
         const col = chosen === 'A' ? '#38E8FF' : '#FF6B35';
-        lines += `<line x1="${curX}" y1="${curY}" x2="${nextX}" y2="${chosenY.toFixed(1)}" stroke="${col}" stroke-width="2.4"/>`;
-        nodes.push({ x: nextX, y: chosenY, label: `${chosen}${d + 1}`, active: true, col });
+        lines += `<line x1="${curX.toFixed(1)}" y1="${curY.toFixed(1)}" x2="${chosenX.toFixed(1)}" y2="${nextY.toFixed(1)}" stroke="${col}" stroke-width="2.4"/>`;
+        nodes.push({ x: chosenX, y: nextY, label: `${chosen}${d + 1}`, active: true, col });
 
-        curX = nextX; curY = chosenY;
+        curX = chosenX; curY = nextY;
       } else if (d === treePath.length) {
-        // Preview superposition possibilities
-        lines += `<line x1="${curX}" y1="${curY}" x2="${nextX}" y2="${yA.toFixed(1)}" stroke="rgba(56,232,255,0.4)" stroke-dasharray="4 3" stroke-width="1.3"/>`;
-        lines += `<line x1="${curX}" y1="${curY}" x2="${nextX}" y2="${yB.toFixed(1)}" stroke="rgba(255,107,53,0.4)" stroke-dasharray="4 3" stroke-width="1.3"/>`;
-        nodes.push({ x: nextX, y: yA, label: 'A?', active: false, preview: true });
-        nodes.push({ x: nextX, y: yB, label: 'B?', active: false, preview: true });
+        // Preview superposition possibilities for next choice
+        lines += `<line x1="${curX.toFixed(1)}" y1="${curY.toFixed(1)}" x2="${xA.toFixed(1)}" y2="${nextY.toFixed(1)}" stroke="rgba(56,232,255,0.45)" stroke-dasharray="4 3" stroke-width="1.3"/>`;
+        lines += `<line x1="${curX.toFixed(1)}" y1="${curY.toFixed(1)}" x2="${xB.toFixed(1)}" y2="${nextY.toFixed(1)}" stroke="rgba(255,107,53,0.45)" stroke-dasharray="4 3" stroke-width="1.3"/>`;
+        nodes.push({ x: xA, y: nextY, label: 'A?', active: false, preview: true });
+        nodes.push({ x: xB, y: nextY, label: 'B?', active: false, preview: true });
         break;
       }
     }
 
     let circles = nodes.map(n => `
-      <circle cx="${n.x}" cy="${n.y.toFixed(1)}" r="${n.active ? 7 : 4.5}" fill="${n.active ? (n.col || '#E2B76E') : (n.preview ? 'rgba(56,232,255,0.25)' : 'rgba(143,168,184,0.2)')}" stroke="${n.active ? '#fff' : 'rgba(255,255,255,0.25)'}" stroke-width="${n.active ? 1.5 : 1}"/>
-      <text x="${n.x}" y="${(n.y - 10).toFixed(1)}" text-anchor="middle" fill="${n.active ? '#EBF2F6' : '#587082'}" font-family="monospace" font-size="8.5">${n.label}</text>
+      <circle cx="${n.x.toFixed(1)}" cy="${n.y.toFixed(1)}" r="${n.active ? 6.5 : 4.2}" fill="${n.active ? (n.col || '#E2B76E') : (n.preview ? 'rgba(56,232,255,0.28)' : 'rgba(143,168,184,0.22)')}" stroke="${n.active ? '#fff' : 'rgba(255,255,255,0.28)'}" stroke-width="${n.active ? 1.5 : 1}"/>
+      <text x="${n.x.toFixed(1)}" y="${(n.y - 9).toFixed(1)}" text-anchor="middle" fill="${n.active ? '#EBF2F6' : (n.preview ? '#8FA8B8' : '#587082')}" font-family="monospace" font-size="8.5">${n.label}</text>
     `).join('');
 
-    s7TreeSvg.innerHTML = lines + circles;
-    s7FrameCounter.textContent = `当前帧: T${treePath.length} (${labelPrefix || '待坍塌'})`;
+    s7TreeSvg.innerHTML = gridLines + lines + circles;
+    s7FrameCounter.textContent = `帧深度 ${treePath.length}/${MAX_TREE_DEPTH}${labelPrefix ? ' · ' + labelPrefix : ''}`;
   }
 
   function pushBranch(side) {
-    if (treePath.length >= 4) treePath = [];
+    if (treePath.length >= MAX_TREE_DEPTH) treePath = [];
     treePath.push(side);
     sfx.playCollapseLock();
     renderTree();
