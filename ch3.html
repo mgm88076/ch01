@@ -1,0 +1,1614 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>吉凶的规则</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE   庄重、克制、电影感，与前两章一脉相承；本章是"规则"，语气更像一位老师傅讲棋。
+   IDEA    以"天水讼"为全章的案例与片轨：六节即讼卦六爻，页首的讼卦里有一根"动爻"随阅读自下而上移动——动爻所在，就是事情所处的阶段。
+   PICTURE 开场是讼卦本身：上乾下坎，天与水缓缓违行；轻触任何一爻，读它的爻辞和断语。每节以一个赭红大字开场。
+   COLOUR  纯黑场地，骨白文字，龍鶴堂徽标的赭红做大块与印章，朱色只标"动"与"选中"。
+   TYPE    思源宋体：900 作片名，400 作正文；经典引文竖排，配赭红印章。 */
+:root{color-scheme:dark;--bg:#000;--ink:#ECE8E1;--soft:#D3CEC5;--mute:#978F85;--rule:#2A2725;--panel:#121212;--ox:#6D2B20;--ox2:#A2412D;--zhu:#E0663F;
+--serif:"Noto Serif SC","Noto Serif CJK SC","Source Han Serif SC","Songti SC","STSong","SimSun",serif}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:64px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.9 var(--serif);overflow-x:clip;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
+button,summary,[role=button]{cursor:pointer}
+:focus-visible{outline:2px solid var(--zhu);outline-offset:2px}
+p{margin:0 0 1.1em}
+strong{color:#fff;font-weight:700}
+.mute{color:var(--mute)}
+svg{display:block}
+.gua rect{transition:fill .3s}
+.gua .hl{fill:var(--zhu)}
+
+/* header */
+.top{position:fixed;inset:0 0 auto;z-index:50;display:flex;align-items:center;justify-content:space-between;gap:12px;
+ padding:calc(env(safe-area-inset-top) + 8px) max(14px,env(safe-area-inset-right)) 10px max(14px,env(safe-area-inset-left));
+ background:linear-gradient(#000 0,#000c 60%,#0000)}
+.brand{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;font-weight:700;font-size:15px;min-height:44px}
+.brand svg{width:30px;height:30px;flex:none}
+.prog{display:flex;align-items:center;gap:9px;background:#000;border:1px solid #3d3a37;padding:0 12px;min-height:44px;font-size:15px}
+.prog svg{width:22px;height:20px;color:#fff}
+
+/* hero */
+.hero{min-height:100svh;display:grid;grid-template-rows:1fr auto;gap:20px;padding:calc(env(safe-area-inset-top) + 76px) max(18px,calc((100% - 1000px)/2)) 36px;position:relative;overflow:hidden}
+.field{display:grid;place-items:center}
+.field svg{width:min(100%,520px,58svh);height:auto}
+.field .hg{cursor:pointer}
+.field .ln rect{fill:#fff}
+.field .ln rect.gp{fill:#000;opacity:0;transition:opacity .25s}
+.field .ln.y rect.gp{opacity:1}
+.field .ln.f rect:not(.gp){fill:var(--zhu)}
+.field .hg.on .ln rect:not(.gp){fill:var(--zhu)}
+.field .ln{animation:rise .7s cubic-bezier(.2,.7,.2,1) both;transform-box:fill-box;transform-origin:center}
+@keyframes rise{from{opacity:0;transform:scaleX(.08)}to{opacity:1;transform:none}}
+.htxt{display:grid;gap:6px;max-width:680px;width:100%;margin:0 auto}
+.kick{font-size:15px;color:var(--soft);display:flex;gap:14px;flex-wrap:wrap}
+.hero h1{font-size:clamp(56px,17vw,124px);line-height:1.02;font-weight:900;margin:2px 0 4px;color:#fff;letter-spacing:.02em}
+.en{font-size:15px;color:var(--mute);line-height:1.5}
+.pick{min-height:1.9em;font-size:16px;color:var(--soft)}
+.pick b{color:#fff}
+.go{display:inline-flex;align-items:center;gap:12px;justify-self:start;margin-top:10px;background:#fff;color:#000;border:0;min-height:52px;padding:0 22px 0 16px;font-size:18px;font-weight:900;letter-spacing:.2em}
+.go i{width:14px;height:14px;background:var(--ox);display:block}
+
+/* scenes */
+.card{position:relative;min-height:80svh;display:grid;align-content:end;padding:110px max(20px,calc((100% - 680px)/2)) 36px;overflow:hidden;border-top:1px solid #1c1a19}
+.glyph{position:absolute;right:-.06em;top:.04em;font-size:min(96vw,600px);line-height:1;font-weight:900;color:var(--ox);pointer-events:none;user-select:none;clip-path:inset(0 0 0 0);transition:clip-path 1.4s cubic-bezier(.6,0,.2,1)}
+.card.wait .glyph{clip-path:inset(100% 0 0 0)}
+.tag{position:relative;display:flex;align-items:center;gap:12px;font-size:15px;color:var(--soft);margin-bottom:14px}
+.tag svg{width:36px;height:34px;color:#fff;flex:none}
+.tag b{color:#fff;font-size:18px}
+.card h2{position:relative;font-size:clamp(40px,11.5vw,72px);line-height:1.08;font-weight:900;margin:0 0 16px;color:#fff;text-wrap:balance}
+.lead{position:relative;max-width:30em;font-size:19px;line-height:1.85;color:#F3EFE8;margin:0}
+.body{padding:12px max(20px,calc((100% - 680px)/2)) 64px}
+h3{font-size:25px;line-height:1.35;font-weight:900;margin:2em 0 .7em;color:#fff}
+.body>h3:first-child{margin-top:.8em}
+
+/* quotes */
+.qv{display:flex;justify-content:center;align-items:flex-start;gap:14px;margin:40px 0}
+.qv blockquote{margin:0;writing-mode:vertical-rl;height:min(15.5em,64svh);font-size:21px;line-height:2;letter-spacing:.14em;color:#fff;max-width:calc(100% - 46px);overflow-x:auto;overflow-y:hidden}
+.seal{writing-mode:vertical-rl;background:var(--ox);color:#fff;font-size:14px;font-weight:700;padding:10px 6px;letter-spacing:.18em;flex:none;line-height:1.2}
+.qh{margin:32px 0;display:grid;gap:12px}
+.qh blockquote{margin:0;font-size:20px;line-height:1.9;color:#fff}
+.qh .seal{writing-mode:horizontal-tb;justify-self:start;padding:5px 10px;letter-spacing:.12em}
+
+/* details */
+.more{border-block:1px solid var(--rule);margin:22px 0}
+.more+.more{margin-top:-23px}
+.more summary{min-height:52px;display:flex;align-items:center;justify-content:space-between;gap:12px;list-style:none;font-weight:700;color:#fff}
+.more summary::-webkit-details-marker{display:none}
+.more summary::after{content:"";flex:none;width:12px;height:12px;background:var(--ox2);transition:transform .35s}
+.more[open] summary::after{transform:rotate(45deg)}
+.more>div{padding:2px 0 14px;color:var(--soft);font-size:16px}
+
+/* labs */
+.lab{margin:34px -20px;padding:22px 20px 24px;background:var(--panel);border-block:1px solid #26231f}
+@media(min-width:720px){.lab{margin-inline:0;border:1px solid #26231f;padding:28px}}
+.lab h4{font-size:20px;line-height:1.4;margin:0 0 4px;color:#fff;font-weight:900}
+.hint{font-size:14px;color:var(--mute);margin:0 0 14px;line-height:1.6}
+.seg{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.seg button,.btn{min-height:44px;padding:0 14px;border:1px solid #4a4642;background:transparent;font-size:15px}
+.seg button[aria-pressed=true],.btn.on{background:#fff;color:#000;border-color:#fff}
+.btn.red{background:var(--ox);border-color:var(--ox);color:#fff}
+.out{border-top:1px solid var(--rule);margin-top:16px;padding-top:14px;font-size:16px;line-height:1.8;color:var(--soft);min-height:5.4em}
+.out b{color:#fff}
+.big{display:block;font-size:34px;font-weight:900;color:#fff;line-height:1.2;margin-bottom:4px}
+.fig{position:relative;width:100%;margin:6px auto 0}
+.sq{max-width:440px;aspect-ratio:1}
+.sq>svg{position:absolute;inset:0;width:100%;height:100%}
+.sv{fill:var(--ink)}.sv text{font-family:var(--serif)}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+
+/* yin-yang traits */
+.pairs{display:grid;grid-template-columns:1fr 26px 1fr;gap:0 12px;align-items:center;font-size:17px}
+.pairs .a{text-align:right;color:#fff}.pairs .b{color:var(--mute)}
+.pairs .ax{align-self:stretch;display:grid;grid-template-rows:1fr 1fr;justify-items:center}
+.pairs .ax i{width:3px;background:#fff}.pairs .ax i+i{background:linear-gradient(var(--ox2) 0 40%,#0000 40% 60%,var(--ox2) 60%)}
+.pairs .h{font-weight:900;font-size:15px;padding-bottom:6px}
+.quiz{display:grid;gap:10px}
+.qq{font-size:17px;color:#fff;min-height:2em}
+.qb{min-height:64px;border:1px solid #4a4642;background:#000;font-size:21px;font-weight:700}
+.qb.ok{background:#fff;color:#000;border-color:#fff}.qb.no{background:var(--ox);border-color:var(--ox);color:#fff}
+canvas{display:block;width:100%;height:100%}
+.qi{height:230px;border:1px solid #26231f;background:#000}
+.qi span{position:absolute;font-size:13px;color:var(--mute);padding:6px 10px}
+input[type=range]{width:100%;accent-color:var(--zhu);min-height:44px}
+.slab{display:flex;justify-content:space-between;font-size:14px;color:var(--mute)}
+
+/* yao */
+.yy{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:24px 0}
+.yy figure{margin:0;border:1px solid var(--rule);padding:22px 16px 14px;display:grid;justify-items:center;gap:10px}
+.yy svg{width:min(100%,150px);height:auto;color:#fff}
+.yy figcaption{font-size:16px;color:var(--soft)}
+.tiles{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.tile{border:1px solid #3a3734;background:#000;padding:14px 12px;text-align:left;display:grid;gap:8px;min-height:44px}
+.tile svg{width:100%;height:64px;color:#fff}
+.tile b{font-size:17px;color:#fff}
+.tile[aria-pressed=true]{border-color:var(--zhu)}
+.build{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr);gap:18px;align-items:center}
+.lines{display:grid;gap:10px}
+.lb{display:grid;grid-template-columns:2em 1fr;align-items:center;gap:8px;background:none;border:0;padding:0;min-height:44px;font-size:14px;color:var(--mute);text-align:left}
+.lb svg{width:100%;height:16px;color:#fff}
+.lb:hover svg,.lb:focus-visible svg{color:var(--zhu)}
+.chips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:16px}
+.chip{border:1px solid #3a3734;background:#000;display:grid;justify-items:center;gap:6px;padding:10px 4px 6px;font-size:15px;min-height:44px}
+.chip svg{width:34px;height:auto;color:#fff}
+.chip[aria-pressed=true]{border-color:#fff;background:#1d1b19}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:2px 14px;font-size:15px}
+.kv dt{color:var(--mute)}.kv dd{margin:0;color:#fff}
+
+/* sancai */
+.sc{display:grid;gap:8px;margin:22px 0}
+.sc>div{display:grid;grid-template-columns:4.2em 92px minmax(0,1fr);gap:12px;align-items:center}
+.sc svg{width:92px;height:12px;color:#fff}
+.sc b{color:#fff;font-size:20px}.sc span{color:var(--soft);font-size:15px}
+.six{display:grid;gap:6px}
+.sr{display:grid;grid-template-columns:2.4em minmax(0,1fr) 3.2em 3.6em;gap:10px;align-items:center;font-size:15px;padding:2px 6px;border:1px solid transparent}
+.sr.sel{border-color:#4a4642}
+.sr .pn{color:var(--mute);line-height:1.2;font-size:14px}.sr .pn b{color:#fff;font-size:17px;display:block}
+.sr button{background:none;border:0;padding:0;min-height:44px}
+.sr button svg{width:100%;height:15px;color:#fff}
+.sr .ti{color:#fff}
+.bd{font-size:13px;padding:2px 6px;border:1px solid #fff;text-align:center;color:#fff}
+.bd.x{border-color:var(--ox2);color:var(--zhu)}
+.split{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:15px;color:var(--soft)}
+
+/* taiji tree */
+.tree{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:18px 4px;margin-top:8px}
+.nd{position:relative;display:grid;justify-items:center;gap:4px;background:none;border:0;padding:4px 0;font-size:14px;color:var(--soft);transition:opacity .6s,transform .6s;min-height:44px}
+.nd svg{width:min(80%,40px);height:auto;color:#fff}
+.nd b{color:#fff;font-size:16px;line-height:1.2}
+.nd small{font-size:13px;color:var(--mute);line-height:1}
+.nd.par::before{content:"";position:absolute;top:-13px;left:25%;right:25%;height:11px;border:1px solid #57524c;border-top:0;transition:opacity .6s}
+.tree[data-s="0"] .l0::before,.tree[data-s="1"] .l1::before,.tree[data-s="2"] .l2::before{opacity:0}
+.nd.hide{opacity:0;transform:translateY(10px);pointer-events:none}
+.nd.sel b{color:var(--zhu)}
+.l3{grid-column:span 1}.l2{grid-column:span 2}.l1{grid-column:span 4}.l0{grid-column:span 8}
+.l0 svg{width:44px}
+.bars{display:grid;gap:8px;margin-top:10px}
+.br{display:grid;grid-template-columns:3.6em minmax(0,1fr);gap:10px;align-items:center;font-size:15px}
+.br .t{display:flex;height:16px;background:var(--ox2)}
+.br .t i{display:block;background:#fff;transition:width 1s}
+.br span{display:flex;gap:6px;align-items:center;color:#fff}
+.br span svg{width:20px;height:auto;color:#fff}
+
+/* dial */
+.dial .tg rect:not(.hit){fill:#fff;transition:fill .3s}
+.dial .tg.on rect:not(.hit){fill:var(--zhu)}
+.dial .tg{cursor:pointer}
+.dial .nm{font-size:20px;font-weight:700;cursor:pointer}
+.dial .nm.on{fill:var(--zhu)}
+.ov{transition:opacity .6s;opacity:0;pointer-events:none}
+.ov.show{opacity:1}
+
+/* family */
+.fam{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.fam .hd{grid-column:span 1;text-align:center;font-size:15px;color:var(--mute);padding-top:6px}
+.fc{border:1px solid #3a3734;background:#000;display:grid;grid-template-columns:44px 1fr;gap:12px;align-items:center;padding:10px 12px;text-align:left;min-height:44px}
+.fc svg{width:44px;height:auto;color:#fff}
+.fc b{display:block;color:#fff;font-size:18px;line-height:1.3}.fc small{font-size:13px;color:var(--mute)}
+.fc[aria-pressed=true]{border-color:var(--zhu)}
+.fc.pa{border-color:#57524c}
+
+/* hetu */
+.ht .dot{transition:opacity .5s}
+.ht .dim{opacity:.12}
+.ht .lbl{font-size:17px;font-weight:700}
+.ht .hit{fill:transparent;cursor:pointer}
+.hands{display:grid;grid-template-columns:auto 1fr;gap:10px 14px;align-items:center;margin-top:8px;font-size:15px}
+.hand{display:flex;gap:5px}.hand i{width:22px;height:30px;border:1px solid #57524c;display:block;transition:background .3s}
+.hand i.on{background:#fff;border-color:#fff}.hand.r i.on{background:var(--zhu);border-color:var(--zhu)}
+.nums{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.nums button{min-height:44px;border:1px solid #4a4642;background:#000;font-size:18px}
+.nums button[aria-pressed=true]{background:#fff;color:#000}
+
+/* wuxing */
+.cross{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;max-width:360px;margin:0 auto}
+.cross button{aspect-ratio:1;border:1px solid #3a3734;background:#000;display:grid;place-content:center;gap:2px;font-size:14px;color:var(--mute)}
+.cross button b{font-size:24px;color:#fff;line-height:1.2}
+.cross button[aria-pressed=true]{border-color:var(--zhu)}
+.cross .e{visibility:hidden}
+.ws{display:grid;gap:8px}
+.wr{display:grid;grid-template-columns:2em minmax(0,1fr) 2.4em;gap:10px;align-items:center;font-size:16px}
+.wr b{font-size:20px;color:#fff}
+.wr .t{height:22px;background:#1f1d1b}.wr .t i{display:block;height:100%;background:#fff;transition:width .8s cubic-bezier(.3,.8,.2,1)}
+.wr.hot .t i{background:var(--zhu)}
+.wr em{font-style:normal;color:#fff;text-align:right}
+
+/* ganzhi */
+.jz{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
+.jz .h{font-size:13px;color:var(--mute);text-align:center;padding-bottom:2px}
+.jz button{min-height:40px;border:1px solid #2e2b28;background:#000;font-size:16px;padding:0}
+.jz button.on{background:#fff;color:#000;border-color:#fff}
+.jz button.yr{border-color:var(--zhu);color:var(--zhu)}
+.jz button.on.yr{color:#000}
+.yrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:12px 0 4px}
+.yrow input{font:inherit;font-size:17px;width:7.5em;min-height:44px;background:#000;color:#fff;border:1px solid #4a4642;padding:0 10px}
+.wf .st{transition:opacity .7s}
+
+/* luoshu */
+.ls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));max-width:330px;margin:4px auto 0;position:relative;border:1px solid #57524c}
+.ls button{aspect-ratio:1;border:1px solid #2e2b28;background:#000;font-size:34px;font-weight:900;display:grid;place-content:center;gap:0;line-height:1.1;transition:background .3s,color .3s}
+.ls button small{font-size:13px;font-weight:400;color:var(--mute)}
+.ls button.on{background:#fff;color:#000}.ls button.on small{color:#333}
+.ls button.al{background:var(--ox);color:#fff}.ls button.al small{color:#e9cfc6}
+.ls svg.path{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.ls svg.gua{width:38px;height:auto;margin:4px auto 0;color:inherit}
+.stars .s{transition:opacity .6s,r .6s}
+.stars .lit{opacity:1}
+.stars .gp{cursor:pointer}
+
+/* menu */
+#menu{position:fixed;inset:0;z-index:70;background:#000;overflow-y:auto;padding:calc(env(safe-area-inset-top) + 16px) max(18px,calc((100% - 640px)/2)) 40px}
+#menu[hidden]{display:none}
+.mh{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.mh b{font-size:20px;color:#fff}
+.mh button{min-height:44px;min-width:44px;border:1px solid #4a4642;background:#000;font-size:15px}
+#menu ol{list-style:none;margin:0;padding:0}
+#menu li button{display:grid;grid-template-columns:40px 2.6em 1fr;gap:14px;align-items:center;width:100%;background:none;border:0;border-bottom:1px solid var(--rule);padding:12px 2px;text-align:left;min-height:56px}
+#menu li svg{width:30px;height:28px;color:#fff}
+#menu li span{color:var(--mute);font-size:15px}
+#menu li b{color:#fff;font-size:18px;font-weight:700}
+#menu li.cur b{color:var(--zhu)}
+#menu .note{font-size:14px;color:var(--mute);margin:16px 0 0}
+
+footer{border-top:1px solid #1c1a19;padding:48px max(20px,calc((100% - 680px)/2)) calc(48px + env(safe-area-inset-bottom));display:grid;gap:18px}
+.wm{display:flex;align-items:center;gap:14px}
+.wm svg{width:64px;height:64px;flex:none}
+.wm b{display:block;font-size:30px;font-weight:900;color:#fff;letter-spacing:.06em;line-height:1.15}
+.wm span{font-size:13px;color:var(--soft);font-family:system-ui,sans-serif;letter-spacing:.02em}
+footer p{font-size:14px;color:var(--mute);margin:0}
+.next{display:grid;gap:4px;border:1px solid #3a3734;padding:18px}
+.next b{font-size:26px;color:#fff;font-weight:900}
+
+@media(min-width:900px){.hero{grid-template-columns:1.1fr 1fr;grid-template-rows:1fr;align-items:center;gap:48px}.htxt{margin:0}.hero h1{font-size:clamp(64px,6.6vw,104px);white-space:nowrap}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}html{scroll-behavior:auto}.card.wait .glyph{clip-path:none}}
+
+/* ===== 第三章 ===== */
+.yt svg,.tag .yt svg{width:36px;height:34px;color:#fff;flex:none}
+.prog svg{color:#fff}
+#menu li svg{color:#fff}
+.gua .mv{fill:var(--zhu)}
+a.xl{color:#fff;text-decoration:none;border-bottom:1px solid var(--ox2);padding-bottom:2px}
+a.xl::before{content:"";display:inline-block;width:10px;height:10px;background:var(--ox2);margin-right:10px}
+.btn.ghost{border-color:#3a3734;color:var(--soft)}
+.out .k{display:inline-block;min-width:3.2em;color:var(--mute)}
+.out .zhu,.zhu{color:var(--zhu)}
+
+/* hero */
+.songbox{display:grid;place-items:center}
+.songbox svg{width:min(100%,560px,58svh);height:auto;touch-action:manipulation}
+#song .gt{font-family:var(--serif);font-weight:900;fill:var(--ox);font-size:64px}
+#song .lt{font-family:var(--serif);fill:var(--mute);font-size:14px}
+#song .lt.on{fill:#fff}
+#song .ln rect:not(.hit){fill:#fff;transition:fill .35s}
+#song .ln.on rect:not(.hit){fill:var(--zhu)}
+#song .ln{cursor:pointer}
+#song .ln:focus{outline:none}
+#song .ln:focus-visible rect.hit{stroke:var(--zhu);stroke-width:1.5}
+#song .up{animation:upw 7s ease-in-out infinite alternate}
+#song .dn{animation:dnw 7s ease-in-out infinite alternate}
+@keyframes upw{from{transform:translateY(4px)}to{transform:translateY(-10px)}}
+@keyframes dnw{from{transform:translateY(-4px)}to{transform:translateY(10px)}}
+#song .ln.in{animation:rise .8s cubic-bezier(.2,.7,.2,1) both;transform-box:fill-box;transform-origin:center}
+.pick small{display:block;color:var(--mute);font-size:14px}
+
+/* 经与传 */
+.jzt{display:grid;gap:2px;font-size:16px;line-height:1.85}
+.jzt p{margin:0;padding:8px 0 8px 12px;border-left:2px solid #3a3734;transition:opacity .35s,border-color .35s}
+.jzt p i{font-style:normal;font-size:13px;color:var(--mute);margin-right:8px}
+.jzt .j{color:#fff;border-left-color:#fff}
+.jzt .z{color:var(--soft);border-left-color:var(--ox2)}
+.jzt .z.x{margin-left:14px}
+.jzt.hj .z,.jzt.hz .j{opacity:.14}
+
+/* 断语 */
+.dz{display:grid;grid-template-columns:48px minmax(0,1fr);gap:10px;position:relative}
+.dzt{position:relative}
+.dzt::before{content:"";position:absolute;left:50%;top:18px;bottom:18px;width:2px;margin-left:-1px;background:linear-gradient(#ECE8E1,#3a3734 50%,var(--ox2))}
+.dzt .dot{position:absolute;left:50%;top:20px;width:14px;height:14px;margin:-7px 0 0 -7px;background:var(--zhu);transition:top .7s cubic-bezier(.3,.8,.2,1),opacity .3s}
+.dzt .ar{position:absolute;width:2px;background:var(--zhu);transform:scaleY(0);transition:transform .9s cubic-bezier(.3,.8,.2,1)}
+.dzt .ar.on{transform:none}
+.dzt .ar.u{transform-origin:50% 100%}
+.dzt .ar.d{transform-origin:50% 0}
+.dzt .ar::after{content:"";position:absolute;left:-5px;border:6px solid transparent}
+.dzt .ar.u::after{top:-10px;border-bottom:8px solid var(--zhu);border-top:0}
+.dzt .ar.d::after{bottom:-10px;border-top:8px solid var(--zhu);border-bottom:0}
+.dzt .ar.w{background:#8a837b}.dzt .ar.w.d::after{border-top-color:#8a837b}.dzt .ar.w.u::after{border-bottom-color:#8a837b}
+.dzb{display:grid;gap:4px}
+.dzb button{border:1px solid #3a3734;background:#000;font-size:17px;min-height:42px;padding:0 12px;text-align:left;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.dzb button span{font-size:13px;color:var(--mute)}
+.dzb button[aria-pressed=true]{border-color:var(--zhu);color:var(--zhu)}
+.dzb button.tg{border-color:#8a837b}
+
+/* 分析器 */
+.an{max-width:440px;aspect-ratio:340/300}
+.an>svg{position:absolute;inset:0;width:100%;height:100%}
+#anSv text{font-family:var(--serif)}
+#anSv .nm{fill:var(--soft);font-size:15px}
+#anSv .nm.on{fill:var(--zhu);font-weight:700}
+#anSv .ln rect.b{fill:#fff;transition:fill .3s}
+#anSv .ln.on rect.b{fill:var(--zhu)}
+#anSv .ln{cursor:pointer}
+#anSv .ln:focus{outline:none}
+#anSv .ln:focus-visible rect.hit{stroke:var(--zhu)}
+#anSv .ovl path{fill:none;stroke-width:1.6}
+#anSv .ovl .ok{stroke:#fff}
+#anSv .ovl .no{stroke:#5b5550;stroke-dasharray:3 4}
+#anSv .ovl text{font-size:13px}
+#anSv .ovl .tok{fill:#fff}
+#anSv .ovl .tno{fill:var(--mute)}
+#anSv .ovl .tz{fill:var(--zhu);font-weight:700}
+#anSv .side{fill:var(--mute);font-size:12px;letter-spacing:.3em}
+.anbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:10px;flex-wrap:wrap}
+.anbar b{font-size:22px;color:#fff}
+
+/* 卦名 */
+.pk{display:grid;grid-template-columns:2.6em minmax(0,1fr);gap:8px;align-items:center;margin:8px 0}
+.pk>span{font-size:14px;color:var(--mute)}
+.tg8{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px}
+.tg8 button{border:1px solid #3a3734;background:#000;padding:8px 2px 4px;display:grid;justify-items:center;gap:4px;min-height:58px}
+.tg8 svg{width:min(26px,80%);height:auto;color:#fff}
+.tg8 span{font-size:13px;line-height:1.2}
+.tg8 button[aria-pressed=true]{border-color:var(--zhu);background:#1a0f0c}
+.tg8 button[aria-pressed=true] span{color:var(--zhu)}
+.nmo{display:grid;grid-template-columns:64px minmax(0,1fr);gap:16px;align-items:center;border-top:1px solid var(--rule);margin-top:14px;padding-top:16px;min-height:120px}
+.nmo svg{width:64px;color:#fff}
+.nmo .say{font-size:26px;font-weight:900;color:#fff;line-height:1.35}
+.nmo .say em{font-style:normal;color:var(--mute);font-weight:400}
+.nmo p{margin:6px 0 0;font-size:14px;color:var(--mute);line-height:1.6}
+
+/* 残局 / 归妹 */
+.cj{display:grid;grid-template-columns:minmax(0,120px) minmax(0,1fr);gap:16px;align-items:start}
+.cjg{display:grid;gap:8px}
+.cjg button{display:grid;grid-template-columns:2.6em 1fr;gap:6px;align-items:center;border:0;background:none;padding:0;min-height:38px;font-size:14px;color:var(--mute);text-align:left}
+.cjg button svg{width:100%;height:14px;color:#fff}
+.cjg button[aria-pressed=true]{color:var(--zhu)}
+.cjg button[aria-pressed=true] svg{color:var(--zhu)}
+.cjg .cap{font-size:14px;color:var(--soft);text-align:center;margin-top:4px}
+.cjo{font-size:15px;line-height:1.8;color:var(--soft);min-height:16em}
+.cjo .yc{font-size:18px;color:#fff;font-weight:700;line-height:1.7;margin-bottom:8px}
+.cjo dl{margin:0;display:grid;grid-template-columns:3em minmax(0,1fr);gap:4px 8px}
+.cjo dt{color:var(--mute);font-size:14px}
+.cjo dd{margin:0}
+.cjo dd b{color:#fff}
+@media(max-width:430px){.cj{grid-template-columns:1fr}.cjg{grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}.cjg button{grid-template-columns:1fr;justify-items:center;gap:2px;font-size:13px;border:1px solid #3a3734;padding:8px 4px}.cjg button svg{width:100%}.cjg .cap{grid-column:1/-1}.cjg{direction:rtl}.cjg>*{direction:ltr}.cjo{min-height:0}}
+
+/* 坎 */
+.kan{max-width:400px;aspect-ratio:320/240}
+.kan>svg{position:absolute;inset:0;width:100%;height:100%}
+#kanSv text{font-family:var(--serif)}
+#kanSv .lab2{fill:var(--mute);font-size:14px}
+#kanSv .lab3{fill:#fff;font-size:15px}
+#kanSv .kg{transition:transform 1.2s cubic-bezier(.6,0,.2,1);transform-origin:160px 120px}
+#kanSv.v .kg{transform:rotate(90deg)}
+#kanSv .ink{fill:none;stroke:var(--ox2);stroke-width:3;stroke-linecap:round;opacity:0;transition:opacity .8s .9s}
+#kanSv.v .ink{opacity:1}
+#kanSv .hz{transition:opacity .5s}
+#kanSv.v .hz{opacity:0}
+
+/* 象类 */
+.xl8{border-top:1px solid var(--rule);margin-top:12px;padding-top:14px;min-height:12em}
+.xl8 .hd{display:grid;grid-template-columns:52px minmax(0,1fr);gap:14px;align-items:center;margin-bottom:12px}
+.xl8 .hd svg{width:52px;color:#fff}
+.xl8 .hd b{font-size:24px;color:#fff;display:block;line-height:1.3}
+.xl8 .hd span{font-size:14px;color:var(--mute)}
+.xch{display:grid;gap:8px}
+.xg{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.xch span{border:1px solid #3a3734;padding:2px 9px;font-size:15px;color:var(--soft);line-height:1.7}
+.xg em{font-style:normal;font-size:13px;color:var(--mute);margin-right:4px;flex-basis:100%}
+.xrow{display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px;padding:10px 0;border-bottom:1px solid var(--rule);align-items:start}
+.xrow svg{width:30px;color:#fff;margin-top:6px}
+.xrow b{color:#fff;font-size:16px}
+.xrow p{margin:2px 0 0;font-size:14px;color:var(--mute);line-height:1.6}
+.segs2{display:grid;gap:0}
+.segs2 .seg{margin:6px 0}
+.seg.sm button{padding:0 10px;min-width:44px}
+
+/* 讼 彖象 */
+.sx{display:grid;grid-template-columns:minmax(0,170px) minmax(0,1fr);gap:18px;align-items:center;margin-bottom:12px}
+.sxf{aspect-ratio:220/250}
+.sxf>svg{position:absolute;inset:0;width:100%;height:100%}
+#sxSv text{font-family:var(--serif)}
+#sxSv .ln rect{fill:#fff;transition:fill .35s,opacity .35s}
+#sxSv .ln.on rect{fill:var(--zhu)}
+#sxSv .ln.dim rect{opacity:.25}
+#sxSv .tl2{fill:var(--mute);font-size:24px}
+#sxSv .brk{fill:none;stroke:var(--zhu);stroke-width:2;opacity:0;transition:opacity .35s}
+#sxSv .brk.on{opacity:1}
+#sxSv .arw{stroke:var(--zhu);stroke-width:2;fill:none;opacity:0;transition:opacity .35s}
+#sxSv .arw.on{opacity:1}
+#sxOut{border:0;margin:0;padding:0;min-height:9em;font-size:15px}
+.sxb{display:flex;flex-wrap:wrap;gap:6px;border-top:1px solid var(--rule);padding-top:14px}
+.sxb button{border:1px solid #3a3734;background:#000;padding:6px 12px;min-height:44px;font-size:15px;line-height:1.5}
+.sxb button[aria-pressed=true]{border-color:var(--zhu);color:#fff;background:#1a0f0c}
+@media(max-width:520px){.sx{grid-template-columns:110px minmax(0,1fr);gap:14px}#sxOut{min-height:11em}}
+
+/* 卦序 */
+.kw{position:relative;width:100%;aspect-ratio:8/9.6;margin-top:6px}
+@media(min-width:600px){.kw{aspect-ratio:8/6.2}}
+.kw button{position:absolute;width:12.5%;height:12.5%;padding:4px 1px 2px;border:0;background:none;display:grid;justify-items:center;align-content:start;gap:3px;transition:left .9s cubic-bezier(.6,0,.2,1),top .9s cubic-bezier(.6,0,.2,1)}
+.kw button svg{width:56%;max-width:30px;height:auto;color:#cfc9c0}
+.kw button span{font-size:12px;line-height:1.2;color:var(--mute);white-space:nowrap}
+.kw button i{position:absolute;top:2px;left:3px;font-style:normal;font-size:9px;color:#5b5550}
+@media(max-width:480px){.kw button i{display:none}}
+.kw button.pr svg{color:#fff}.kw button.pr span{color:#fff}
+.kw button.on svg{color:var(--zhu)}.kw button.on span{color:var(--zhu);font-weight:700}
+.kw button.cuo span{box-shadow:0 2px 0 var(--ox2)}
+.kw .row{position:absolute;left:0;right:0;height:12.5%;border:1px solid transparent;transition:border-color .3s,top .9s;pointer-events:none}
+.kw .row.on{border-color:#3a3734}
+.kw .pl{position:absolute;left:0;font-size:10px;color:#6e6760;transform:translateY(-100%);white-space:nowrap}
+.kwf{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr);gap:16px;align-items:start;margin-top:8px}
+.kwp{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;padding-top:16px}
+.kwp figure{margin:0;display:grid;justify-items:center;gap:6px}
+.kwp svg{width:100%;max-width:56px;color:#fff}
+.kwp figcaption{font-size:14px;color:var(--soft)}
+.kwp em{font-style:normal;font-size:12px;color:var(--zhu);writing-mode:vertical-rl;letter-spacing:.2em}
+.kwp .b2.flz{animation:fz 1.1s cubic-bezier(.6,0,.2,1) both}
+.kwp .b2.flc svg rect{animation:fc 1.1s both}
+@keyframes fz{from{transform:rotate(180deg);opacity:.2}to{transform:none;opacity:1}}
+@keyframes fc{0%{fill:var(--zhu)}100%{fill:#fff}}
+@media(max-width:480px){.kwf{grid-template-columns:1fr}.kwp{max-width:200px;margin:0 auto;padding-top:6px}}
+
+/* 昔 / 洪水 */
+.xi{display:grid;grid-template-columns:96px minmax(0,1fr);gap:18px;align-items:start;margin:8px 0 10px}
+.xi svg{width:96px;height:auto}
+.xi p{margin:0}
+.tl{aspect-ratio:360/150}
+.tl>svg{position:absolute;inset:0;width:100%;height:100%}
+#tlSv text{font-family:var(--serif)}
+#tlSv .ax{stroke:#4a4642;stroke-width:1}
+#tlSv .tt{fill:var(--mute);font-size:11px}
+#tlSv .pt{cursor:pointer}
+#tlSv .pt circle.c{fill:#000;stroke:#fff;stroke-width:2;transition:fill .3s}
+#tlSv .pt.on circle.c{fill:var(--zhu);stroke:var(--zhu)}
+#tlSv .pt text{fill:var(--soft);font-size:12px}
+#tlSv .pt.on text{fill:#fff}
+#tlSv .band{fill:var(--ox);opacity:.55}
+#tlSv .pt:focus{outline:none}
+#tlSv .pt:focus-visible circle.c{stroke:var(--zhu)}
+table.lv{width:100%;border-collapse:collapse;font-size:14px;line-height:1.6}
+table.lv th{color:var(--mute);font-weight:400;text-align:left;padding:6px 6px 6px 0;border-bottom:1px solid var(--rule)}
+table.lv td{padding:8px 6px 8px 0;border-bottom:1px solid var(--rule);vertical-align:top;color:var(--soft)}
+table.lv td:first-child{color:#fff}
+.tz{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin:24px 0}
+.tz figure{margin:0;border:1px solid var(--rule);padding:18px 14px 14px;display:grid;justify-items:center;gap:12px}
+.tz svg{width:76px;color:#fff}
+.tz figcaption{font-size:15px;line-height:1.75;color:var(--soft)}
+.tz figcaption b{display:block;color:#fff;font-size:18px;text-align:center;margin-bottom:4px}
+
+/* 卦变 */
+.gbf{max-width:420px;aspect-ratio:300/230}
+.gbf>svg{position:absolute;inset:0;width:100%;height:100%}
+#gbSv text{font-family:var(--serif)}
+#gbSv .ln{cursor:pointer}
+#gbSv .ln rect.b{fill:#fff;transition:fill .3s}
+#gbSv .ln.sel rect.b{fill:var(--zhu)}
+#gbSv .ln.mv rect.b{fill:var(--zhu)}
+#gbSv .ln:focus{outline:none}
+#gbSv .ln:focus-visible rect.hit{stroke:var(--zhu)}
+#gbSv .nm{fill:var(--mute);font-size:14px}
+#gbSv .gl{fill:#fff;font-size:15px}
+#gbSv .mid{stroke:#3a3734;stroke-dasharray:2 4}
+#gbSv .side{fill:var(--mute);font-size:12px;letter-spacing:.3em}
+
+/* 趋势 */
+.qs{max-width:460px;aspect-ratio:1/1;border:1px solid #26231f;background:#000}
+.qs canvas{position:absolute;inset:0}
+.qpair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.qpair .qv{margin:28px 0}
+.qpair .qv blockquote{height:min(14em,58svh)}
+
+/* bug */
+.bug{display:grid;grid-template-columns:3.6em repeat(3,minmax(0,1fr));gap:4px;align-items:stretch}
+.bug .h{font-size:13px;color:var(--mute);text-align:center;align-self:end;padding-bottom:2px}
+.bug .r{font-size:14px;color:var(--soft);align-self:center}
+.bug button{min-height:46px;border:1px solid #3a3734;background:#000;position:relative}
+.bug button[aria-pressed=true]{background:#1a0f0c;border-color:var(--ox2)}
+.bug button[aria-pressed=true]::after{content:"";position:absolute;inset:50% auto auto 50%;width:10px;height:10px;margin:-5px 0 0 -5px;background:var(--zhu)}
+.meter{display:grid;grid-template-columns:auto minmax(0,1fr) 3.4em;gap:12px;align-items:center;font-size:15px;color:var(--soft);margin-top:14px}
+.meter .t{height:14px;background:#1f1d1b}
+.meter i{display:block;height:100%;background:#fff;transition:width .9s cubic-bezier(.3,.8,.2,1)}
+.meter em{font-style:normal;color:#fff;text-align:right;white-space:nowrap}
+.bugfx{position:relative;height:130px;margin-top:12px;border:1px solid #26231f;background:#000}
+.bugfx canvas{position:absolute;inset:0}
+
+.cmp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin:22px 0}
+.cmp>div{border:1px solid var(--rule);padding:14px}
+.cmp b{color:#fff;font-size:18px;display:block;margin-bottom:6px}
+.cmp p{font-size:15px;line-height:1.8;margin:0;color:var(--soft)}
+@media(max-width:520px){.cmp{grid-template-columns:1fr}}
+.trio3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:34px}
+.trio3 a{display:grid;gap:2px;border:1px solid #3a3734;padding:14px 12px;text-decoration:none;color:#fff;min-height:44px}
+.trio3 a b{font-size:18px;font-weight:900;line-height:1.35}
+.trio3 a span{font-size:13px}
+.trio3 a[aria-current]{border-color:var(--ox2);background:#140b09}
+@media(max-width:420px){.trio3 a b{font-size:16px}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <a class="brand" href="#top" aria-label="回到开场">
+    <svg viewBox="0 0 417 417" aria-hidden="true"><rect width="417" height="417" fill="#000"/><rect fill="#6D2B20" x="79" y="76" width="42" height="42"/><rect fill="#6D2B20" x="295" y="76" width="43" height="42"/><g fill="#fff"><rect x="79" y="118" width="42" height="226"/><rect x="295" y="118" width="43" height="226"/><rect x="79" y="177" width="259" height="43"/><rect x="79" y="302" width="259" height="42"/></g></svg>
+    <span>吉凶的规则</span>
+  </a>
+  <button class="prog" id="menuBtn" aria-haspopup="true" aria-controls="menu"><span id="progHex"></span><span id="progName">目录</span></button>
+</header>
+
+<nav id="menu" hidden aria-label="章节目录">
+  <div class="mh"><b>第三章　吉凶的规则</b><button id="menuX" aria-label="关闭目录">关闭</button></div>
+  <ol id="menuList"></ol>
+  <p class="note">页首是天水讼。本章六节对应讼卦六爻，那根朱红的“动爻”会随你的阅读自下而上移动——动爻在哪一位，事情就走到了哪一个阶段。</p>
+  <p class="note"><a class="xl" href="ch1.html">第一章　易学的基础</a></p>
+  <p class="note"><a class="xl" href="ch2.html">第二章　占筮的原理</a></p>
+  <p class="note"><a href="index.html" style="color:#fff;text-decoration:none;border-bottom:1px solid #A2412D">回到讲义目录</a></p>
+</nav>
+
+<main>
+<!-- 开场：天水讼 -->
+<section class="hero" id="top">
+  <div class="songbox">
+    <svg id="song" viewBox="0 0 400 300" role="group" aria-label="天水讼：上乾下坎。轻触任一爻，读它的爻辞与断语"></svg>
+  </div>
+  <div class="htxt">
+    <div class="kick"><span>周易决策学讲义</span><span>第三章</span></div>
+    <h1>吉凶的规则</h1>
+    <div class="en">Chapter 3: The Rules of Fortune and Misfortune<br>主讲　王仙之</div>
+    <div class="pick" id="heroPick" aria-live="polite">坎下乾上，天水讼。天往上走，水往下流——轻触任一爻，读它的吉凶。</div>
+    <button class="go" id="goBtn"><i></i>开卷</button>
+  </div>
+</section>
+
+<!-- 初六 断 -->
+<section class="scene" id="duan" data-i="0">
+  <div class="card"><div class="glyph" aria-hidden="true">断</div>
+    <div class="tag"><span class="yt" data-k="0"></span><b>初六</b><span>吉凶的断语</span></div>
+    <h2>九个断语</h2>
+    <p class="lead">吉凶从哪里来？来自卦与爻，也就是时与位。同一个大环境里，位置不同，吉凶不同；同一个位置，环境不同，吉凶也不同。</p>
+  </div>
+  <div class="body">
+    <p>周易的六十四卦，可以看作六十四种不同的大环境。和八卦一样，每一卦都把本质相同的一类环境归在一起。卦内上下两个三爻卦，模拟事物的内与外：<strong>下卦是里，上卦是表</strong>。事物的变化总是由内而外、由里及表，所以爻的发展也从下往上数。</p>
+    <p>时间一变，爻的位置随之变化；位置一变，关系与局面跟着变化。所以整部周易里，导致吉凶的原因归根结底是<strong>时间与空间的变化</strong>，即“时与位”。顺应天地变化的趋势，顺天而行，就是获得吉利的方式，也是中国天人哲学一贯的主张。</p>
+    <p>这意味着吉凶是相对的，会随时与位相互转化。要追求吉利，就得先看清大环境的趋势是什么，再看如何顺应它。</p>
+
+    <h3>一爻的名字</h3>
+    <p>每卦六爻，由下往上依次叫<strong>初、二、三、四、五、上</strong>。阳爻一律称“九”，阴爻一律称“六”，两者组合起来就是爻名：初九或初六，九二或六二……一直到上九或上六。爻名后面的文字是爻辞，也就是对这一爻的断语。</p>
+    <div class="lab">
+      <h4>一卦的经与传</h4>
+      <p class="hint">以讼卦为例。卦辞和爻辞是《周易》本经；“彖曰”“象曰”是孔门的《易传》。切换看看，哪些是经，哪些是传。</p>
+      <div class="seg" id="jzSeg"><button data-v="all" aria-pressed="true">全部</button><button data-v="jing" aria-pressed="false">只看经文</button><button data-v="zhuan" aria-pressed="false">只看传文</button></div>
+      <div class="jzt" id="jz"></div>
+    </div>
+    <p>彖辞解释卦辞，不属于本经原文。象辞分两种：附在卦辞、彖辞之后的是<strong>大象</strong>，是对全卦卦象的解读；附在每条爻辞之下的是<strong>小象</strong>，解释这一爻的象与辞。</p>
+
+    <h3>从元吉到凶</h3>
+    <p>卦爻辞下的断语，可以分为九个等次：元吉、大吉、吉、无咎、悔、吝、厉、咎、凶。</p>
+    <figure class="qv"><blockquote>吉凶者，失得之象也。悔吝者，忧虞之象也。悔吝者，言乎其小疵也。无咎者，善补过也。</blockquote><figcaption class="seal">系辞传上</figcaption></figure>
+    <div class="lab">
+      <h4>九个断语，两个方向</h4>
+      <p class="hint">轻触一个断语，看它在吉凶之间的位置；悔、吝、厉三个，还会演示它的走向。</p>
+      <div class="dz">
+        <div class="dzt" id="dzT" aria-hidden="true"><i class="dot" id="dzDot"></i><i class="ar u" id="dzA1"></i><i class="ar d" id="dzA2"></i></div>
+        <div class="dzb" id="dzBtns"></div>
+      </div>
+      <div class="out" id="dzOut" aria-live="polite"></div>
+      <p class="hint" style="margin:18px 0 6px">讼卦的六条爻辞落在哪里？</p>
+      <div class="seg" id="dzSong"></div>
+    </div>
+    <p>吉和凶是最基本的断语：吉是吉祥，有所得，走向成功；凶是凶险，有所失，走向失败。介于两者之间的是<strong>无咎</strong>——咎是过错，无咎就是没有过错，平平常常，没有灾害。比吉更好的是大吉，比大吉更好的是元吉。</p>
+    <p>悔与吝都是“小疵”，即小的偏失，但它们的方向相反。</p>
+    <figure class="qh"><blockquote>吉凶是两头，悔吝在中间。悔自凶而趋吉，吝自吉而趋凶。</blockquote><figcaption class="seal">朱熹语录</figcaption></figure>
+    <p>悔是有过失而懊悔，能接受教训，就会走向无咎；吝是羞辱，不知羞耻，就会走向咎害。厉是危险，但吉凶未定：按卦爻辞的指示去做，可以化险为夷，反之就由厉致凶。咎是已经出了过失，要承担责任，比凶好一些，但灾害免不了。另有“悔亡”“无悔”，指懊恼消除，是向好的趋势。</p>
+    <p>咎与凶都指坏的结果，区别在于：咎多半带着可追究、可责难的原因，凶更侧重结果本身有多严重。而悔、吝、厉有时更像一种提醒——及时调整，就能避开更大的祸害。</p>
+
+    <h3>倒过来学</h3>
+    <p>孔子的《易传》为每一卦、每一爻都给出了解读和吉凶判断，相当于把答案先写在了那里。对初学者来说，最省力的方法是<strong>反向思考</strong>：拿着答案找原因——孔子为什么认为这一爻吉，那一爻凶？</p>
+    <p>但要记住，《易传》的解读只是孔门的一种观点，不是唯一的，也不是“标准答案”。它之所以成为最经典的参考，是因为它对卦象的观察细致入微。</p>
+  </div>
+</section>
+
+<!-- 九二 位 -->
+<section class="scene" id="wei" data-i="1">
+  <div class="card"><div class="glyph" aria-hidden="true">位</div>
+    <div class="tag"><span class="yt" data-k="1"></span><b>九二</b><span>比、应、承、乘</span></div>
+    <h2>爻与爻之间</h2>
+    <p class="lead">吉凶判断的规则要素，说到底是爻与爻的关系：挨着谁，对着谁，骑在谁上面，又托着谁；以及自己站的位置，正不正，中不中。</p>
+  </div>
+  <div class="body">
+    <h3>比与应</h3>
+    <p>两个相邻的爻叫<strong>比</strong>，即比邻、亲近。如果相邻两爻一阴一阳，就更加亲近。</p>
+    <p><strong>应</strong>是对应、应合。六爻卦由上下两个三爻卦重叠而成，上卦的第一、二、三爻，就是全卦的第四、五、六爻。于是初与四、二与五、三与上，形成了对应关系。有应援当然是好事，但要用“同性相斥、异性相吸”的道理来看：对应的两爻一阴一阳，是<strong>正应</strong>；两阳或两阴，是<strong>敌应</strong>。</p>
+    <h3>承与乘</h3>
+    <p>承与乘也是相邻两爻的关系。<strong>承</strong>是在下承接，<strong>乘</strong>是乘驾在上：上面那一爻对下面那一爻是“乘”，下面那一爻对上面那一爻是“承”。一般来说，阳乘阴、阴承阳为顺；阴乘阳、阳承阴为逆。</p>
+    <h3>中、正、当位</h3>
+    <p>六个位置象征事物发展的六个阶段。奇数为阳，偶数为阴：初、三、五是阳位（刚位），二、四、上是阴位（柔位）。阳爻居阳位、阴爻居阴位，叫<strong>当位</strong>或得位，反之不当位。二是下卦之中，五是上卦之中，占据二或五就叫<strong>得中</strong>。阳爻居五、阴爻居二，既中且正，叫<strong>中正</strong>。</p>
+    <div class="lab">
+      <h4>六爻关系分析器</h4>
+      <p class="hint">先选一卦，再轻触任一爻看它的全部关系；“变此爻”可以把它阴阳互换，看关系怎样跟着改变。第二排的三个按钮，对应讲义里的三张图。</p>
+      <div class="seg" id="anPre"><button data-v="song" aria-pressed="true">讼</button><button data-v="jing" aria-pressed="false">井（讲义图例）</button><button data-v="jj" aria-pressed="false">既济</button><button data-v="wj" aria-pressed="false">未济</button></div>
+      <div class="seg" id="anMode"><button data-v="ying" aria-pressed="true">内外之应</button><button data-v="bi" aria-pressed="false">紧邻之比</button><button data-v="zz" aria-pressed="false">中正当位</button></div>
+      <div class="fig an"><svg id="anSv" viewBox="0 0 340 300" role="group" aria-label="六爻关系图，轻触一爻查看"></svg></div>
+      <div class="anbar"><b id="anName"></b><button class="btn" id="anFlip">变此爻</button></div>
+      <div class="out" id="anOut" aria-live="polite"></div>
+    </div>
+    <p>试着切到“既济”：六爻全部当位，三组全是正应，这是六十四卦中唯一的“完美”结构。再切到“未济”：六爻全不当位，却三组都应。完美的既济，卦辞却说“初吉终乱”；处处失位的未济，反倒蕴含着希望。位置只是规则之一，还得看时与势——这一点，留到最后一节再讲。</p>
+  </div>
+</section>
+
+<!-- 六三 解 -->
+<section class="scene" id="jie" data-i="2">
+  <div class="card"><div class="glyph" aria-hidden="true">解</div>
+    <div class="tag"><span class="yt" data-k="2"></span><b>六三</b><span>解卦如残局</span></div>
+    <h2>先求解答式</h2>
+    <p class="lead">筮到一卦，卦名就是故事的名字，卦的主题就是当下的大环境。解卦像解一盘残局：先在符号里求出解，再代回现实。</p>
+  </div>
+  <div class="body">
+    <p>筮到对应问题的卦，这一卦的主题就模拟着事情发展的大环境。比如筮到“天水讼”，争讼就是主题——不论现实中所问之事是否真与官司有关，讼卦的主题都对应着当下大环境的变化趋势。</p>
+    <p>“讼”只是这组卦象所能生出的局面中最具代表性的一种，而不是唯一的一种。同一组卦象可以讲出不同的故事；真正与大环境对应的，是卦与爻组合之下的变化规律。如果把卦与爻的变化写成一个故事，<strong>故事的名字就是卦名</strong>。</p>
+    <h3>卦名怎么念</h3>
+    <p>念卦名的规则是：后天名，加先天名，再加卦名。后天名由下往上念，先天名由上往下念。讼卦完整的念法是“坎下乾上，天水讼”——坎和乾是后天名（八卦之名），天和水是先天名（八卦之象）。</p>
+    <div class="lab">
+      <h4>念出一个卦</h4>
+      <p class="hint">分别选一个下卦和一个上卦。</p>
+      <div class="pk"><span>上卦</span><div class="tg8" id="nmUp"></div></div>
+      <div class="pk"><span>下卦</span><div class="tg8" id="nmLo"></div></div>
+      <div class="nmo" id="nmOut" aria-live="polite"></div>
+    </div>
+    <h3>残局与代数</h3>
+    <p>主题确定之后，卦内爻与爻的关系和变化，就象征着现实中事情的发展过程、人际关系和外部环境的互动。动爻所在的位置，对应着所问之事眼下的发展阶段。不同的位置有不同的吉凶情状；解卦，就是弄清当下这个位置为什么吉、为什么凶，以及怎样避开不利的因素。</p>
+    <p>解卦不必一上来就把卦象对到具体的事物上。就像做代数，先不代入具体的数字和单位，只求解答式；求出解之后，再代入数字，得到最终结果。</p>
+    <div class="lab">
+      <h4>以讼卦为残局</h4>
+      <p class="hint">选一个动爻，先读符号层面的“解答式”；再选一个场景，把它代入现实。场景中的对应只是示意。</p>
+      <div class="cj">
+        <div class="cjg" id="cjG"></div>
+        <div class="cjo" id="cjOut" aria-live="polite"></div>
+      </div>
+      <div class="seg" id="cjSc"><button data-v="0" aria-pressed="true">合同纠纷</button><button data-v="1" aria-pressed="false">同事争功</button><button data-v="2" aria-pressed="false">家中分歧</button></div>
+      <div class="out" id="cjSub" aria-live="polite"></div>
+    </div>
+    <p>解象时要问的是：这一爻的处境是吉是凶？原因是什么——是乘刚，是不应，还是走到了穷极之处？面对这个局面，这一爻该怎么办，有没有解，卦里哪一股力量能帮上忙？位置的吉凶、吉凶的原因、应对的方法都清楚了，就得出了一个解。最后再对应到现实的事情中，既有清晰的思路和启发，又能节省精力。</p>
+  </div>
+</section>
+
+<!-- 九四 象 -->
+<section class="scene" id="xiang" data-i="3">
+  <div class="card"><div class="glyph" aria-hidden="true">象</div>
+    <div class="tag"><span class="yt" data-k="3"></span><b>九四</b><span>取象与取义</span></div>
+    <h2>象中求意</h2>
+    <p class="lead">一个卦可以象征一类事物。这些事物像一组关键词，可以单独取用，也可以组合起来——但都不能离开卦的本质。</p>
+  </div>
+  <div class="body">
+    <p>卦与爻是对万事万物的模拟。一个卦不仅能和其他卦产生联系和互动，它自己内部象征的事物之间，也能彼此组合。比如坎为水、为险、为陷、为弓轮——可以把坎单独解读为水、为坑、为轮，也可以组合起来说“轮子陷进水坑里了”，因为它们都符合坎的特征。</p>
+    <figure class="qv"><blockquote>坎为水，为沟渎，为隐伏，为矫輮，为弓轮。其于人也，为加忧，为心病，为耳痛，为血卦，为赤。其于马也，为美脊，为亟心，为下首，为薄蹄，为曳。其于舆也，为多眚。为通，为月，为盗。其于木也，为坚多心。</blockquote><figcaption class="seal">说卦传</figcaption></figure>
+    <p>可是具体取象时，不能脱离卦的本质特征。卦最本质的特征，就是阴阳刚柔，以及它在时空模型中被赋予的意涵。</p>
+    <div class="lab">
+      <h4>把坎竖起来</h4>
+      <p class="hint">观察卦象不仅可以横看，还可以竖看。</p>
+      <div class="fig kan"><svg id="kanSv" viewBox="0 0 320 240" aria-hidden="true"></svg></div>
+      <div class="seg" id="kanSeg"><button data-v="h" aria-pressed="true">横看</button><button data-v="v" aria-pressed="false">竖看</button></div>
+      <div class="out" id="kanOut" aria-live="polite"></div>
+    </div>
+    <p>坎是两阴一阳的“阳卦”：两阴在外，一阳居中，于是外虚内实、外柔内刚、外冷内热，表面平静而内里激烈。在时空模型中，坎配北方，对应冬至，万物伏藏。坎又象征川险，陷进急流险川，九死一生——坎所象征的危险，正是来自对自然环境的经验。危险加上伏藏，就是<strong>暗藏的危险</strong>，所以说卦中的“盗”也属坎。</p>
+    <p>坎为美脊之马，“脊”就是卦中间隆起的那根阳爻：刚健，有支撑，又居中。乾刚健不息可以为马，震善动也可以为马，坎为水，水善流动，同样可以为马。卦虽不同，“善动”的本质相同，便取出了同样的象。</p>
+    <div class="lab">
+      <h4>八卦象类</h4>
+      <p class="hint">第一行按卦看《说卦传》的象类；第二行按主题横切八卦，看不同的卦怎样取出同一类象。</p>
+      <div class="seg" id="xlSeg"></div>
+      <div class="xl8" id="xlOut" aria-live="polite"></div>
+    </div>
+
+    <h3>天水讼</h3>
+    <p>卦象内部的事物可以组合出不同的象征，再与其他卦象结合，就能读出更丰富的内容。以讼卦为例：</p>
+    <figure class="qh"><blockquote>讼：有孚，窒惕，中吉，终凶。利见大人，不利涉大川。</blockquote><figcaption class="seal">讼卦卦辞</figcaption></figure>
+    <figure class="qh"><blockquote>彖曰：讼，上刚下险，险而健，讼。讼有孚，窒惕，中吉，刚来而得中也。终凶，讼不可成也。利见大人，尚中正也。不利涉大川，入于渊也。</blockquote><figcaption class="seal">彖传</figcaption></figure>
+    <figure class="qh"><blockquote>象曰：天与水违行，讼。君子以作事谋始。</blockquote><figcaption class="seal">大象传</figcaption></figure>
+    <div class="lab">
+      <h4>每一句话，都在卦里找得到</h4>
+      <p class="hint">轻触一句传文，看它取的是卦中哪一处象。</p>
+      <div class="sx">
+        <div class="fig sxf"><svg id="sxSv" viewBox="0 0 220 250" aria-hidden="true"></svg></div>
+        <div class="out" id="sxOut" aria-live="polite"></div>
+      </div>
+      <div class="sxb" id="sxBtns"></div>
+    </div>
+    <p>上刚下险：讼的上卦是乾，刚健；下卦是坎，险陷。周易非常强调事物发展的<strong>趋势</strong>。水原本在下，被蒸发上天后终会落回地面；如果水在上、天在下，水必然下行，就有上下流通之势。讼卦却是水在下、天在上——水已经落回地面，与天背道而行，越离越远，失去了上下交流的趋势，所以窒塞不通。内有大川险阻，外有刚健的力量阻截，于是有“窒惕”“天与水违行”“不利涉大川”。</p>
+    <p>从取义上看，外刚强、内阴险，对应到人事上，就好比外表豪横、内里阴险的人，最容易与人争执斗讼。和这样的人打官司没完没了，结果必然凶多吉少。所以官司争执最好适可而止，尽早结束：中吉，终凶。古人以一世不进公门为福，打官司是不得已的事，不能逞强好胜，得理不让人。孔子在大象中给出的建议，是从做事的一开始就想到矛盾与背离会生出事端，早做谋划——<strong>君子以作事谋始</strong>。</p>
+    <h3>意不离象</h3>
+    <p>象表达意，通过象读出意。所以解卦先看象：当脑海中闪过一个念头，觉得会不会有某种可能，就回到卦中去找对应的象。卦象能支持它，说明这种可能存在、合理——但不一定是唯一的，它只是许多可能中的一种。</p>
+    <p>取义一旦离开象，就偏离了正轨，变成臆想和胡乱发挥。要掌握象，就要洞悉它的本质特征：最基础的阴阳、刚柔，以及时空物候模型所表达的时空关系。</p>
+  </div>
+</section>
+
+<!-- 九五 序 -->
+<section class="scene" id="xu" data-i="4">
+  <div class="card"><div class="glyph" aria-hidden="true">序</div>
+    <div class="tag"><span class="yt" data-k="4"></span><b>九五</b><span>卦序</span></div>
+    <h2>两两成对，非覆即变</h2>
+    <p class="lead">卦序就是卦的排列顺序。不同的卦序，表达不同的规律：十二消息卦讲阴阳消长，帛书分宫讲八宫归类，文王卦序则讲了一个从天地到人间的故事。</p>
+  </div>
+  <div class="body">
+    <p>文王六十四卦卦序是今本周易的标准卦序。孔门《序卦传》对它作了逐卦的叙述；易传已是先秦作品，说明文王卦序更为古老。它的结构特点是“两两成对，非覆即变”：乾与坤，坤是乾的阴阳颠倒，叫<strong>错卦</strong>（变）；屯与蒙，蒙是屯的上下倒转，叫<strong>综卦</strong>（覆）。</p>
+    <div class="lab">
+      <h4>六十四卦的两种排法</h4>
+      <p class="hint">轻触任一卦，看它在序列中的位置、与它成对的卦，以及《序卦传》对它的交代。切换到帛书卦序，看同样六十四卦怎样重新归队。</p>
+      <div class="seg" id="kwMode"><button data-v="kw" aria-pressed="true">文王卦序</button><button data-v="bs" aria-pressed="false">帛书分宫卦序</button></div>
+      <div class="kw" id="kwGrid"></div>
+      <div class="kwf">
+        <div class="kwp" id="kwPair"></div>
+        <div class="out" id="kwOut" aria-live="polite"></div>
+      </div>
+    </div>
+    <p>无论阴阳相反，还是上下颠倒，两者表达的都是<strong>物极必反</strong>。这也是周易最核心的理念。</p>
+    <p>帛书卦序严格遵循《说卦传》的结构，按八宫重新整理了六十四卦：上卦依乾、艮、坎、震、坤、兑、离、巽分为八宫，每宫之内，下卦先取与上卦相同的本卦，其余依乾、坤、艮、兑、坎、离、震、巽排列。也就是说，只要遵循卦爻的变化逻辑，并且说得出道理，你同样可以创作自己的卦序，表达不同的事物。</p>
+
+    <h3>数理与叙事</h3>
+    <p>文王卦序的构建既有数理结构（综卦、错卦），又有人文叙事，两者相辅相成。每一卦的过渡都有因果解释：屯是万物初生，初生之后是蒙昧蛮荒，物稚需要养育，获取资源必有竞争……这样一路排下去，从天地生成万物，到人类社会的发展，其中包含冲突与调和的不同阶段。</p>
+    <p>但卦与卦的过渡之间，并没有用数理逻辑来衔接。乾与坤之间有严密的逻辑关系；可从坤到屯，爻与爻之间看不出任何必然的联系。单看数理，坤后面可以不是屯，也不是蒙。之所以是屯、是蒙，是因为这里引入了人类与环境相处的经验——经验是对自然规律与物候的观察总结，相当于内在规律表现在外的“象”。</p>
+    <h3>洪水的记忆</h3>
+    <div class="xi">
+      <svg id="xiSv" viewBox="0 0 120 150" role="img" aria-label="甲骨文「昔」字示意：上为水波，下为日"></svg>
+      <p>乾坤象征时空，是一切存在的开始。而“混沌初开，天地蛮荒，洪水滔天”的可怕时代，一直在古人的记忆中传承。商代甲骨文的“昔”字，上半部分是水波，下半部分是“日”，表示曾经发生过洪水的那些日子。</p>
+    </div>
+    <div class="lab">
+      <h4>大洪水的时间表</h4>
+      <p class="hint">讲义整理的末次冰期以来的洪水事件。轻触时间轴上的节点。</p>
+      <div class="fig tl"><svg id="tlSv" viewBox="0 0 360 150" role="group" aria-label="洪水时间轴"></svg></div>
+      <div class="out" id="tlOut" aria-live="polite"></div>
+    </div>
+    <p>地质学证据表明，全球性的大洪水可以追溯到约公元前一万两千年末次冰期结束之时，经过多个阶段的区域性洪水，到公元前五千年左右趋于稳定，前后持续了近七千年。不同地域经历了各自的洪水灾难，也就在各自的文化中留下了洪水神话，记录着早期人类在末日般的灾难中艰难求生的历史。</p>
+    <details class="more"><summary>不同文明中的洪水传说</summary><div>
+      <table class="lv"><thead><tr><th>传说</th><th>地区</th><th>主角</th><th>情节</th></tr></thead><tbody>
+      <tr><td>吉尔伽美什史诗</td><td>美索不达米亚</td><td>乌特那皮什提</td><td>方舟、神启、洪水、重建</td></tr>
+      <tr><td>阿特拉哈西斯史诗</td><td>美索不达米亚</td><td>阿特拉哈西斯</td><td>方舟、噪音扰神、神启</td></tr>
+      <tr><td>大禹治水</td><td>中国</td><td>大禹</td><td>治理洪水、疏导河流</td></tr>
+      <tr><td>印度《往世书》</td><td>印度</td><td>摩奴</td><td>神启、建船、拯救生命</td></tr>
+      <tr><td>《创世记》</td><td>古以色列</td><td>诺亚</td><td>方舟、神罚、洪水、彩虹之约</td></tr>
+      <tr><td>希腊洪水传说</td><td>希腊</td><td>德卡利翁</td><td>宙斯以洪水毁灭人类</td></tr>
+      </tbody></table>
+    </div></details>
+    <div class="tz">
+      <figure><div id="tunHex"></div><figcaption><b>水雷屯</b>水在上，雷在下：电闪雷鸣，雷雨交加，万物在水患中艰难求生。</figcaption></figure>
+      <figure><div id="mengHex"></div><figcaption><b>山水蒙</b>水在山下，山高于水：水位下降，洪水渐退，万物得以生养。</figcaption></figure>
+    </div>
+    <p>神话传说形容那时的景象是“混沌初开，蒙昧蛮荒，洪水滔天”，可以说非常贴切：洪水淹没一切，放眼望去，水与天连在一起；水退之后，万物充满生机。这段“开天辟地”的历史与水密切相关，屯、蒙两卦的取象正可以作为它的代表。乾坤之后紧接屯蒙，这个过渡没有任何数理或错综关系，而是历史与哲学的叙事——文王卦序既考虑了卦象的结构规律，又包含着历史哲学的叙事方式。</p>
+
+    <h3>卦里的一段真实历史</h3>
+    <p>古人还用卦记录过一些真实的历史。记录的方式最终落在卦名和卦爻辞上——卦所记的事实，也就是这些卦爻辞的来源。归妹卦就记录了帝乙嫁女于周文王一事。</p>
+    <div class="lab">
+      <h4>雷泽归妹</h4>
+      <p class="hint">轻触任一爻，读爻辞和讲义的解读。</p>
+      <div class="cj">
+        <div class="cjg" id="gmG"></div>
+        <div class="cjo" id="gmOut" aria-live="polite"></div>
+      </div>
+    </div>
+    <p>帝乙是殷王帝辛（纣）之父。这桩婚事在《诗经·大雅·大明》中也能得到印证：</p>
+    <figure class="qv"><blockquote>文王初载，天作之合。在洽之阳，在渭之涘。文王嘉止，大邦有子。大邦有子，俔天之妹。文定厥祥，亲迎于渭。造舟为梁，不显其光。</blockquote><figcaption class="seal">诗经大明</figcaption></figure>
+    <p>归妹的卦辞，是当时殷周关系的客观反映。文王即位之初，周的势力还相对弱小，远不足以翦商。与殷和亲是权宜之计：缓和矛盾是目的，和亲是手段。对商发动战争对周人不利——这就是卦辞“征，凶，无攸利”的本义。</p>
+    <details class="more"><summary>讲义的进一步考证</summary><div>
+      <p>讲义认为，帝乙之女婚后无子，是文王休妻的原因；武王为太子，是太姒所生。渐卦是归妹的覆卦，爻辞同样记录了这桩婚事。马王堆帛书《合阴阳》以“承筐”作为女性身体的隐语，所以“承筐无实”指不孕，“刲羊无血”指新婚之夜不见红。一国之君不能没有后嗣，于是终有休妻之事，也才有六三的爻辞。</p>
+      <p>《云梦秦简·日书》有“凡月望不可娶妇嫁女”，后世择吉时满月不宜嫁娶的习俗，或许导源于此。后来殷纣把文王囚于羑里，讲义推测，恐怕也与此事不无关系。</p>
+      <p class="mute">以上属于讲义采用的一家之言，学界对“帝乙归妹”的具体所指另有不同看法。</p>
+    </div></details>
+  </div>
+</section>
+
+<!-- 上九 变 -->
+<section class="scene" id="bian" data-i="5">
+  <div class="card"><div class="glyph" aria-hidden="true">变</div>
+    <div class="tag"><span class="yt" data-k="5"></span><b>上九</b><span>卦变与趋势</span></div>
+    <h2>知变者吉</h2>
+    <p class="lead">爻会变阴阳，也会换位置。位置一换，比应承乘全都跟着变，趋势也就出来了——而趋势，是判断吉凶最重要的标准之一。</p>
+  </div>
+  <div class="body">
+    <h3>变卦与卦变</h3>
+    <p>这两个词只差一个字序，说的却是两回事。<strong>变卦</strong>是动爻阴阳变化的结果：动爻象征事物当下所处的位置和阶段，比如乾卦初爻动，初九变为初六，乾就变卦为姤，这是占筮中常见的现象。<strong>卦变</strong>则是卦内爻的位置运动：比如姤卦的初六与九四换位，就成了风天小畜。</p>
+    <div class="lab">
+      <h4>一爻翻转，两爻换位</h4>
+      <p class="hint">先看讲义的例子，再看彖辞里的几处卦变。也可以自己动手：轻触一爻再点“动”，是变卦；先后轻触一阴一阳两爻，是卦变。</p>
+      <div class="seg" id="gbPre"></div>
+      <div class="gb">
+        <div class="fig gbf"><svg id="gbSv" viewBox="0 0 300 230" role="group" aria-label="卦变演示，可轻触各爻"></svg></div>
+      </div>
+      <div class="anbar"><b id="gbName"></b><span><button class="btn" id="gbMove">动</button> <button class="btn ghost" id="gbReset">复原</button></span></div>
+      <div class="out" id="gbOut" aria-live="polite"></div>
+    </div>
+    <p>卦变的基础是消息卦。消息卦本身就是架构周易卦序的一种规律，关联着事物的前后发展，是卦与卦之间变化的内在规律。文王卦序从乾坤开始，到既济、未济结束，模拟事物从开始到结束、再开始，循环往复、日新又新的过程，更接近于外在呈现的宏观过程；而这些复杂又连贯的事件是怎样一步步发展来的，则体现在消息卦的卦变规律之中。</p>
+    <p>明白了这一点，就能看懂讼卦彖辞的“刚来而得中”：讼是从遁变来的。遁卦的九三与六二交换位置，便成了讼。阳爻从三位进到二位，落在下卦之中。下为内，上为外，从上往下，相当于从外往里走——从外向里叫<strong>来</strong>，从里向外叫<strong>往</strong>。</p>
+
+    <h3>趋势</h3>
+    <p>有了变卦、卦变这些运动规律，有了爻的移动和阴阳变化，就产生了不同的比、应、承、乘，以及<strong>趋势</strong>。周易探讨的永恒主题是变化，而事先预知、察觉变化的趋势，是易经反复表达的重中之重。讲义把“三易”列为知易、变易、简易（传统的说法是简易、变易、不易），并把知易排在第一：知易就是知变，只有知道即将到来的变化，才能应变、适变。</p>
+    <div class="lab">
+      <h4>天地之交</h4>
+      <p class="hint">天本该在上，地本该在下；气轻则升，物重则降。选一卦，看上下两体会往哪里走。</p>
+      <div class="seg" id="qsSeg"><button data-v="tai" aria-pressed="true">地天泰</button><button data-v="pi" aria-pressed="false">天地否</button><button data-v="xu" aria-pressed="false">水天需</button><button data-v="song" aria-pressed="false">天水讼</button></div>
+      <div class="fig qs"><canvas id="qsCv" aria-hidden="true"></canvas></div>
+      <div class="out" id="qsOut" aria-live="polite"></div>
+    </div>
+    <p>泰与否都是三阴三阳，阴阳平衡。但泰卦地在上、天在下：地有回到下方的趋势，天有回到上方的趋势，一上一下，必然交流——正是这种交流的趋势，让泰成为阴阳交媾的吉利之象。否卦天本在上，地本在下，各安其位，于是呈现出静止不动的趋势，阴阳之间没有交流。</p>
+
+    <h3>什么才算吉</h3>
+    <p>在周易的吉凶观里，事情还没发生或正在发生时，存在往好的方向发展的趋势，就是吉；反之就不吉。</p>
+    <div class="lab">
+      <h4>吉，还是不吉？</h4>
+      <p class="hint">按周易的吉凶观，判断这五种处境。</p>
+      <div class="quiz" id="jiQuiz">
+        <div class="qq" id="jiQ" aria-live="polite"></div>
+        <div class="row2"><button class="qb" data-a="1">吉</button><button class="qb" data-a="0">不吉</button></div>
+        <div class="out" id="jiOut" aria-live="polite"></div>
+      </div>
+    </div>
+    <p>处于危险中，但知道自己危险，是吉；处在变化的时势中，知道应该改变，是吉；身处困境，但困境出现了结束的趋势，也是吉。周易总是未雨绸缪，先做预备，甚至先行一步，而不是等变化已经发生、表现在外了，才反应过来。</p>
+    <div class="qpair">
+      <figure class="qv"><blockquote>君子终日乾乾，夕惕若厉，无咎。</blockquote><figcaption class="seal">乾卦九三</figcaption></figure>
+      <figure class="qv"><blockquote>履霜，坚冰至。</blockquote><figcaption class="seal">坤卦初六</figcaption></figure>
+    </div>
+    <p>这种“防患于未然”的思想，贯穿整个中国哲学和文化，体现在各个领域的实践之中。</p>
+    <figure class="qh"><blockquote>是故圣人不治已病治未病，不治已乱治未乱，此之谓也。夫病已成而后药之，乱已成而后治之，譬犹渴而穿井，斗而铸锥，不亦晚乎！</blockquote><figcaption class="seal">素问 · 四气调神大论</figcaption></figure>
+  </div>
+</section>
+
+<!-- 结：感 -->
+<section class="scene" id="gan" data-i="6">
+  <div class="card"><div class="glyph" aria-hidden="true">感</div>
+    <div class="tag"><span class="yt" data-k="6"></span><b>解卦之道</b><span>进入状态</span></div>
+    <h2>寂然不动，感而遂通</h2>
+    <p class="lead">规则都讲完了。可是包罗万象的卦里，怎样一眼找到对应的那个象？靠的不是死记，也不是门派秘诀。</p>
+  </div>
+  <div class="body">
+    <p>周易占筮和解卦有不同的方法，对应着不同人的习惯。就像去同一个目的地，有人走路，有人开车，有人跑步，有人坐飞机。第二章已经讲过：不明白背后的机制，就算把周易全文背下来也没有意义，反而成为累赘；也不要迷信门派技巧和秘诀。</p>
+    <p>最深邃的道理就在最基础的架构里：周易用一阴一阳构建整个宇宙，用五行描述万物的生死变化。真正明白这些最基本的道理，就会豁然开朗，明白周易“简易”的道理。</p>
+    <figure class="qv"><blockquote>易，无思也，无为也，寂然不动，感而遂通天下之故。</blockquote><figcaption class="seal">系辞传上</figcaption></figure>
+    <p>真正读出卦象信息的，并不是理性思维——它跟不上包罗万象、瞬息万变的速度。只靠理性和逻辑学周易，就像只靠语法学外语：能应付考试，却开不了口。卦象是一套符号系统，一种语言。像学母语一样，长期积累和直觉感受让我们能“读懂”符号背后的意涵；内化了这套语言的规律，就能在瞬息万变的卦象里捕捉到潜在的信息。理性意识指引方向，潜意识负责高效的运算，两者配合，就能超越单纯的线性逻辑。</p>
+
+    <h3>欺骗大脑的 bug</h3>
+    <p>理性意识和潜意识的协调并不容易，需要长期训练，找到适合自己的方式。解卦的人在讲解时，常会忽然涌现许多额外的灵感，甚至知识和理论，事先从未准备过，好像有如神助——这就是潜意识的计算成果浮出了水面。</p>
+    <div class="lab">
+      <h4>给潜意识一个信号</h4>
+      <p class="hint">在不同的地点、不同的时段学习同一件事。轻触格子留下一次学习记录，再开始解卦。</p>
+      <div class="bug" id="bugGrid"></div>
+      <div class="meter"><span>潜意识的关注</span><span class="t"><i id="bugBar" style="width:0%"></i></span><em id="bugV">0%</em></div>
+      <div class="bugfx"><canvas id="bugCv" aria-hidden="true"></canvas></div>
+      <div class="anbar"><span class="mute" id="bugN"></span><button class="btn red" id="bugGo">开始解卦</button></div>
+      <div class="out" id="bugOut" aria-live="polite"></div>
+    </div>
+    <p>平时在不同地点、不同时间反复出现的学习行为，会让潜意识“认为”这件事很重要：它在很多地方、很多时刻都出现了，而且占用了这个生命不少的资源。当解卦者滔滔不绝地讲解时，理性意识给当下的行为打上了标记，大脑立刻发现这个“特殊”行为出现了，马上把算力分配过去。潜意识对材料作更高速的计算，结果以感觉、直觉、灵感的方式被理性意识捕捉到。其中的信息密度极大，能被意识读出来的只是一小部分，但即便如此，对解卦已有重大价值。</p>
+    <p>有人通过讲解卦理渐渐进入状态，有人通过冥想，有人通过信仰。最有代表性的是日本的周易占筮家高岛嘉右卫门（号吞象，1832—1914），他把周易提升到信仰的高度，视之为与神明连接的桥梁，独创“至诚无息”的取卦方式。进入状态的方式不同，解卦的过程不同，得出的结果却往往极其相近，甚至相同。</p>
+    <div class="cmp">
+      <div><b>易学者</b><p>对知识理论的掌握必不可少，需要“为学日益”：读经、考据、分析卦象卦辞卦气。</p></div>
+      <div><b>易圣、卦师</b><p>靠的不是丰富的知识和复杂的理论，而是潜能与智慧的开发——意识恰当协调起来的结果。</p></div>
+    </div>
+    <p>当你能通过某种方式，在不自觉间进入“状态”，浮现出感觉、直觉和灵感时，说明你的方法抓住了重点。</p>
+    <div class="trio3">
+      <a href="ch1.html"><span class="mute">第一章</span><b>易学的基础</b></a>
+      <a href="ch2.html"><span class="mute">第二章</span><b>占筮的原理</b></a>
+      <a href="#top" aria-current="page"><span class="mute">第三章</span><b>吉凶的规则</b></a>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wm">
+    <svg viewBox="0 0 417 417" aria-hidden="true"><rect width="417" height="417" fill="#000"/><rect fill="#6D2B20" x="79" y="76" width="42" height="42"/><rect fill="#6D2B20" x="295" y="76" width="43" height="42"/><g fill="#fff"><rect x="79" y="118" width="42" height="226"/><rect x="295" y="118" width="43" height="226"/><rect x="79" y="177" width="259" height="43"/><rect x="79" y="302" width="259" height="42"/></g></svg>
+    <div><b>龍鶴堂事務所</b><span>Dragon-Crane Hall Feng Shui Firm</span></div>
+  </div>
+  <p>周易决策学讲义　第三章　吉凶的规则　主讲：王仙之</p>
+  <p>© 2024 Dragon-Crane Hall Feng Shui Firm. All rights reserved. 本讲义内容版权属于龍鶴堂風水事務所，仅供授权课程学员学习使用。</p>
+</footer>
+
+<script>
+{
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const P = (r, a) => [r * Math.cos(a * Math.PI / 180), r * Math.sin(a * Math.PI / 180)];
+const f1 = n => Math.round(n * 10) / 10;
+const CN = ['〇','一','二','三','四','五','六','七','八','九','十'];
+
+function tween(dur, fn, done) {
+  if (RM) { fn(1); if (done) done(); return; }
+  const t0 = performance.now();
+  const step = t => {
+    const x = Math.min(1, (t - t0) / dur);
+    const k = x < .5 ? 4 * x * x * x : 1 - ((-2 * x + 2) ** 3) / 2;
+    fn(k);
+    if (x < 1) requestAnimationFrame(step); else if (done) done();
+  };
+  requestAnimationFrame(step);
+}
+function seg(el, cb) {
+  el.addEventListener('click', e => {
+    const b = e.target.closest('button[data-v]');
+    if (!b || !el.contains(b)) return;
+    if (b.dataset.v !== 'play') $$('button[data-v]', el).forEach(x => { if (x.dataset.v !== 'play') x.setAttribute('aria-pressed', x === b); });
+    cb(b.dataset.v, b);
+  });
+}
+function setSeg(el, v) { $$('button[data-v]', el).forEach(x => { if (x.dataset.v !== 'play') x.setAttribute('aria-pressed', x.dataset.v === String(v)); }); }
+
+/* ---------- gua drawing (bits: bottom → top) ---------- */
+function gua(bits, o = {}) {
+  const n = bits.length, w = o.w || 60, h = o.h || (n > 3 ? 7 : 10), g = o.g || (n > 3 ? 5 : 8), cut = o.cut || .22;
+  const H = n * h + (n - 1) * g;
+  let s = '';
+  bits.forEach((b, i) => {
+    const y = (n - 1 - i) * (h + g), c = o.hl && o.hl[i] ? ' class="hl"' : '';
+    const hw = w * (1 - cut) / 2;
+    s += b ? `<rect${c} x="0" y="${y}" width="${w}" height="${h}"/>` : `<rect${c} x="0" y="${y}" width="${hw}" height="${h}"/><rect${c} x="${w - hw}" y="${y}" width="${hw}" height="${h}"/>`;
+  });
+  return `<svg class="gua" viewBox="0 0 ${w} ${H}" fill="currentColor" aria-hidden="true">${s}</svg>`;
+}
+function lineSvg(b) {
+  return b ? '<svg viewBox="0 0 100 10" preserveAspectRatio="none" fill="currentColor" aria-hidden="true"><rect width="100" height="10"/></svg>'
+           : '<svg viewBox="0 0 100 10" preserveAspectRatio="none" fill="currentColor" aria-hidden="true"><rect width="40" height="10"/><rect x="60" width="40" height="10"/></svg>';
+}
+
+/* ---------- core data ---------- */
+// 先天序：乾一 兑二 离三 震四 巽五 坎六 艮七 坤八
+const TG = [
+  {n:'乾', b:[1,1,1], x:'天', mn:'乾三连', fam:'父',   xp:'南',   hp:'西北', gs:9},
+  {n:'兑', b:[1,1,0], x:'泽', mn:'兑上缺', fam:'少女', xp:'东南', hp:'西',   gs:4},
+  {n:'离', b:[1,0,1], x:'火', mn:'离中虚', fam:'中女', xp:'东',   hp:'南',   gs:3},
+  {n:'震', b:[1,0,0], x:'雷', mn:'震仰盂', fam:'长男', xp:'东北', hp:'东',   gs:8},
+  {n:'巽', b:[0,1,1], x:'风', mn:'巽下断', fam:'长女', xp:'西南', hp:'东南', gs:2},
+  {n:'坎', b:[0,1,0], x:'水', mn:'坎中满', fam:'中男', xp:'西',   hp:'北',   gs:7},
+  {n:'艮', b:[0,0,1], x:'山', mn:'艮覆碗', fam:'少男', xp:'西北', hp:'东北', gs:6},
+  {n:'坤', b:[0,0,0], x:'地', mn:'坤六断', fam:'母',   xp:'北',   hp:'西南', gs:1}
+];
+const TI = {}; TG.forEach((t, i) => { t.i = i; TI[t.n] = t; });
+const idxOf = b => 7 - (b[0] * 4 + b[1] * 2 + b[2]);
+const NM = [
+  '乾 履 同人 无妄 姤 讼 遁 否', '夬 兑 革 随 大过 困 咸 萃', '大有 睽 离 噬嗑 鼎 未济 旅 晋', '大壮 归妹 丰 震 恒 解 小过 豫',
+  '小畜 中孚 家人 益 巽 涣 渐 观', '需 节 既济 屯 井 坎 蹇 比', '大畜 损 贲 颐 蛊 蒙 艮 剥', '泰 临 明夷 复 升 师 谦 坤'
+].map(r => r.split(' '));
+const KW = '乾 坤 屯 蒙 需 讼 师 比 小畜 履 泰 否 同人 大有 谦 豫 随 蛊 临 观 噬嗑 贲 剥 复 无妄 大畜 颐 大过 坎 离 咸 恒 遁 大壮 晋 明夷 家人 睽 蹇 解 损 益 夬 姤 萃 升 困 井 革 鼎 震 艮 渐 归妹 丰 旅 巽 兑 涣 节 中孚 小过 既济 未济'.split(' ');
+function hexInfo(bits) {
+  const lo = TG[idxOf(bits.slice(0, 3))], up = TG[idxOf(bits.slice(3, 6))];
+  const n = NM[up.i][lo.i];
+  return { n, full: up === lo ? n + '为' + up.x : up.x + lo.x + n, no: KW.indexOf(n) + 1, up, lo };
+}
+const XX = ['复','临','泰','大壮','夬','乾','姤','遁','否','观','剥','坤'];
+const XZ = ['子','丑','寅','卯','辰','巳','午','未','申','酉','戌','亥'];
+const XM = ['十一月','十二月','正月','二月','三月','四月','五月','六月','七月','八月','九月','十月'];
+const XQ = ['冬至','大寒','雨水','春分','谷雨','小满','夏至','大暑','处暑','秋分','霜降','小雪'];
+const XD = ['一阳来复，冬至阳生','二阳浸长','三阳开泰，天地交泰','四阳盛壮，春分昼夜平分','五阳决去一阴','六爻纯阳，阳气至极','一阴始生于下，夏至','二阴浸长，阳气退避','三阴三阳，天地不交','四阴盛长，秋分昼夜平分','五阴剥落一阳','六爻纯阴，阴气至极'];
+const xBits = i => Array.from({length: 6}, (_, j) => i <= 5 ? (j <= i ? 1 : 0) : (j < i - 5 ? 0 : 1));
+
+/* ================= 第三章 ================= */
+const SONG = [0, 1, 0, 1, 1, 1];
+const YT = ['初六', '九二', '六三', '九四', '九五', '上九'];
+const SECN = ['吉凶的断语', '比、应、承、乘', '解卦如残局', '取象与取义', '卦序', '卦变与趋势'];
+const SID = ['duan', 'wei', 'jie', 'xiang', 'xu', 'bian'];
+const PN = ['初', '二', '三', '四', '五', '上'];
+const rnd = Math.random;
+const YAO = ['不永所事，小有言，终吉。', '不克讼，归而逋，其邑人三百户，无眚。', '食旧德，贞厉，终吉。或从王事，无成。', '不克讼，复即命渝，安贞，吉。', '讼，元吉。', '或锡之鞶带，终朝三褫之。'];
+const XXS = ['不永所事，讼不可长也。虽小有言，其辩明也。', '不克讼，归逋窜也。自下讼上，患至掇也。', '食旧德，从上吉也。', '复即命渝，安贞不失也。', '讼元吉，以中正也。', '以讼受服，亦不足敬也。'];
+const VERD = ['终吉', '无眚（无灾）', '贞厉，终吉', '安贞吉', '元吉', '爻辞不言吉凶，卦辞说“终凶”'];
+const yname = (bits, i) => i === 0 ? '初' + (bits[0] ? '九' : '六') : i === 5 ? '上' + (bits[5] ? '九' : '六') : (bits[i] ? '九' : '六') + PN[i];
+const BITS = {}; for (let v = 0; v < 64; v++) { const b = Array.from({length: 6}, (_, j) => (v >> j) & 1); BITS[hexInfo(b).n] = b; }
+const songMini = k => gua(SONG, {w: 36, h: 4, g: 2.4, hl: SONG.map((_, j) => j === k)});
+const press = (el, v) => $$('button', el).forEach(b => b.setAttribute('aria-pressed', b.dataset.v === String(v)));
+
+/* ---------- header / menu ---------- */
+$$('.yt').forEach(el => { el.innerHTML = songMini(+el.dataset.k); });
+const menu = $('#menu'), menuList = $('#menuList');
+menuList.innerHTML = SID.map((id, i) => `<li data-i="${i}"><button data-id="${id}">${songMini(i)}<span>${YT[i]}</span><b>${SECN[i]}</b></button></li>`).join('') + `<li data-i="6"><button data-id="gan">${songMini(-1)}<span>结</span><b>解卦之道</b></button></li>`;
+const openMenu = () => { menu.hidden = false; document.body.style.overflow = 'hidden'; $('#menuX').focus(); };
+const closeMenu = () => { menu.hidden = true; document.body.style.overflow = ''; $('#menuBtn').focus(); };
+$('#menuBtn').addEventListener('click', openMenu);
+$('#menuX').addEventListener('click', closeMenu);
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !menu.hidden) closeMenu(); });
+menuList.addEventListener('click', e => { const b = e.target.closest('button[data-id]'); if (!b) return; closeMenu(); document.getElementById(b.dataset.id).scrollIntoView({behavior: RM ? 'auto' : 'smooth'}); });
+function setProg(i) {
+  $('#progHex').innerHTML = songMini(i >= 0 && i < 6 ? i : -1);
+  $('#progName').textContent = i < 0 ? '目录' : i < 6 ? YT[i] : '感';
+  $$('#menuList li').forEach(li => li.classList.toggle('cur', +li.dataset.i === i));
+}
+setProg(-1);
+const sceneObs = new IntersectionObserver(es => { es.forEach(e => { if (e.isIntersecting) setProg(+e.target.dataset.i); }); }, {rootMargin: '-45% 0px -50% 0px'});
+$$('.scene').forEach(s => sceneObs.observe(s));
+const heroObs = new IntersectionObserver(es => { es.forEach(e => { if (e.isIntersecting) setProg(-1); }); }, {rootMargin: '-45% 0px -50% 0px'});
+heroObs.observe($('#top'));
+if (!RM) {
+  const cards = $$('.card'); cards.forEach(c => c.classList.add('wait'));
+  const glyphObs = new IntersectionObserver(es => { es.forEach(e => { if (e.isIntersecting) { e.target.classList.remove('wait'); glyphObs.unobserve(e.target); } }); }, {threshold: .25});
+  cards.forEach(c => glyphObs.observe(c));
+}
+$('#goBtn').addEventListener('click', () => $('#duan').scrollIntoView({behavior: RM ? 'auto' : 'smooth'}));
+
+/* ---------- hero: 天水讼 ---------- */
+{
+  const sv = $('#song'), X = 108, W = 196, H = 18, hw = W * .39;
+  const Y = [226, 192, 158, 106, 72, 38];
+  const line = i => {
+    const y = Y[i], b = SONG[i];
+    const r = b ? `<rect x="${X}" y="${y}" width="${W}" height="${H}"/>` : `<rect x="${X}" y="${y}" width="${hw}" height="${H}"/><rect x="${X + W - hw}" y="${y}" width="${hw}" height="${H}"/>`;
+    return `<g class="ln in" data-i="${i}" tabindex="0" role="button" aria-label="${YT[i]}：${YAO[i]}" style="animation-delay:${RM ? 0 : (.25 + i * .14).toFixed(2)}s">${r}<rect class="hit" x="${X - 8}" y="${y - 8}" width="${W + 62}" height="${H + 16}" fill="transparent"/><text class="lt" x="${X + W + 16}" y="${y + 14}">${YT[i]}</text></g>`;
+  };
+  sv.innerHTML = `<g class="up"><text class="gt" x="22" y="112">天</text>${[3, 4, 5].map(line).join('')}</g><g class="dn"><text class="gt" x="22" y="246">水</text>${[0, 1, 2].map(line).join('')}</g>`;
+  const pick = $('#heroPick');
+  const sel = i => {
+    $$('.ln', sv).forEach(g => { const on = +g.dataset.i === i; g.classList.toggle('on', on); $('text', g).classList.toggle('on', on); });
+    pick.innerHTML = `<b>${YT[i]}</b>　${YAO[i]}<small>断语：${VERD[i]}。小象：${XXS[i]}</small>`;
+  };
+  sv.addEventListener('click', e => { const g = e.target.closest('.ln'); if (g) sel(+g.dataset.i); });
+  sv.addEventListener('keydown', e => { const g = e.target.closest('.ln'); if (g && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); sel(+g.dataset.i); } });
+}
+
+/* ---------- 1a 经与传 ---------- */
+{
+  const T = [['j', '卦辞', '讼：有孚，窒惕，中吉，终凶。利见大人，不利涉大川。'],
+    ['z', '彖传', '彖曰：讼，上刚下险，险而健，讼。讼有孚，窒惕，中吉，刚来而得中也。终凶，讼不可成也。利见大人，尚中正也。不利涉大川，入于渊也。'],
+    ['z', '大象', '象曰：天与水违行，讼。君子以作事谋始。']];
+  YT.forEach((n, i) => { T.push(['j', '爻辞', `${n}：${YAO[i]}`]); T.push(['z x', '小象', `象曰：${XXS[i]}`]); });
+  const jz = $('#jz');
+  jz.innerHTML = T.map(([c, l, t]) => `<p class="${c}"><i>${l}</i>${t}</p>`).join('');
+  seg($('#jzSeg'), v => { jz.classList.toggle('hj', v === 'jing'); jz.classList.toggle('hz', v === 'zhuan'); });
+}
+
+/* ---------- 1b 九个断语 ---------- */
+{
+  const DZ = [['元吉', '祥瑞至极', '吉之极。比大吉还要好，至善至美的吉。'],
+    ['大吉', '大吉大利', '比吉更进一层。'],
+    ['吉', '顺遂可喜', '吉祥、吉利，有所得，走向成功。'],
+    ['无咎', '安然无恙', '咎是过错。无咎就是没有过错，平平常常，没有咎害。《系辞》说：“无咎者，善补过也。”'],
+    ['悔', '尚可改过', '有过失而懊悔。能接受教训，便会走向无咎——<b>悔自凶而趋吉</b>。'],
+    ['吝', '进退两难', '羞辱、吝难。不知羞耻，便会走向咎害——<b>吝自吉而趋凶</b>。'],
+    ['厉', '险象环生', '危险，但吉凶未定：按卦爻辞的指示去做，可以化险为夷；反之，便由厉致凶。'],
+    ['咎', '难辞其咎', '已经出了过失，要承担责任。比凶好一些，但灾害免不了；咎多带着可追究的原因。'],
+    ['凶', '灾祸临头', '凶险、凶恶，有所失，走向失败。凶更侧重结果本身的严重。']];
+  const bx = $('#dzBtns'), dot = $('#dzDot'), A1 = $('#dzA1'), A2 = $('#dzA2'), out = $('#dzOut'), T = $('#dzT');
+  bx.innerHTML = DZ.map(([n, l], k) => `<button data-v="${k}" aria-pressed="false">${n}<span>${l}</span></button>`).join('');
+  const cy = k => { const b = bx.children[k]; return b.offsetTop + b.offsetHeight / 2; };
+  const arrow = (el, from, to, side, grey) => {
+    el.className = 'ar ' + (to < from ? 'u' : 'd') + (grey ? ' w' : '');
+    const a = cy(Math.min(from, to)), b = cy(Math.max(from, to));
+    el.style.top = (a + (to < from ? 12 : 8)) + 'px'; el.style.height = Math.max(0, b - a - 20) + 'px';
+    el.style.left = `calc(50% + ${side}px)`;
+    requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('on')));
+  };
+  const clear = () => { [A1, A2].forEach(a => { a.className = 'ar'; }); $$('button', bx).forEach(b => b.classList.remove('tg')); };
+  function show(k, html) {
+    clear(); press(bx, k); dot.style.top = cy(k) + 'px';
+    if (k === 4) arrow(A1, 4, 3, 10);
+    if (k === 5) arrow(A1, 5, 7, 10);
+    if (k === 6) { arrow(A1, 6, 3, 10); arrow(A2, 6, 8, -12, true); }
+    out.innerHTML = html || `<b>${DZ[k][0]}</b>　${DZ[k][2]}${k === 6 ? '<br><span class="zhu">朱箭</span>：依辞而行，化险为夷；<span class="mute">灰箭</span>：反之，由厉致凶。' : ''}`;
+  }
+  const ss = $('#dzSong');
+  let last = () => show(4);
+  seg(bx, v => { press(ss, -1); last = () => show(+v); last(); });
+  const SM = [[2, '<b>初六　终吉</b>　“不永所事，小有言”——争端初起，有些口舌，但不纠缠，结果是好的。'],
+    [3, '<b>九二　无眚</b>　眚是灾祸，无眚与无咎相当。打不赢官司，退回自己的小邑，得以无灾。'],
+    [2, '<b>六三　贞厉，终吉</b>　先处于“厉”，守正不争，终归于吉——正是“厉”往上走的那条路。', [6, 2]],
+    [2, '<b>九四　安贞吉</b>　不克讼，回头服从正理，改变主意，安守正道则吉。'],
+    [0, '<b>九五　元吉</b>　小象说“以中正也”。居中守正的听讼者，是全卦最好的一爻。'],
+    [8, '<b>上九</b>　爻辞不言吉凶，只说赏赐的鞶带一日之内被剥夺三次；小象说“亦不足敬也”。合卦辞“终凶”，落在凶。'],
+    [8, '<b>卦辞　中吉，终凶</b>　适可而止便吉，纠缠到底便凶。', [2, 8]]];
+  ss.innerHTML = YT.map((n, i) => `<button data-v="${i}" aria-pressed="false">${n}</button>`).join('') + '<button data-v="6" aria-pressed="false">卦辞</button>';
+  seg(ss, v => {
+    const [k, h, ar] = SM[+v];
+    last = () => {
+      show(k, h);
+      if (ar) { clear(); dot.style.top = cy(ar[1]) + 'px'; arrow(A1, ar[0], ar[1], 10); bx.children[ar[0]].classList.add('tg'); }
+    };
+    last();
+  });
+  last();
+  const redo = () => { [A1, A2].forEach(a => a.style.transition = 'none'); last(); requestAnimationFrame(() => [A1, A2].forEach(a => a.style.transition = '')); };
+  addEventListener('resize', redo);
+  if (document.fonts) document.fonts.ready.then(redo);
+}
+
+/* ---------- 2 六爻关系分析器 ---------- */
+{
+  const PRE = {song: SONG, jing: BITS['井'], jj: BITS['既济'], wj: BITS['未济']};
+  let bits = PRE.song.slice(), sel = 1, mode = 'ying';
+  const sv = $('#anSv'), X = 108, W = 120, H = 14, hw = W * .39;
+  const Y = i => 26 + (5 - i) * 42 + (i < 3 ? 10 : 0);
+  const yy = i => Y(i) + H / 2;
+  const isY = i => bits[i] === 1;
+  const dang = i => (i % 2 === 0) === isY(i);
+  function status(i) {
+    const zh = i === 1 || i === 4, d = dang(i);
+    if (zh && d) return ['中正', 'tz'];
+    if (zh) return ['得中', 'tok'];
+    return d ? ['当位', 'tok'] : ['不当位', 'tno'];
+  }
+  function draw() {
+    let s = `<text class="side" x="14" y="${Y(5) + 50}" writing-mode="vertical-rl">上卦</text><text class="side" x="14" y="${Y(2) + 50}" writing-mode="vertical-rl">下卦</text><g class="ovl">`;
+    if (mode === 'ying') {
+      [[0, 3, 30], [1, 4, 62], [2, 5, 94]].forEach(([a, b, r]) => {
+        const ok = bits[a] !== bits[b], xa = X + W + 8, ym = (yy(a) + yy(b)) / 2;
+        s += `<path class="${ok ? 'ok' : 'no'}" d="M${xa} ${yy(a)} C${xa + r} ${yy(a)} ${xa + r} ${yy(b)} ${xa} ${yy(b)}"/><text class="${ok ? 'tok' : 'tno'}" x="${xa + 6}" y="${yy(b) - 11}">${ok ? '应' : '不应'}</text>`; void ym;
+      });
+    } else if (mode === 'bi') {
+      for (let i = 0; i < 5; i++) {
+        const ok = bits[i] !== bits[i + 1], xa = X + W + 10, y1 = yy(i) - 4, y2 = yy(i + 1) + 4;
+        s += `<path class="${ok ? 'ok' : 'no'}" d="M${xa} ${y1} L${xa + 10} ${y1} L${xa + 10} ${y2} L${xa} ${y2}"/><text class="${ok ? 'tok' : 'tno'}" x="${xa + 18}" y="${(y1 + y2) / 2 + 5}">${ok ? '比' : '不比'}</text>`;
+      }
+    } else {
+      for (let i = 0; i < 6; i++) {
+        const [t, c] = status(i), xa = X + W + 12;
+        s += `<text class="tno" x="${xa}" y="${yy(i) - 2}">${i % 2 === 0 ? '刚位' : '柔位'}　${isY(i) ? '阳' : '阴'}居${i % 2 === 0 ? '刚' : '柔'}</text><text class="${c}" x="${xa}" y="${yy(i) + 15}">${t}</text>`;
+      }
+    }
+    s += '</g>';
+    for (let i = 0; i < 6; i++) {
+      const y = Y(i), on = i === sel ? ' on' : '';
+      const r = bits[i] ? `<rect class="b" x="${X}" y="${y}" width="${W}" height="${H}"/>` : `<rect class="b" x="${X}" y="${y}" width="${hw}" height="${H}"/><rect class="b" x="${X + W - hw}" y="${y}" width="${hw}" height="${H}"/>`;
+      s += `<g class="ln${on}" data-i="${i}" tabindex="0" role="button" aria-label="${yname(bits, i)}"><rect class="hit" x="40" y="${y - 12}" width="${W + 76}" height="${H + 24}" fill="transparent"/>${r}<text class="nm${on}" x="${X - 12}" y="${y + 12}" text-anchor="end">${yname(bits, i)}</text></g>`;
+    }
+    sv.innerHTML = s;
+    $('#anName').textContent = hexInfo(bits).full;
+    explain();
+  }
+  function rel(i, j) {
+    const a = yname(bits, i), b = yname(bits, j);
+    return {a, b, diff: bits[i] !== bits[j]};
+  }
+  function explain() {
+    const i = sel, n = yname(bits, i), [st] = status(i);
+    let h = `<b>${n}</b>　${isY(i) ? '阳' : '阴'}爻居${PN[i]}位（${i % 2 === 0 ? '刚位' : '柔位'}），${dang(i) ? '当位' : '不当位'}`;
+    if (i === 1 || i === 4) h += `；居${i === 1 ? '下' : '上'}卦之中，得中${st === '中正' ? '，<b class="zhu">既中且正</b>' : ''}`;
+    h += '。<br>';
+    const j = i < 3 ? i + 3 : i - 3, r = rel(i, j);
+    h += `<span class="k">应</span>与${r.b}：${r.diff ? '一阴一阳，<b>正应</b>，有应援' : `两${isY(i) ? '阳' : '阴'}相对，<b>敌应</b>，无援`}。<br>`;
+    if (i > 0) {
+      const d = rel(i, i - 1);
+      h += `<span class="k">乘</span>在${d.b}之上：${d.diff ? (isY(i) ? '阳乘阴，<b>顺</b>' : '阴乘阳，<b>逆</b>（乘刚）') : `同为${isY(i) ? '阳' : '阴'}爻，不比`}。<br>`;
+    }
+    if (i < 5) {
+      const u = rel(i, i + 1);
+      h += `<span class="k">承</span>在${u.b}之下：${u.diff ? (isY(i) ? '阳承阴，<b>逆</b>' : '阴承阳，<b>顺</b>') : `同为${isY(i) ? '阳' : '阴'}爻，不比`}。`;
+    }
+    $('#anOut').innerHTML = h;
+  }
+  sv.addEventListener('click', e => { const g = e.target.closest('.ln'); if (g) { sel = +g.dataset.i; draw(); } });
+  sv.addEventListener('keydown', e => { const g = e.target.closest('.ln'); if (g && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); sel = +g.dataset.i; draw(); const n = $(`.ln[data-i="${sel}"]`, sv); if (n) n.focus(); } });
+  seg($('#anPre'), v => { bits = PRE[v].slice(); draw(); });
+  seg($('#anMode'), v => { mode = v; draw(); });
+  $('#anFlip').addEventListener('click', () => { bits[sel] = 1 - bits[sel]; press($('#anPre'), -1); draw(); });
+  draw();
+}
+
+/* ---------- 3a 卦名念法 ---------- */
+{
+  let up = 0, lo = 5;
+  const row = (el, cur) => { el.innerHTML = TG.map((t, i) => `<button data-v="${i}" aria-pressed="${i === cur}" aria-label="${t.n}，${t.x}">${gua(t.b, {w: 30})}<span>${t.n}${t.x}</span></button>`).join(''); };
+  row($('#nmUp'), up); row($('#nmLo'), lo);
+  function out() {
+    const U = TG[up], L = TG[lo], bits = [...L.b, ...U.b], h = hexInfo(bits);
+    $('#nmOut').innerHTML = `${gua(bits, {w: 64, h: 8, g: 6})}<div><div class="say">${L.n}下${U.n}上，${h.full}</div><p>后天名由下往上：${L.n} → ${U.n}；先天名由上往下：${U.x} → ${L.x}${U === L ? '（上下同体，念作“' + U.n + '为' + U.x + '”）' : ''}；最后是卦名「${h.n}」。文王卦序第 ${h.no} 卦。</p></div>`;
+  }
+  seg($('#nmUp'), v => { up = +v; out(); });
+  seg($('#nmLo'), v => { lo = +v; out(); });
+  out();
+}
+
+/* ---------- 3b 残局：讼卦六爻 ---------- */
+{
+  const CJ = [
+    {w: '阴居阳位，不当位；处讼之始，柔弱在下。', r: '与九四一阴一阳，正应，有援；上承九二，阴承阳，顺。', y: '柔弱在下，无力久争。', d: '不永所事——不把事情拖长，有些口舌，说清即止。'},
+    {w: '阳居阴位，不当位；但居下卦之中，得中（“刚来而得中”）。', r: '与九五两阳敌应——对手是居中守正的尊位；下乘初六，顺；上承六三，阳承阴，逆。', y: '自下讼上，以下犯上。', d: '归而逋——退回自己的小邑，三百户的规模，不招人忌，得以无灾。'},
+    {w: '阴居阳位，不当位；居下卦坎险之极。', r: '与上九正应；下乘九二之刚，阴乘阳，逆；上承九四，顺。', y: '乘刚，又处险极。', d: '食旧德——守住原有的本分，不去争；跟着上面做事，不居其功。'},
+    {w: '阳居阴位，不当位；刚而不中。', r: '与初六正应，可初六不愿久争；下乘六三，顺；上与九五同为阳爻，不比。', y: '性刚好讼，却上有中正之主，下无对手可争。', d: '复即命渝——回到正理，改变主意，安守正道。'},
+    {w: '阳居阳位，当位；居上卦之中——中正，又居尊位。', r: '与九二敌应；下与九四同为阳爻。', y: '中正，正是卦辞“利见大人”的那位大人。', d: '以中正听讼，断得公正。'},
+    {w: '阳居阴位，不当位；处讼之极，到了穷极之处。', r: '与六三正应；下与九五同为阳爻。', y: '以刚居极，把争讼进行到底。', d: '适可而止——即使胜诉受赏，一日之内也会三度被夺。'}];
+  const SC = [
+    ['分歧刚冒头，你方实力不强。别升级成正式纠纷，当面说清，虽有几句不快，及早了结，结果是好的。',
+      '对方是行业里居中守正的大客户，硬碰打不赢。退回来守住自己的基本盘，规模小反而安全。',
+      '守住原合同中属于你的那一份，不额外争取。处境虽险，坚守终吉；跟着主导方做事，不求居功。',
+      '你有实力打官司，但上有公正的裁决者，对方也无意纠缠。回头接受道理，改变主意，安守本分才吉。',
+      '你是仲裁的一方，或者找到了公正的第三方。以中正断事，大吉——这就是“利见大人”。',
+      '官司打到底，赢了，赔偿到手；可关系、名声、成本接连被夺走，赢了也不值得。'],
+    ['发现功劳被人提了一句。私下说明白，就此打住，不必较真。',
+      '你要争的对象是上级。以下讼上，祸患自取；退一步，回到自己的小团队里做事。',
+      '吃好自己原本的那份，跟着上面的安排把项目做完，不抢功。',
+      '你本想争个明白，冷静下来改变态度，回到规则里，安于本分。',
+      '你是负责评判的主管，公正处理，两边都服气。',
+      '争到最后，功劳归你，人心却散了；今天给你的，转眼又被收回。'],
+    ['刚起口角。别翻旧账，各让一句，小有言语，终归和气。',
+      '和长辈争，占不了上风。回到自己的小家，守住安稳。',
+      '守着原本属于你的那份，不去争多；顺着长辈的安排，不出头。',
+      '本想争到底，转念放下，改变主意，家宅安宁。',
+      '你是家中主事的人，持中守正地评断，皆大欢喜。',
+      '分家争到最后多得了一份，亲情却一次又一次地失去。']];
+  let i = 1, sc = 0;
+  const G = $('#cjG');
+  G.innerHTML = [5, 4, 3, 2, 1, 0].map(j => `<button data-v="${j}" aria-pressed="${j === i}"><span>${YT[j]}</span>${lineSvg(SONG[j])}</button>`).join('') + '<div class="cap">天水讼</div>';
+  function out() {
+    const c = CJ[i];
+    $('#cjOut').innerHTML = `<div class="yc">${YT[i]}　${YAO[i]}</div><dl><dt>位置</dt><dd>${c.w}</dd><dt>关系</dt><dd>${c.r}</dd><dt>原因</dt><dd>${c.y}</dd><dt>对策</dt><dd><b>${c.d}</b></dd><dt>断语</dt><dd>${VERD[i]}</dd></dl>`;
+    $('#cjSub').innerHTML = `<b>代入：</b>${SC[sc][i]}`;
+  }
+  seg(G, v => { i = +v; out(); });
+  seg($('#cjSc'), v => { sc = +v; out(); });
+  out();
+}
+
+/* ---------- 4a 坎：竖起来 ---------- */
+{
+  const sv = $('#kanSv'), X = 85, W = 150, H = 16, hw = W * .39, Y = [152, 112, 72];
+  let s = '<g class="kg">';
+  [0, 1, 0].forEach((b, k) => {
+    const y = Y[k];
+    s += b ? `<rect x="${X}" y="${y}" width="${W}" height="${H}" fill="#fff"/>` : `<rect x="${X}" y="${y}" width="${hw}" height="${H}" fill="#fff"/><rect x="${X + W - hw}" y="${y}" width="${hw}" height="${H}" fill="#fff"/>`;
+  });
+  s += '</g><g class="hz">' + ['阴　虚', '阳　实', '阴　虚'].map((t, k) => `<text class="lab3" x="${X + W + 16}" y="${Y[k] + 13}">${t}</text>`).join('') + '<text class="lab2" x="40" y="85">外</text><text class="lab2" x="40" y="125">内</text><text class="lab2" x="40" y="165">外</text></g>';
+  s += '<path class="ink" d="M160 34 C150 58 170 74 160 98 C150 122 170 140 160 164 C152 184 164 196 160 206"/>';
+  s += '<path class="ink" d="M118 66 l8 18 M118 144 l8 18 M202 66 l-8 18 M202 144 l-8 18"/>';
+  sv.innerHTML = s;
+  const T = {h: '<b>横看</b>　两阴在外，一阳居中：外虚内实，外柔内刚，外冷内热——表面平静，内里激烈。',
+    v: '<b>竖看</b>　中间一道连贯的阳爻，两旁是断开的阴爻——正像甲骨文的“水”字：中间是水流，两旁是水滴。'};
+  seg($('#kanSeg'), v => { sv.classList.toggle('v', v === 'v'); $('#kanOut').innerHTML = T[v]; });
+  $('#kanOut').innerHTML = T.h;
+}
+
+/* ---------- 4b 八卦象类 ---------- */
+{
+  const XG = ['健也', '说也', '丽也', '动也', '入也', '陷也', '止也', '顺也'];
+  const SHEN = ['首', '口', '目', '足', '股', '耳', '手', '腹'];
+  const SG = [
+    [['', '天 圜 君 父 玉 金 寒 冰 大赤 良马 老马 瘠马 驳马 木果']],
+    [['', '泽 少女 巫 口舌 毁折 附决'], ['其于地也', '刚卤'], ['', '妾 羊']],
+    [['', '火 日 电 中女 甲胄 戈兵'], ['其于人也', '大腹'], ['', '乾(gān)卦 鳖 蟹 蠃 蚌 龟'], ['其于木也', '科上槁']],
+    [['', '雷 龙 玄黄 旉 大涂 长子 决躁 苍筤竹 萑苇'], ['其于马也', '善鸣 馵足 作足 的颡'], ['其于稼也', '反生'], ['其究', '健 蕃鲜']],
+    [['', '木 风 长女 绳直 工 白 长 高 进退 不果 臭'], ['其于人也', '寡发 广颡 多白眼 近利市三倍'], ['其究', '躁卦']],
+    [['', '水 沟渎 隐伏 矫輮 弓轮'], ['其于人也', '加忧 心病 耳痛 血卦 赤'], ['其于马也', '美脊 亟心 下首 薄蹄 曳'], ['其于舆也', '多眚'], ['', '通 月 盗'], ['其于木也', '坚多心']],
+    [['', '山 径路 小石 门阙 果蓏 阍寺 指 狗 鼠 黔喙之属'], ['其于木也', '坚多节']],
+    [['', '地 母 布 釜 吝啬 均 子母牛 大舆 文 众 柄'], ['其于地也', '黑']]];
+  const TH = [
+    {n: '马', h: '良马 老马 瘠马 驳马 善鸣 馵足 作足 的颡 美脊 亟心 下首 薄蹄 曳 子母牛', rows: [[0, '良马、老马、瘠马、驳马', '乾刚健，运行不息'], [3, '其于马也：善鸣、馵足、作足、的颡', '震善动'], [5, '其于马也：美脊、亟心、下首、薄蹄、曳', '水善流动；“美脊”是中间隆起的阳爻'], [7, '子母牛', '坤柔顺载物，取牛而不取马']], f: '卦不同，“善动”的本质相同，便取出了同样的象。'},
+    {n: '木', h: '木果 苍筤竹 萑苇 反生 木 坚多心 科上槁 果蓏 坚多节', rows: [[4, '为木', '巽本身就是木'], [3, '苍筤竹、萑苇；其于稼也，为反生', '震为春，为生发'], [0, '木果', '乾为圜，果实圆而在上'], [5, '其于木也，为坚多心', '一阳在内，中实'], [2, '其于木也，为科上槁', '一阴在内，中虚，火性炎上而枯'], [6, '果蓏；其于木也，为坚多节', '艮为止，刚在外']], f: '同是“木”，各卦取的是自己的那一面：中实、中虚、生发、坚止。'},
+    {n: '于人', h: '寡发 广颡 多白眼 近利市三倍 加忧 心病 耳痛 血卦 赤 大腹', rows: [[5, '加忧、心病、耳痛、血卦、赤', '险陷在内，所以多忧、心病'], [2, '大腹', '中虚外实，像鼓起的腹'], [4, '寡发、广颡、多白眼、近利市三倍', '《说卦传》原文']], f: '“其于人也”，是把卦的结构放到人身上去看。'},
+    {n: '身体', h: '', rows: TG.map((t, i) => [i, '为' + SHEN[i], '']), f: '乾为首，坤为腹，震为足，巽为股，坎为耳，离为目，艮为手，兑为口。'}];
+  const sg = $('#xlSeg');
+  sg.outerHTML = `<div class="segs2" id="xlSeg"><div class="seg sm" id="xlT">${TG.map((t, i) => `<button data-v="t${i}" aria-pressed="${i === 5}">${t.n}</button>`).join('')}</div><div class="seg sm" id="xlH">${TH.map((t, i) => `<button data-v="h${i}" aria-pressed="false">${t.n}</button>`).join('')}</div></div>`;
+  const out = $('#xlOut');
+  const chips = i => SG[i].map(([lab, w]) => `<div class="xg">${lab ? `<em>${lab}</em>` : ''}${w.split(' ').map(x => `<span>${x}</span>`).join('')}</div>`).join('');
+  function showT(i) {
+    const t = TG[i];
+    out.innerHTML = `<div class="hd">${gua(t.b, {w: 52})}<div><b>${t.n}　${XG[i]}</b><span>${t.n}为${t.x}，为${SHEN[i]}，${t.fam}之卦</span></div></div><div class="xch">${chips(i)}</div>`;
+  }
+  function showH(k) {
+    const th = TH[k];
+    out.innerHTML = th.rows.map(([i, w, why]) => `<div class="xrow">${gua(TG[i].b, {w: 30})}<div><b>${TG[i].n}　${w}</b>${why ? `<p>${why}</p>` : ''}</div></div>`).join('') + `<p class="hint" style="margin:12px 0 0">${th.f}</p>`;
+  }
+  $('#xlSeg').addEventListener('click', e => {
+    const b = e.target.closest('button[data-v]'); if (!b) return;
+    $$('#xlSeg button').forEach(x => x.setAttribute('aria-pressed', x === b));
+    const v = b.dataset.v; v[0] === 't' ? showT(+v.slice(1)) : showH(+v.slice(1));
+  });
+  showT(5);
+}
+
+/* ---------- 4c 讼：彖象取象 ---------- */
+{
+  const sv = $('#sxSv'), X = 36, W = 120, H = 14, hw = W * .39;
+  const Y = i => 34 + (5 - i) * 32 + (i < 3 ? 16 : 0);
+  let s = '<path class="arw" id="sxU" d="M96 22 L96 4 M89 11 L96 4 L103 11"/><path class="arw" id="sxD" d="M96 228 L96 246 M89 239 L96 246 L103 239"/>';
+  for (let i = 0; i < 6; i++) {
+    const y = Y(i);
+    s += `<g class="ln" data-i="${i}">${SONG[i] ? `<rect x="${X}" y="${y}" width="${W}" height="${H}"/>` : `<rect x="${X}" y="${y}" width="${hw}" height="${H}"/><rect x="${X + W - hw}" y="${y}" width="${hw}" height="${H}"/>`}</g>`;
+  }
+  s += `<path class="brk" id="sxBu" d="M${X + W + 10} ${Y(5)} h8 V${Y(3) + H} h-8"/><path class="brk" id="sxBl" d="M${X + W + 10} ${Y(2)} h8 V${Y(0) + H} h-8"/>`;
+  s += `<text class="tl2" x="${X + W + 26}" y="${Y(4) + 15}">乾</text><text class="tl2" x="${X + W + 26}" y="${Y(1) + 15}">坎</text>`;
+  sv.innerHTML = s;
+  const SX = [
+    ['上刚下险', {b: 'ul'}, '上卦乾，刚健；下卦坎，险陷。一刚一险叠在一起，就是讼的底子。'],
+    ['险而健', {b: 'ul'}, '下为内，上为外：内险而外健。放到人事上，好比内里阴险、外表豪横的人，最容易与人争讼。'],
+    ['中吉，刚来而得中也', {l: [1]}, '九二是从遁卦的九三“来”到二位的，落在下卦之中。得中，所以“中吉”。（“来”的含义，见最后一节的卦变。）'],
+    ['终凶，讼不可成也', {l: [5]}, '上九处讼之极，把争讼进行到底，所以“终凶”：讼是不可以做成、做尽的事。'],
+    ['利见大人，尚中正也', {l: [4]}, '九五阳居阳位、居上卦之中，既中且正，又在尊位——这就是可以去见的“大人”，公正的裁断者。'],
+    ['不利涉大川，入于渊也', {l: [0, 1, 2]}, '坎为水、为大川、为陷。下卦是坎，硬要涉川，便陷入深渊。'],
+    ['天与水违行', {a: 1}, '天在上而往上，水在下而往下：越离越远，背道而行，所以争讼由此而生。'],
+    ['君子以作事谋始', {l: [0]}, '矛盾在一开始就埋下了，所以要从做事之初就谋划。把“始”放回卦中，就是初爻——初六“不永所事”，正是不让争端拖长。']];
+  const B = $('#sxBtns');
+  B.innerHTML = SX.map(([t], k) => `<button data-v="${k}" aria-pressed="${k === 0}">${t}</button>`).join('');
+  function show(k) {
+    const [, o, txt] = SX[k];
+    $$('.ln', sv).forEach(g => { const i = +g.dataset.i, on = o.l ? o.l.includes(i) : false; g.classList.toggle('on', on); g.classList.toggle('dim', !!o.l && !on); });
+    $('#sxBu').classList.toggle('on', o.b === 'ul'); $('#sxBl').classList.toggle('on', o.b === 'ul');
+    $('#sxU').classList.toggle('on', !!o.a); $('#sxD').classList.toggle('on', !!o.a);
+    $('#sxOut').innerHTML = `<b>${SX[k][0]}</b>　${txt}`;
+  }
+  seg(B, v => show(+v));
+  show(0);
+}
+
+/* ---------- 5a 卦序：文王 / 帛书 ---------- */
+{
+  const XGZ = ["《序卦传》以\"有天地，然后万物生焉\"开篇：乾坤就是天地，是一切的开始。", "《序卦传》以\"有天地，然后万物生焉\"开篇：乾坤就是天地，是一切的开始。", "有天地，然后万物生焉。盈天地之间者唯万物，故受之以屯。屯者，盈也。屯者，物之始生也。", "物生必蒙，故受之以蒙。蒙者，蒙也，物之稚也。", "物稚不可不养也，故受之以需。需者，饮食之道也。", "饮食必有讼，故受之以讼。", "讼必有众起，故受之以师。师者，众也。", "众必有所比，故受之以比。比者，比也。", "比必有所畜，故受之以小畜。", "物畜然后有礼，故受之以履。", "履而泰，然后安，故受之以泰。泰者，通也。", "物不可以终通，故受之以否。", "物不可以终否，故受之以同人。", "与人同者，物必归焉，故受之以大有。", "有大者不可以盈，故受之以谦。", "有大而能谦必豫，故受之以豫。", "豫必有随，故受之以随。", "以喜随人者必有事，故受之以蛊。蛊者，事也。", "有事而后可大，故受之以临。临者，大也。", "物大然后可观，故受之以观。", "可观而后有所合，故受之以噬嗑。嗑者，合也。", "物不可以苟合而已，故受之以贲。贲者，饰也。", "致饰然后亨则尽矣，故受之以剥。剥者，剥也。", "物不可以终尽，剥穷上反下，故受之以复。", "复则不妄矣，故受之以无妄。", "有无妄然后可畜，故受之以大畜。", "物畜然后可养，故受之以颐。颐者，养也。", "不养则不可动，故受之以大过。", "物不可以终过，故受之以坎。坎者，陷也。", "陷必有所丽，故受之以离。离者，丽也。", "有天地然后有万物，有万物然后有男女，有男女然后有夫妇……有上下然后礼义有所错。（下经以咸卦开篇，咸为少男少女相感，即\"夫妇\"之始。）", "有天地然后有万物，有万物然后有男女，有男女然后有夫妇，有夫妇然后有父子，有父子然后有君臣，有君臣然后有上下，有上下然后礼义有所错。夫妇之道不可以不久也，故受之以恒。恒者，久也。", "物不可以久居其所，故受之以遁。遁者，退也。", "物不可以终遁，故受之以大壮。", "物不可以终壮，故受之以晋。晋者，进也。", "进必有所伤，故受之以明夷。夷者，伤也。", "伤于外者必反其家，故受之以家人。", "家道穷必乖，故受之以睽。睽者，乖也。", "乖必有难，故受之以蹇。蹇者，难也。", "物不可以终难，故受之以解。解者，缓也。", "缓必有所失，故受之以损。", "损而不已必益，故受之以益。", "益而不已必决，故受之以夬。夬者，决也。", "决必有所遇，故受之以姤。姤者，遇也。", "物相遇而后聚，故受之以萃。萃者，聚也。", "聚而上者谓之升，故受之以升。", "升而不已必困，故受之以困。", "困乎上者必反下，故受之以井。", "井道不可不革，故受之以革。", "革物者莫若鼎，故受之以鼎。", "主器者莫若长子，故受之以震。震者，动也。", "物不可以终动，止之，故受之以艮。艮者，止也。", "物不可以终止，故受之以渐。渐者，进也。", "进必有所归，故受之以归妹。", "得其所归者必大，故受之以丰。丰者，大也。", "穷大者必失其所居，故受之以旅。", "旅而无所容，故受之以巽。巽者，入也。", "入而后说之，故受之以兑。兑者，说也。", "说而后散之，故受之以涣。涣者，离也。", "物不可以终离，故受之以节。", "节而信之，故受之以中孚。", "有其信者必行之，故受之以小过。", "有过物者必济，故受之以既济。", "物不可穷也，故受之以未济，终焉。"];
+  const PU = ['乾', '艮', '坎', '震', '坤', '兑', '离', '巽'], LOR = ['乾', '坤', '艮', '兑', '坎', '离', '震', '巽'];
+  const BS = {};
+  PU.forEach((u, p) => [u, ...LOR.filter(x => x !== u)].forEach((l, k) => { BS[NM[TI[u].i][TI[l].i]] = [p, k]; }));
+  const rev = b => b.slice().reverse(), inv = b => b.map(x => 1 - x), eq = (a, b) => a.every((x, i) => x === b[i]);
+  const relOf = n => { const a = BITS[KW[n]], b = BITS[KW[n ^ 1]]; const z = eq(rev(a), b), c = eq(inv(a), b); return z && c ? 'zc' : z ? 'z' : 'c'; };
+  const REL = {z: ['综卦', '上下倒转'], c: ['错卦', '阴阳相反'], zc: ['综卦', '倒转亦相反']};
+  const grid = $('#kwGrid');
+  let mode = 'kw', sel = 5;
+  grid.innerHTML = Array.from({length: 8}, (_, r) => `<div class="row" data-r="${r}" style="top:${r * 12.5}%"></div>`).join('') + KW.map((n, i) => `<button data-n="${i}" class="${relOf(i) === 'c' ? 'cuo' : ''}" aria-label="第${i + 1}卦 ${hexInfo(BITS[n]).full}"><i>${i + 1}</i>${gua(BITS[n], {w: 30, h: 3, g: 2.2})}<span>${n}</span></button>`).join('');
+  const cells = $$('button', grid);
+  function place() {
+    cells.forEach((c, i) => {
+      const [r, k] = mode === 'kw' ? [i >> 3, i & 7] : BS[KW[i]];
+      c.style.left = k * 12.5 + '%'; c.style.top = r * 12.5 + '%';
+    });
+  }
+  function show(anim) {
+    const n = sel, m = n ^ 1, rel = relOf(n), h = hexInfo(BITS[KW[n]]);
+    cells.forEach((c, i) => { c.classList.toggle('on', i === n); c.classList.toggle('pr', mode === 'kw' && i === m); });
+    $$('.row', grid).forEach(r => r.classList.toggle('on', mode === 'bs' && +r.dataset.r === BS[KW[n]][0]));
+    const [rn, rd] = REL[rel];
+    $('#kwPair').innerHTML = `<figure>${gua(BITS[KW[n]], {w: 56})}<figcaption>${KW[n]}</figcaption></figure><em>${rd}</em><figure class="b2${anim ? (rel === 'c' ? ' flc' : ' flz') : ''}">${gua(BITS[KW[m]], {w: 56})}<figcaption>${KW[m]}</figcaption></figure>`;
+    let t;
+    if (mode === 'kw') t = `<b>第 ${n + 1} 卦　${h.full}</b><br>与第 ${m + 1} 卦${KW[m]}互为${rn}（${rd}）${rel === 'zc' ? '——这一对上下倒转与阴阳相反恰好相同' : ''}。`;
+    else { const [p, k] = BS[KW[n]]; t = `<b>帛书${PU[p]}宫第 ${k + 1}　${h.full}</b><br>在文王卦序中是第 ${n + 1} 卦。每一行是一宫：上卦相同，下卦依本卦、乾、坤、艮、兑、坎、离、震、巽排列。`; }
+    $('#kwOut').innerHTML = t + `<br><span class="mute">《序卦传》</span>${XGZ[n]}`;
+  }
+  grid.addEventListener('click', e => { const b = e.target.closest('button[data-n]'); if (!b) return; sel = +b.dataset.n; show(true); });
+  seg($('#kwMode'), v => { mode = v; place(); show(false); });
+  place(); show(false);
+}
+
+/* ---------- 5b 昔 / 洪水时间表 / 屯蒙 ---------- */
+{
+  $('#xiSv').innerHTML = '<g fill="none" stroke="#A2412D" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 18 q12 -10 24 0 t24 0 t24 0 t24 0"/><path d="M14 40 q12 -10 24 0 t24 0 t24 0 t24 0"/><rect x="30" y="64" width="60" height="70" rx="6"/><path d="M42 99 h36"/></g>';
+  const TL = [
+    {y: -12000, ly: 28, t: '冰川消融', d: '约公元前 12000 年　末次冰期结束，冰川融化，海平面上升约 120 米。<br>全球：海平面缓慢上升，洪水渐现。'},
+    {y: -11000, ly: 48, t: '冰川湖溃决', d: '约公元前 11000 年　北美冰川湖（阿加西兹湖）溃决。<br>北美、北大西洋沿岸：大规模的短期洪水。'},
+    {y: -10000, ly: 68, t: '回暖', d: '约公元前 10000 年　气候进一步回暖。<br>全球：沿海和河流地区洪水加剧。'},
+    {y: -5600, ly: 62, t: '黑海洪水', d: '约公元前 5600 年　黑海洪水。<br>黑海、东欧：区域性洪水，水位大幅上升。<span class="mute">（这一事件属于学术假说，至今仍有争议。）</span>'},
+    {y: -2900, ly: 28, t: '两河洪水', d: '约公元前 2900 年　美索不达米亚洪水。<br>两河流域：洪水沉积层证实了一次短期灾难。'},
+    {y: -3500, band: [-5000, -2000], ly: 0, t: '洪水渐受控，文明兴起', d: '公元前 5000—前 2000 年　区域洪水缓解，文明兴起。<br>黄河、尼罗河、两河流域：洪水威胁逐步受控。'}];
+  const sx = y => 18 + (y + 12600) / 11000 * 324, AX = 100;
+  let s = `<line class="ax" x1="10" y1="${AX}" x2="350" y2="${AX}"/>`;
+  [-12000, -9000, -6000, -3000].forEach(y => { s += `<line class="ax" x1="${sx(y)}" y1="${AX}" x2="${sx(y)}" y2="${AX + 5}"/><text class="tt" x="${sx(y)}" y="${AX + 19}" text-anchor="middle">前${-y}</text>`; });
+  TL.forEach((e, k) => {
+    if (e.band) {
+      const a = sx(e.band[0]), b = sx(e.band[1]);
+      s += `<g class="pt" data-k="${k}" tabindex="0" role="button" aria-label="${e.t}"><rect x="${a}" y="${AX - 4}" width="${b - a}" height="8" class="band"/><rect x="${a}" y="${AX + 22}" width="${b - a}" height="26" fill="transparent"/><circle class="c" cx="${(a + b) / 2}" cy="${AX}" r="5"/><text x="${(a + b) / 2}" y="${AX + 40}" text-anchor="middle">${e.t}</text></g>`;
+    } else {
+      const x = sx(e.y);
+      s += `<g class="pt" data-k="${k}" tabindex="0" role="button" aria-label="${e.t}"><rect x="${x - 12}" y="${e.ly - 16}" width="${e.t.length * 13 + 22}" height="${AX - e.ly + 24}" fill="transparent"/><line x1="${x}" y1="${e.ly + 4}" x2="${x}" y2="${AX}" stroke="#4a4642"/><circle class="c" cx="${x}" cy="${AX}" r="5"/><text x="${x + (e.y === -2900 ? -4 : 4)}" y="${e.ly}" text-anchor="${e.y === -2900 ? 'end' : 'start'}">${e.t}</text></g>`;
+    }
+  });
+  const sv = $('#tlSv'); sv.innerHTML = s;
+  const pick = k => { $$('.pt', sv).forEach(g => g.classList.toggle('on', +g.dataset.k === k)); $('#tlOut').innerHTML = TL[k].d; };
+  sv.addEventListener('click', e => { const g = e.target.closest('.pt'); if (g) pick(+g.dataset.k); });
+  sv.addEventListener('keydown', e => { const g = e.target.closest('.pt'); if (g && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); pick(+g.dataset.k); } });
+  pick(0);
+  $('#tunHex').innerHTML = gua(BITS['屯'], {w: 76, h: 9, g: 7});
+  $('#mengHex').innerHTML = gua(BITS['蒙'], {w: 76, h: 9, g: 7});
+}
+
+/* ---------- 5c 归妹 ---------- */
+{
+  const GB = BITS['归妹'];
+  const GM = [
+    ['初九', '归妹以娣，跛能履，征吉。', '字面：以娣（随嫁的妹妹）的身份出嫁；跛脚也能走路，前行吉。'],
+    ['九二', '眇能视，利幽人之贞。', '字面：一只眼不好也能看见，利于幽居之人守正。'],
+    ['六三', '归妹以须，反归以娣。', '讲义：与上六相应，记录的正是君夫人连同媵女一起被休，返回娘家——姊妹同嫁，又一同被弃。'],
+    ['九四', '归妹愆期，迟归有时。', '字面：误了婚期，晚嫁自有它的时候。'],
+    ['六五', '帝乙归妹，其君之袂不如其娣之袂良。月几望，吉。', '讲义：全卦的核心。帝乙嫁女于周文王；娣是帝乙庶女，“袂”指嫁妆——妹妹的嫁妆比姊姊（君夫人）的还要漂亮。“月几望”即望日以后：文王亲自筮占择吉，婚期定在望日之后，其事则吉。'],
+    ['上六', '女承筐无实，士刲羊无血，无攸利。', '讲义：记文王婚后的一个梦——三月之后夫妇行祭，妇人筐中无物，丈夫刺羊无血。这个噩梦，文王或许视作后来婚姻破裂的凶兆。']];
+  const G = $('#gmG');
+  G.innerHTML = [5, 4, 3, 2, 1, 0].map(j => `<button data-v="${j}" aria-pressed="${j === 4}"><span>${GM[j][0]}</span>${lineSvg(GB[j])}</button>`).join('') + '<div class="cap"><button class="btn" data-v="g" aria-pressed="false" style="width:100%;display:block;min-height:40px;font-size:14px;color:var(--soft)">卦辞</button></div>';
+  const show = v => {
+    const [n, t, r] = v === 'g' ? ['卦辞', '归妹：征凶，无攸利。', '讲义：卦辞是当时殷周关系的客观反映。周尚弱小，和亲是缓和矛盾的手段；对商用兵对周人不利——所以“征凶，无攸利”。'] : GM[+v];
+    $('#gmOut').innerHTML = `<div class="yc">${n}　${t}</div><p style="margin:0">${r}</p>`;
+  };
+  seg(G, v => show(v));
+  show(4);
+}
+
+/* ---------- 6a 变卦与卦变 ---------- */
+{
+  const PRE = [
+    {l: '乾→姤', a: BITS['乾'], op: ['f', 0], t: '<b>变卦</b>　乾卦初爻动，初九变为初六，乾变为姤。动爻象征事物当下所处的位置和阶段——这是占筮中最常见的变化。'},
+    {l: '姤→小畜', a: BITS['姤'], op: ['s', 0, 3], t: '<b>卦变</b>　姤卦的初六与九四交换位置，成为风天小畜。阴阳的数目没有变，变的是位置。'},
+    {l: '遁→讼', a: BITS['遁'], op: ['s', 2, 1], t: '<b>卦变</b>　遁卦九三与六二换位：阳爻由三位下到二位，落在下卦之中。由外向内是“来”，所以讼卦彖辞说<b class="zhu">刚来而得中</b>。'},
+    {l: '否→随', a: BITS['否'], op: ['s', 5, 0], t: '<b>随卦彖辞</b>　<b class="zhu">刚来而下柔</b>：否卦上九来到初位，居于阴爻之下。'},
+    {l: '泰→蛊', a: BITS['泰'], op: ['s', 0, 5], t: '<b>蛊卦彖辞</b>　<b class="zhu">刚上而柔下</b>：泰卦初九上到上位，上六下到初位。'},
+    {l: '泰→贲', a: BITS['泰'], op: ['s', 1, 5], t: '<b>贲卦彖辞</b>　<b class="zhu">柔来而文刚，分刚上而文柔</b>：泰卦上六来到二位，九二上到上位。'}];
+  const sv = $('#gbSv'), X = 92, W = 120, H = 14, hw = W * .39;
+  const Y = i => 20 + (5 - i) * 34 + (i < 3 ? 12 : 0);
+  let bits, sel = -1, hot = [], cur = 0, busy = false;
+  const P = $('#gbPre');
+  P.innerHTML = PRE.map((p, k) => `<button data-v="${k}" aria-pressed="${k === 0}">${p.l}</button>`).join('');
+  function draw() {
+    let s = `<line class="mid" x1="${X - 50}" x2="${X + W + 50}" y1="${Y(3) + H + 13}" y2="${Y(3) + H + 13}"/><text class="side" x="16" y="${Y(5) + 4}" writing-mode="vertical-rl">外　上卦</text><text class="side" x="16" y="${Y(2) + 4}" writing-mode="vertical-rl">内　下卦</text>`;
+    for (let i = 0; i < 6; i++) {
+      const c = (i === sel ? ' sel' : '') + (hot.includes(i) ? ' mv' : '');
+      const r = bits[i] ? `<rect class="b" x="${X}" y="0" width="${W}" height="${H}"/>` : `<rect class="b" x="${X}" y="0" width="${hw}" height="${H}"/><rect class="b" x="${X + W - hw}" y="0" width="${hw}" height="${H}"/>`;
+      s += `<g class="ln${c}" data-i="${i}" transform="translate(0 ${Y(i)})" tabindex="0" role="button" aria-label="${yname(bits, i)}"><rect class="hit" x="${X - 40}" y="-9" width="${W + 80}" height="${H + 18}" fill="transparent"/>${r}<text class="nm" x="${X + W + 14}" y="12">${yname(bits, i)}</text></g>`;
+    }
+    sv.innerHTML = s;
+    $('#gbName').textContent = hexInfo(bits).full;
+  }
+  function flip(i, done) {
+    busy = true; hot = [i]; sel = -1;
+    const g = $(`.ln[data-i="${i}"]`, sv);
+    if (g) g.classList.add('mv');
+    setTimeout(() => { bits[i] = 1 - bits[i]; draw(); busy = false; if (done) done(); }, RM ? 0 : 380);
+  }
+  function swap(a, b, done) {
+    busy = true; hot = [a, b]; sel = -1; draw();
+    const ga = $(`.ln[data-i="${a}"]`, sv), gb = $(`.ln[data-i="${b}"]`, sv), ya = Y(a), yb = Y(b);
+    tween(RM ? 0 : 900, k => {
+      ga.setAttribute('transform', `translate(${Math.sin(k * Math.PI) * 26} ${ya + (yb - ya) * k})`);
+      gb.setAttribute('transform', `translate(${-Math.sin(k * Math.PI) * 26} ${yb + (ya - yb) * k})`);
+    }, () => { const t = bits[a]; bits[a] = bits[b]; bits[b] = t; hot = [a, b]; draw(); busy = false; if (done) done(); });
+  }
+  const say = h => { $('#gbOut').innerHTML = h; };
+  function preset(k, play) {
+    cur = k; bits = PRE[k].a.slice(); sel = -1; hot = []; draw();
+    const from = hexInfo(bits).n, op = PRE[k].op;
+    say(`起点：<b>${hexInfo(bits).full}</b>。${play ? '' : '点“复原”后可再看一遍。'}`);
+    if (!play) return;
+    setTimeout(() => {
+      const fin = () => say(PRE[k].t + `<br><span class="mute">${from} → ${hexInfo(bits).n}</span>`);
+      op[0] === 'f' ? flip(op[1], fin) : swap(op[1], op[2], fin);
+    }, RM ? 0 : 650);
+  }
+  function manualSwap(a, b) {
+    const from = hexInfo(bits).full, ya = bits[a] ? a : b, yi = bits[a] ? b : a;
+    swap(a, b, () => {
+      const down = yi < ya, zh = yi === 1 || yi === 4;
+      say(`<b>卦变</b>　${PN[ya]}位的阳爻与${PN[yi]}位的阴爻换位，${from}成为<b>${hexInfo(bits).full}</b>。<br>刚爻由${PN[ya]}位${down ? '下行' : '上行'}到${PN[yi]}位，是<b class="zhu">${down ? '刚来' : '刚往（刚上）'}${zh ? '而得中' : ''}</b>；柔爻反向而行，是${down ? '柔往（柔上）' : '柔来'}${(ya === 1 || ya === 4) ? '而得中' : ''}。`);
+    });
+  }
+  sv.addEventListener('click', e => {
+    if (busy) return;
+    const g = e.target.closest('.ln'); if (!g) return;
+    const i = +g.dataset.i; hot = [];
+    if (sel >= 0 && sel !== i && bits[sel] !== bits[i]) { press(P, -1); manualSwap(sel, i); return; }
+    sel = sel === i ? -1 : i; draw();
+    say(sel < 0 ? '已取消选择。' : `选中<b>${yname(bits, sel)}</b>。点“动”让它阴阳互变（变卦）；或再轻触一根${bits[sel] ? '阴' : '阳'}爻，与它换位（卦变）。`);
+  });
+  sv.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.closest('.ln')) { e.preventDefault(); e.target.closest('.ln').dispatchEvent(new MouseEvent('click', {bubbles: true})); } });
+  $('#gbMove').addEventListener('click', () => {
+    if (busy) return;
+    if (sel < 0) { say('先轻触一爻，选中它作为动爻。'); return; }
+    const i = sel, from = hexInfo(bits).full, wasY = bits[i]; press(P, -1);
+    flip(i, () => say(`<b>变卦</b>　${PN[i]}爻动，${wasY ? '阳变阴' : '阴变阳'}，${from}变为<b>${hexInfo(bits).full}</b>。`));
+  });
+  $('#gbReset').addEventListener('click', () => { if (!busy) { press(P, cur); preset(cur, true); } });
+  seg(P, v => { if (!busy) preset(+v, true); });
+  preset(0, false);
+  let played = false;
+  const io = new IntersectionObserver(es => { es.forEach(e => { if (e.isIntersecting && !played) { played = true; preset(cur, true); io.disconnect(); } }); }, {threshold: .6});
+  io.observe(sv);
+}
+
+/* ---------- 6b 天地之交（canvas） ---------- */
+{
+  const cv = $('#qsCv'), ctx = cv.getContext('2d');
+  const T = {天: {b: [1, 1, 1], d: -1, c: '236,232,225'}, 地: {b: [0, 0, 0], d: 1, c: '162,65,45'}, 水: {b: [0, 1, 0], d: 1, c: '224,102,63'}};
+  const CS = {
+    tai: ['地', '天', '<b>地天泰</b>　地在上，有下降之势；天在下，有上升之势。一降一升，必然相遇——阴阳交通，所以泰为吉。'],
+    pi: ['天', '地', '<b>天地否</b>　天本在上，地本在下，各安其位，各走各路。看似平衡，却没有交流的趋势——天地不交。'],
+    xu: ['水', '天', '<b>水天需</b>　水在天上，终要落下；天在下，气往上升。上下流通，“云上于天”，只待时机。'],
+    song: ['天', '水', '<b>天水讼</b>　水已落回地面，继续下流；天在上，越升越远。上下背道而驰——“天与水违行”，窒塞不通。']};
+  let c = 'tai', W = 0, H = 0, ps = [], meet = 0, vis = false, t0 = 0;
+  const fit = () => { const r = cv.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1); W = r.width; H = r.height; cv.width = W * d; cv.height = H * d; ctx.setTransform(d, 0, 0, d, 0, 0); };
+  function tri(name, cy, off) {
+    const t = T[name], w = W * .46, x = (W - w) / 2, h = Math.max(5, H * .022), g = h * 1.5;
+    ctx.fillStyle = `rgb(${t.c})`;
+    [2, 1, 0].forEach((k, r) => {
+      const y = cy - (h * 3 + g * 2) / 2 + r * (h + g) + off;
+      if (t.b[k]) ctx.fillRect(x, y, w, h); else { const hw = w * .39; ctx.fillRect(x, y, hw, h); ctx.fillRect(x + w - hw, y, hw, h); }
+    });
+    ctx.font = `900 ${Math.round(H * .07)}px "Noto Serif SC",serif`; ctx.textBaseline = 'middle';
+    ctx.fillText(name, W * .08, cy + off);
+  }
+  function frame(t) {
+    if (!vis) return;
+    requestAnimationFrame(frame);
+    if (!W) fit();
+    const [u, l] = CS[c], U = T[u], L = T[l], yU = H * .27, yL = H * .73, s = Math.sin((t - t0) / 900);
+    ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
+    const mx = (U.d > 0 && L.d < 0);
+    meet += ((mx ? 1 : 0) - meet) * .03;
+    if (meet > .02) { const gr = ctx.createRadialGradient(W / 2, H / 2, 0, W / 2, H / 2, W * .42); gr.addColorStop(0, `rgba(224,102,63,${.28 * meet})`); gr.addColorStop(1, 'rgba(224,102,63,0)'); ctx.fillStyle = gr; ctx.fillRect(0, 0, W, H); }
+    if (ps.length < 160 && !RM) for (let k = 0; k < 3; k++) {
+      const up = Math.random() < .5, src = up ? U : L, y0 = up ? yU : yL;
+      ps.push({x: W * (.27 + Math.random() * .46), y: y0 + src.d * H * .07, v: src.d * (.5 + Math.random() * .9), c: src.c, a: 1, life: 0});
+    }
+    ps.forEach(p => { p.y += p.v * H / 380; p.life++; p.x += Math.sin((p.life + p.y) / 30) * .25; if (p.y < 0 || p.y > H) p.a = 0; });
+    ps = ps.filter(p => p.a > 0 && p.life < 420);
+    ps.forEach(p => { ctx.fillStyle = `rgba(${p.c},${Math.min(.85, p.life / 30)})`; ctx.fillRect(p.x, p.y, 2, 2); });
+    tri(u, yU, U.d * 6 * (s + 1) / 2);
+    tri(l, yL, L.d * 6 * (s + 1) / 2);
+    ctx.fillStyle = mx ? 'rgba(255,255,255,.85)' : 'rgba(151,143,133,.9)';
+    ctx.font = `700 ${Math.round(H * .045)}px "Noto Serif SC",serif`; ctx.textAlign = 'center';
+    ctx.fillText(mx ? '交' : '不交', W / 2, H / 2); ctx.textAlign = 'start';
+  }
+  const io = new IntersectionObserver(es => { es.forEach(e => { const was = vis; vis = e.isIntersecting; if (vis && !was) { fit(); t0 = performance.now(); requestAnimationFrame(frame); } }); });
+  io.observe(cv);
+  addEventListener('resize', () => { W = 0; });
+  const say = () => { $('#qsOut').innerHTML = CS[c][2]; };
+  seg($('#qsSeg'), v => { c = v; ps = []; say(); });
+  say();
+  if (RM) { vis = true; fit(); frame(0); vis = false; }
+}
+
+/* ---------- 6c 吉，还是不吉 ---------- */
+{
+  const Q = [['身处险境，但已清楚地知道危险在哪里。', 1, '处于危险中，但知晓自己危险，就是吉。乾九三“夕惕若厉，无咎”，正是这个意思。'],
+    ['眼下事事顺利，却没有察觉形势已经开始转坏。', 0, '吉凶看的是趋势，不是现状。往坏处走的趋势已经出现，就是不吉。'],
+    ['困境仍在，但已经出现了结束的迹象。', 1, '虽处困境，困境出现结束的趋势，就是吉。'],
+    ['时势在变，你意识到自己也该改变了。', 1, '处于变化的时势中，知道应该做出改变，就是吉。'],
+    ['变化已经发生、表现在外，才反应过来。', 0, '周易的特点是未雨绸缪、先行一步。“履霜，坚冰至”——等到坚冰已成才察觉，就晚了。']];
+  let k = 0, score = 0;
+  const q = $('#jiQ'), out = $('#jiOut'), bs = $$('#jiQuiz .qb');
+  const ask = () => { q.textContent = `${k + 1} / ${Q.length}　${Q[k][0]}`; bs.forEach(b => { b.className = 'qb'; b.disabled = false; }); out.innerHTML = ''; };
+  bs.forEach(b => b.addEventListener('click', () => {
+    if (b.disabled) return;
+    const a = +b.dataset.a, ok = a === Q[k][1];
+    if (ok) score++;
+    bs.forEach(x => { x.disabled = true; if (+x.dataset.a === Q[k][1]) x.classList.add('ok'); else if (x === b) x.classList.add('no'); });
+    const last = k === Q.length - 1;
+    out.innerHTML = `<b>${ok ? '对。' : '再想想。'}</b>${Q[k][2]}<br><button class="btn" id="jiNext" style="margin-top:10px">${last ? `重新开始（本轮答对 ${score} / ${Q.length}）` : '下一题'}</button>`;
+    $('#jiNext').addEventListener('click', () => { if (last) { k = 0; score = 0; } else k++; ask(); });
+  }));
+  ask();
+}
+
+/* ---------- 结 欺骗大脑的 bug ---------- */
+{
+  const PL = ['书房', '地铁上', '咖啡馆', '课堂'], TM = ['清晨', '午后', '深夜'];
+  const G = $('#bugGrid');
+  G.innerHTML = '<span></span>' + TM.map(t => `<span class="h">${t}</span>`).join('') + PL.map((p, r) => `<span class="r">${p}</span>` + TM.map((t, c) => `<button data-r="${r}" data-c="${c}" aria-pressed="false" aria-label="在${p}、${t}学习一次"></button>`).join('')).join('');
+  const st = () => { const on = $$('button[aria-pressed=true]', G); const pr = new Set(on.map(b => b.dataset.r)), tc = new Set(on.map(b => b.dataset.c)); return {n: on.length, p: pr.size, t: tc.size, a: (pr.size * tc.size) / 12 * .8 + on.length / 12 * .2}; };
+  const upd = () => { const s = st(); $('#bugBar').style.width = Math.round(s.a * 100) + '%'; $('#bugV').textContent = Math.round(s.a * 100) + '%'; $('#bugN').textContent = s.n ? `已记录 ${s.n} 次：${s.p} 个地点、${s.t} 个时段` : '还没有学习记录'; };
+  G.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true'); upd(); });
+  upd();
+  const cv = $('#bugCv'), ctx = cv.getContext('2d');
+  let run = 0;
+  const idle = () => { const r = cv.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1); cv.width = r.width * d; cv.height = r.height * d; ctx.setTransform(d, 0, 0, d, 0, 0); ctx.strokeStyle = '#3a3734'; ctx.setLineDash([3, 5]); ctx.beginPath(); ctx.moveTo(0, 22); ctx.lineTo(r.width, 22); ctx.stroke(); ctx.setLineDash([]); ctx.fillStyle = '#978F85'; ctx.font = '12px "Noto Serif SC",serif'; ctx.fillText('意识', 8, 15); ctx.fillText('潜意识', 8, r.height - 10); };
+  idle(); addEventListener('resize', () => { if (!run) idle(); });
+  $('#bugGo').addEventListener('click', () => {
+    const s = st(), r = cv.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1), W = r.width, H = r.height;
+    cv.width = W * d; cv.height = H * d; ctx.setTransform(d, 0, 0, d, 0, 0);
+    const N = Math.round(s.a * 70) + 2, sp = Array.from({length: N}, () => ({x: 12 + Math.random() * (W - 24), y: H + Math.random() * H * .8, v: .6 + Math.random() * 1.6, cap: Math.random() < .14}));
+    const id = ++run, t0 = performance.now();
+    const fr = t => {
+      if (id !== run) return;
+      ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
+      ctx.strokeStyle = '#3a3734'; ctx.setLineDash([3, 5]); ctx.beginPath(); ctx.moveTo(0, 22); ctx.lineTo(W, 22); ctx.stroke(); ctx.setLineDash([]);
+      ctx.fillStyle = '#978F85'; ctx.font = '12px "Noto Serif SC",serif'; ctx.fillText('意识', 8, 15); ctx.fillText('潜意识', 8, H - 10);
+      let alive = 0;
+      sp.forEach(p => {
+        if (p.y > 22) { p.y -= p.v * (RM ? 40 : 1); alive++; }
+        const top = p.y <= 22, c = top && p.cap ? '224,102,63' : '236,232,225';
+        ctx.fillStyle = `rgba(${c},${top ? (p.cap ? 1 : .18) : .75})`;
+        const z = top && p.cap ? 5 : 2.4; ctx.fillRect(p.x - z / 2, Math.max(p.y, 22) - z / 2, z, z);
+      });
+      if (alive && performance.now() - t0 < 9000) requestAnimationFrame(fr);
+    };
+    requestAnimationFrame(fr);
+    const cap = sp.filter(p => p.cap).length, pct = Math.round(s.a * 100);
+    $('#bugOut').innerHTML = (s.a < .3 ? `这项行为只在很少的地点、时段出现过，潜意识没有把它当回事——开讲之后，只浮出 <b>${N}</b> 个念头。`
+      : s.a < .7 ? `信号已经不少：潜意识开始分配算力，浮出 <b>${N}</b> 个念头。再换几个地点和时段试试。`
+        : `这项行为在许多地点、许多时段都出现过，潜意识判断它对这个生命非常重要——一开讲，算力立刻到位，浮出 <b>${N}</b> 个念头。`) +
+      `<br>能被意识捕捉到的（朱色）只有 <b>${cap}</b> 个，其余沉在水面以下——即便如此，对解卦已有很大价值。<span class="mute">（示意：关注度 ${pct}%，数字本身没有意义；注意“分散”比“次数”更重要。）</span>`;
+  });
+}
+
+}
+</script>
+</body>
+</html>

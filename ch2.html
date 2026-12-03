@@ -1,0 +1,1505 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>占筮的原理</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE   庄重、克制、电影感，与第一章一脉相承；本章更思辨，留白更多。
+   IDEA    以一次占筮为片轨：全章六节即一卦六爻，页首的卦自下而上逐节生成，读完卦成。
+   PICTURE 开场是四十九根蓍草，轻触即"分而为二"；每节以一个赭红大字开场，演示都可以亲手操作。
+   COLOUR  纯黑场地，骨白文字，龍鶴堂徽标的赭红做大块与印章，朱色只标"变"与"选中"。
+   TYPE    思源宋体：900 作片名，400 作正文；经典引文竖排，配赭红印章。 */
+:root{color-scheme:dark;--bg:#000;--ink:#ECE8E1;--soft:#D3CEC5;--mute:#978F85;--rule:#2A2725;--panel:#121212;--ox:#6D2B20;--ox2:#A2412D;--zhu:#E0663F;
+--serif:"Noto Serif SC","Noto Serif CJK SC","Source Han Serif SC","Songti SC","STSong","SimSun",serif}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:64px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.9 var(--serif);overflow-x:clip;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
+button,summary,[role=button]{cursor:pointer}
+:focus-visible{outline:2px solid var(--zhu);outline-offset:2px}
+p{margin:0 0 1.1em}
+strong{color:#fff;font-weight:700}
+.mute{color:var(--mute)}
+svg{display:block}
+.gua rect{transition:fill .3s}
+.gua .hl{fill:var(--zhu)}
+
+/* header */
+.top{position:fixed;inset:0 0 auto;z-index:50;display:flex;align-items:center;justify-content:space-between;gap:12px;
+ padding:calc(env(safe-area-inset-top) + 8px) max(14px,env(safe-area-inset-right)) 10px max(14px,env(safe-area-inset-left));
+ background:linear-gradient(#000 0,#000c 60%,#0000)}
+.brand{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;font-weight:700;font-size:15px;min-height:44px}
+.brand svg{width:30px;height:30px;flex:none}
+.prog{display:flex;align-items:center;gap:9px;background:#000;border:1px solid #3d3a37;padding:0 12px;min-height:44px;font-size:15px}
+.prog svg{width:22px;height:20px;color:#fff}
+
+/* hero */
+.hero{min-height:100svh;display:grid;grid-template-rows:1fr auto;gap:20px;padding:calc(env(safe-area-inset-top) + 76px) max(18px,calc((100% - 1000px)/2)) 36px;position:relative;overflow:hidden}
+.field{display:grid;place-items:center}
+.field svg{width:min(100%,520px,58svh);height:auto}
+.field .hg{cursor:pointer}
+.field .ln rect{fill:#fff}
+.field .ln rect.gp{fill:#000;opacity:0;transition:opacity .25s}
+.field .ln.y rect.gp{opacity:1}
+.field .ln.f rect:not(.gp){fill:var(--zhu)}
+.field .hg.on .ln rect:not(.gp){fill:var(--zhu)}
+.field .ln{animation:rise .7s cubic-bezier(.2,.7,.2,1) both;transform-box:fill-box;transform-origin:center}
+@keyframes rise{from{opacity:0;transform:scaleX(.08)}to{opacity:1;transform:none}}
+.htxt{display:grid;gap:6px;max-width:680px;width:100%;margin:0 auto}
+.kick{font-size:15px;color:var(--soft);display:flex;gap:14px;flex-wrap:wrap}
+.hero h1{font-size:clamp(56px,17vw,124px);line-height:1.02;font-weight:900;margin:2px 0 4px;color:#fff;letter-spacing:.02em}
+.en{font-size:15px;color:var(--mute);line-height:1.5}
+.pick{min-height:1.9em;font-size:16px;color:var(--soft)}
+.pick b{color:#fff}
+.go{display:inline-flex;align-items:center;gap:12px;justify-self:start;margin-top:10px;background:#fff;color:#000;border:0;min-height:52px;padding:0 22px 0 16px;font-size:18px;font-weight:900;letter-spacing:.2em}
+.go i{width:14px;height:14px;background:var(--ox);display:block}
+
+/* scenes */
+.card{position:relative;min-height:80svh;display:grid;align-content:end;padding:110px max(20px,calc((100% - 680px)/2)) 36px;overflow:hidden;border-top:1px solid #1c1a19}
+.glyph{position:absolute;right:-.06em;top:.04em;font-size:min(96vw,600px);line-height:1;font-weight:900;color:var(--ox);pointer-events:none;user-select:none;clip-path:inset(0 0 0 0);transition:clip-path 1.4s cubic-bezier(.6,0,.2,1)}
+.card.wait .glyph{clip-path:inset(100% 0 0 0)}
+.tag{position:relative;display:flex;align-items:center;gap:12px;font-size:15px;color:var(--soft);margin-bottom:14px}
+.tag svg{width:36px;height:34px;color:#fff;flex:none}
+.tag b{color:#fff;font-size:18px}
+.card h2{position:relative;font-size:clamp(40px,11.5vw,72px);line-height:1.08;font-weight:900;margin:0 0 16px;color:#fff;text-wrap:balance}
+.lead{position:relative;max-width:30em;font-size:19px;line-height:1.85;color:#F3EFE8;margin:0}
+.body{padding:12px max(20px,calc((100% - 680px)/2)) 64px}
+h3{font-size:25px;line-height:1.35;font-weight:900;margin:2em 0 .7em;color:#fff}
+.body>h3:first-child{margin-top:.8em}
+
+/* quotes */
+.qv{display:flex;justify-content:center;align-items:flex-start;gap:14px;margin:40px 0}
+.qv blockquote{margin:0;writing-mode:vertical-rl;height:min(15.5em,64svh);font-size:21px;line-height:2;letter-spacing:.14em;color:#fff;max-width:calc(100% - 46px);overflow-x:auto;overflow-y:hidden}
+.seal{writing-mode:vertical-rl;background:var(--ox);color:#fff;font-size:14px;font-weight:700;padding:10px 6px;letter-spacing:.18em;flex:none;line-height:1.2}
+.qh{margin:32px 0;display:grid;gap:12px}
+.qh blockquote{margin:0;font-size:20px;line-height:1.9;color:#fff}
+.qh .seal{writing-mode:horizontal-tb;justify-self:start;padding:5px 10px;letter-spacing:.12em}
+
+/* details */
+.more{border-block:1px solid var(--rule);margin:22px 0}
+.more+.more{margin-top:-23px}
+.more summary{min-height:52px;display:flex;align-items:center;justify-content:space-between;gap:12px;list-style:none;font-weight:700;color:#fff}
+.more summary::-webkit-details-marker{display:none}
+.more summary::after{content:"";flex:none;width:12px;height:12px;background:var(--ox2);transition:transform .35s}
+.more[open] summary::after{transform:rotate(45deg)}
+.more>div{padding:2px 0 14px;color:var(--soft);font-size:16px}
+
+/* labs */
+.lab{margin:34px -20px;padding:22px 20px 24px;background:var(--panel);border-block:1px solid #26231f}
+@media(min-width:720px){.lab{margin-inline:0;border:1px solid #26231f;padding:28px}}
+.lab h4{font-size:20px;line-height:1.4;margin:0 0 4px;color:#fff;font-weight:900}
+.hint{font-size:14px;color:var(--mute);margin:0 0 14px;line-height:1.6}
+.seg{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.seg button,.btn{min-height:44px;padding:0 14px;border:1px solid #4a4642;background:transparent;font-size:15px}
+.seg button[aria-pressed=true],.btn.on{background:#fff;color:#000;border-color:#fff}
+.btn.red{background:var(--ox);border-color:var(--ox);color:#fff}
+.out{border-top:1px solid var(--rule);margin-top:16px;padding-top:14px;font-size:16px;line-height:1.8;color:var(--soft);min-height:5.4em}
+.out b{color:#fff}
+.big{display:block;font-size:34px;font-weight:900;color:#fff;line-height:1.2;margin-bottom:4px}
+.fig{position:relative;width:100%;margin:6px auto 0}
+.sq{max-width:440px;aspect-ratio:1}
+.sq>svg{position:absolute;inset:0;width:100%;height:100%}
+.sv{fill:var(--ink)}.sv text{font-family:var(--serif)}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+
+/* yin-yang traits */
+.pairs{display:grid;grid-template-columns:1fr 26px 1fr;gap:0 12px;align-items:center;font-size:17px}
+.pairs .a{text-align:right;color:#fff}.pairs .b{color:var(--mute)}
+.pairs .ax{align-self:stretch;display:grid;grid-template-rows:1fr 1fr;justify-items:center}
+.pairs .ax i{width:3px;background:#fff}.pairs .ax i+i{background:linear-gradient(var(--ox2) 0 40%,#0000 40% 60%,var(--ox2) 60%)}
+.pairs .h{font-weight:900;font-size:15px;padding-bottom:6px}
+.quiz{display:grid;gap:10px}
+.qq{font-size:17px;color:#fff;min-height:2em}
+.qb{min-height:64px;border:1px solid #4a4642;background:#000;font-size:21px;font-weight:700}
+.qb.ok{background:#fff;color:#000;border-color:#fff}.qb.no{background:var(--ox);border-color:var(--ox);color:#fff}
+canvas{display:block;width:100%;height:100%}
+.qi{height:230px;border:1px solid #26231f;background:#000}
+.qi span{position:absolute;font-size:13px;color:var(--mute);padding:6px 10px}
+input[type=range]{width:100%;accent-color:var(--zhu);min-height:44px}
+.slab{display:flex;justify-content:space-between;font-size:14px;color:var(--mute)}
+
+/* yao */
+.yy{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:24px 0}
+.yy figure{margin:0;border:1px solid var(--rule);padding:22px 16px 14px;display:grid;justify-items:center;gap:10px}
+.yy svg{width:min(100%,150px);height:auto;color:#fff}
+.yy figcaption{font-size:16px;color:var(--soft)}
+.tiles{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.tile{border:1px solid #3a3734;background:#000;padding:14px 12px;text-align:left;display:grid;gap:8px;min-height:44px}
+.tile svg{width:100%;height:64px;color:#fff}
+.tile b{font-size:17px;color:#fff}
+.tile[aria-pressed=true]{border-color:var(--zhu)}
+.build{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr);gap:18px;align-items:center}
+.lines{display:grid;gap:10px}
+.lb{display:grid;grid-template-columns:2em 1fr;align-items:center;gap:8px;background:none;border:0;padding:0;min-height:44px;font-size:14px;color:var(--mute);text-align:left}
+.lb svg{width:100%;height:16px;color:#fff}
+.lb:hover svg,.lb:focus-visible svg{color:var(--zhu)}
+.chips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:16px}
+.chip{border:1px solid #3a3734;background:#000;display:grid;justify-items:center;gap:6px;padding:10px 4px 6px;font-size:15px;min-height:44px}
+.chip svg{width:34px;height:auto;color:#fff}
+.chip[aria-pressed=true]{border-color:#fff;background:#1d1b19}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:2px 14px;font-size:15px}
+.kv dt{color:var(--mute)}.kv dd{margin:0;color:#fff}
+
+/* sancai */
+.sc{display:grid;gap:8px;margin:22px 0}
+.sc>div{display:grid;grid-template-columns:4.2em 92px minmax(0,1fr);gap:12px;align-items:center}
+.sc svg{width:92px;height:12px;color:#fff}
+.sc b{color:#fff;font-size:20px}.sc span{color:var(--soft);font-size:15px}
+.six{display:grid;gap:6px}
+.sr{display:grid;grid-template-columns:2.4em minmax(0,1fr) 3.2em 3.6em;gap:10px;align-items:center;font-size:15px;padding:2px 6px;border:1px solid transparent}
+.sr.sel{border-color:#4a4642}
+.sr .pn{color:var(--mute);line-height:1.2;font-size:14px}.sr .pn b{color:#fff;font-size:17px;display:block}
+.sr button{background:none;border:0;padding:0;min-height:44px}
+.sr button svg{width:100%;height:15px;color:#fff}
+.sr .ti{color:#fff}
+.bd{font-size:13px;padding:2px 6px;border:1px solid #fff;text-align:center;color:#fff}
+.bd.x{border-color:var(--ox2);color:var(--zhu)}
+.split{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:15px;color:var(--soft)}
+
+/* taiji tree */
+.tree{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:18px 4px;margin-top:8px}
+.nd{position:relative;display:grid;justify-items:center;gap:4px;background:none;border:0;padding:4px 0;font-size:14px;color:var(--soft);transition:opacity .6s,transform .6s;min-height:44px}
+.nd svg{width:min(80%,40px);height:auto;color:#fff}
+.nd b{color:#fff;font-size:16px;line-height:1.2}
+.nd small{font-size:13px;color:var(--mute);line-height:1}
+.nd.par::before{content:"";position:absolute;top:-13px;left:25%;right:25%;height:11px;border:1px solid #57524c;border-top:0;transition:opacity .6s}
+.tree[data-s="0"] .l0::before,.tree[data-s="1"] .l1::before,.tree[data-s="2"] .l2::before{opacity:0}
+.nd.hide{opacity:0;transform:translateY(10px);pointer-events:none}
+.nd.sel b{color:var(--zhu)}
+.l3{grid-column:span 1}.l2{grid-column:span 2}.l1{grid-column:span 4}.l0{grid-column:span 8}
+.l0 svg{width:44px}
+.bars{display:grid;gap:8px;margin-top:10px}
+.br{display:grid;grid-template-columns:3.6em minmax(0,1fr);gap:10px;align-items:center;font-size:15px}
+.br .t{display:flex;height:16px;background:var(--ox2)}
+.br .t i{display:block;background:#fff;transition:width 1s}
+.br span{display:flex;gap:6px;align-items:center;color:#fff}
+.br span svg{width:20px;height:auto;color:#fff}
+
+/* dial */
+.dial .tg rect:not(.hit){fill:#fff;transition:fill .3s}
+.dial .tg.on rect:not(.hit){fill:var(--zhu)}
+.dial .tg{cursor:pointer}
+.dial .nm{font-size:20px;font-weight:700;cursor:pointer}
+.dial .nm.on{fill:var(--zhu)}
+.ov{transition:opacity .6s;opacity:0;pointer-events:none}
+.ov.show{opacity:1}
+
+/* family */
+.fam{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.fam .hd{grid-column:span 1;text-align:center;font-size:15px;color:var(--mute);padding-top:6px}
+.fc{border:1px solid #3a3734;background:#000;display:grid;grid-template-columns:44px 1fr;gap:12px;align-items:center;padding:10px 12px;text-align:left;min-height:44px}
+.fc svg{width:44px;height:auto;color:#fff}
+.fc b{display:block;color:#fff;font-size:18px;line-height:1.3}.fc small{font-size:13px;color:var(--mute)}
+.fc[aria-pressed=true]{border-color:var(--zhu)}
+.fc.pa{border-color:#57524c}
+
+/* hetu */
+.ht .dot{transition:opacity .5s}
+.ht .dim{opacity:.12}
+.ht .lbl{font-size:17px;font-weight:700}
+.ht .hit{fill:transparent;cursor:pointer}
+.hands{display:grid;grid-template-columns:auto 1fr;gap:10px 14px;align-items:center;margin-top:8px;font-size:15px}
+.hand{display:flex;gap:5px}.hand i{width:22px;height:30px;border:1px solid #57524c;display:block;transition:background .3s}
+.hand i.on{background:#fff;border-color:#fff}.hand.r i.on{background:var(--zhu);border-color:var(--zhu)}
+.nums{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.nums button{min-height:44px;border:1px solid #4a4642;background:#000;font-size:18px}
+.nums button[aria-pressed=true]{background:#fff;color:#000}
+
+/* wuxing */
+.cross{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;max-width:360px;margin:0 auto}
+.cross button{aspect-ratio:1;border:1px solid #3a3734;background:#000;display:grid;place-content:center;gap:2px;font-size:14px;color:var(--mute)}
+.cross button b{font-size:24px;color:#fff;line-height:1.2}
+.cross button[aria-pressed=true]{border-color:var(--zhu)}
+.cross .e{visibility:hidden}
+.ws{display:grid;gap:8px}
+.wr{display:grid;grid-template-columns:2em minmax(0,1fr) 2.4em;gap:10px;align-items:center;font-size:16px}
+.wr b{font-size:20px;color:#fff}
+.wr .t{height:22px;background:#1f1d1b}.wr .t i{display:block;height:100%;background:#fff;transition:width .8s cubic-bezier(.3,.8,.2,1)}
+.wr.hot .t i{background:var(--zhu)}
+.wr em{font-style:normal;color:#fff;text-align:right}
+
+/* ganzhi */
+.jz{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
+.jz .h{font-size:13px;color:var(--mute);text-align:center;padding-bottom:2px}
+.jz button{min-height:40px;border:1px solid #2e2b28;background:#000;font-size:16px;padding:0}
+.jz button.on{background:#fff;color:#000;border-color:#fff}
+.jz button.yr{border-color:var(--zhu);color:var(--zhu)}
+.jz button.on.yr{color:#000}
+.yrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:12px 0 4px}
+.yrow input{font:inherit;font-size:17px;width:7.5em;min-height:44px;background:#000;color:#fff;border:1px solid #4a4642;padding:0 10px}
+.wf .st{transition:opacity .7s}
+
+/* luoshu */
+.ls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));max-width:330px;margin:4px auto 0;position:relative;border:1px solid #57524c}
+.ls button{aspect-ratio:1;border:1px solid #2e2b28;background:#000;font-size:34px;font-weight:900;display:grid;place-content:center;gap:0;line-height:1.1;transition:background .3s,color .3s}
+.ls button small{font-size:13px;font-weight:400;color:var(--mute)}
+.ls button.on{background:#fff;color:#000}.ls button.on small{color:#333}
+.ls button.al{background:var(--ox);color:#fff}.ls button.al small{color:#e9cfc6}
+.ls svg.path{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.ls svg.gua{width:38px;height:auto;margin:4px auto 0;color:inherit}
+.stars .s{transition:opacity .6s,r .6s}
+.stars .lit{opacity:1}
+.stars .gp{cursor:pointer}
+
+/* menu */
+#menu{position:fixed;inset:0;z-index:70;background:#000;overflow-y:auto;padding:calc(env(safe-area-inset-top) + 16px) max(18px,calc((100% - 640px)/2)) 40px}
+#menu[hidden]{display:none}
+.mh{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.mh b{font-size:20px;color:#fff}
+.mh button{min-height:44px;min-width:44px;border:1px solid #4a4642;background:#000;font-size:15px}
+#menu ol{list-style:none;margin:0;padding:0}
+#menu li button{display:grid;grid-template-columns:40px 2.6em 1fr;gap:14px;align-items:center;width:100%;background:none;border:0;border-bottom:1px solid var(--rule);padding:12px 2px;text-align:left;min-height:56px}
+#menu li svg{width:30px;height:28px;color:#fff}
+#menu li span{color:var(--mute);font-size:15px}
+#menu li b{color:#fff;font-size:18px;font-weight:700}
+#menu li.cur b{color:var(--zhu)}
+#menu .note{font-size:14px;color:var(--mute);margin:16px 0 0}
+
+footer{border-top:1px solid #1c1a19;padding:48px max(20px,calc((100% - 680px)/2)) calc(48px + env(safe-area-inset-bottom));display:grid;gap:18px}
+.wm{display:flex;align-items:center;gap:14px}
+.wm svg{width:64px;height:64px;flex:none}
+.wm b{display:block;font-size:30px;font-weight:900;color:#fff;letter-spacing:.06em;line-height:1.15}
+.wm span{font-size:13px;color:var(--soft);font-family:system-ui,sans-serif;letter-spacing:.02em}
+footer p{font-size:14px;color:var(--mute);margin:0}
+.next{display:grid;gap:4px;border:1px solid #3a3734;padding:18px}
+.next b{font-size:26px;color:#fff;font-weight:900}
+
+@media(min-width:900px){.hero{grid-template-columns:1.1fr 1fr;grid-template-rows:1fr;align-items:center;gap:48px}.htxt{margin:0}.hero h1{font-size:clamp(64px,6.6vw,104px);white-space:nowrap}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}html{scroll-behavior:auto}.card.wait .glyph{clip-path:none}}
+
+/* ===== 第二章 ===== */
+.stalkbox{display:grid;place-items:center}
+.stalkbox svg{width:min(100%,560px,56svh);height:auto;cursor:pointer;touch-action:manipulation}
+.sk{transition:transform .8s cubic-bezier(.3,.8,.2,1)}
+.sw{animation:sway 7s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 100%}
+.sk line{stroke:#ECE8E1;stroke-width:2.3;stroke-linecap:round;animation:grow 1.1s cubic-bezier(.2,.7,.2,1) both;transform-box:fill-box;transform-origin:50% 100%}
+.sk.l line{stroke:#fff}.sk.r line{stroke:#d9d3ca}
+@keyframes grow{from{transform:scaleY(0);opacity:0}to{transform:none;opacity:1}}
+@keyframes sway{from{transform:rotate(-.7deg)}to{transform:rotate(.7deg)}}
+#stalks .one{stroke:var(--ox2);stroke-width:3;stroke-linecap:round}
+#stalks text{font-family:var(--serif);fill:var(--mute);font-size:14px}
+.yt svg,.tag .yt svg{width:36px;height:34px;color:#fff;flex:none}
+.prog svg{color:#fff}
+#menu li svg{color:#fff}
+a.xl{color:#fff;text-decoration:none;border-bottom:1px solid var(--ox2);padding-bottom:2px}
+a.xl::before{content:"";display:inline-block;width:10px;height:10px;background:var(--ox2);margin-right:10px}
+.btn.ghost{border-color:#3a3734;color:var(--soft)}
+.btn:disabled,.nian input:disabled{opacity:.35;cursor:default}
+.wide{max-width:560px;aspect-ratio:400/230;margin:6px auto 0}
+.wide.tall{aspect-ratio:400/300}
+.wide.short{aspect-ratio:auto;height:180px}
+.wide>svg,.wide>canvas{position:absolute;inset:0;width:100%;height:100%}
+.rlab{display:block;font-size:15px;color:var(--soft);margin-top:14px}
+.rlab b{color:#fff;font-size:18px}
+
+.binrow{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr);gap:18px;align-items:center}
+.binrow .lines{gap:8px}
+.binrow .lb{min-height:34px}
+#binOut .big{font-size:30px}
+.mono{font-variant-numeric:tabular-nums;letter-spacing:.08em}
+
+.stack{display:grid;gap:6px;margin:4px 0 12px}
+.stack button{display:grid;grid-template-columns:5em 1fr;align-items:center;gap:12px;text-align:left;border:1px solid #3a3734;background:#000;padding:12px 14px;min-height:52px}
+.stack button b{color:#fff;font-size:17px}.stack button span{color:var(--soft);font-size:15px}
+.stack button[aria-pressed=true]{border-color:var(--zhu)}
+.stack button[data-k=os]{border-style:dashed}
+.meter,.ent{display:grid;grid-template-columns:auto minmax(0,1fr) 3.4em;gap:12px;align-items:center;font-size:15px;color:var(--soft);margin-top:6px}
+.meter .t,.ent .t{height:14px;background:#1f1d1b}
+.meter i,.ent i{display:block;height:100%;background:#fff;transition:width .9s cubic-bezier(.3,.8,.2,1)}
+.meter em,.ent em{font-style:normal;color:#fff;text-align:right;white-space:nowrap}
+.trio{display:grid;gap:4px;margin:26px 0}
+.trio .qh{margin:10px 0;padding-left:0}
+.trio blockquote{font-size:18px}
+
+#zj path{fill:none;stroke:#fff;stroke-width:1;opacity:.22;stroke-dasharray:3 5;animation:flow 4s linear infinite;transition:opacity .9s,stroke-width .6s}
+#zj.col path{opacity:.035}
+#zj.col path.pick{opacity:1;stroke-width:2.6;stroke-dasharray:none;animation:none}
+@keyframes flow{to{stroke-dashoffset:-32}}
+
+.cmp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin:22px 0}
+.cmp>div{border:1px solid var(--rule);padding:14px}
+.cmp b{color:#fff;font-size:18px;display:block;margin-bottom:6px}
+.cmp p{font-size:15px;line-height:1.8;margin:0;color:var(--soft)}
+@media(max-width:520px){.cmp{grid-template-columns:1fr}}
+.six-tips{margin:0;padding-left:1.3em}
+.six-tips li{margin-bottom:.6em}
+.six-tips b{color:#fff}
+
+.bands{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;margin-top:10px}
+.bands button{border:1px solid #3a3734;background:#000;padding:6px 2px;display:grid;gap:0;line-height:1.3;min-height:52px}
+.bands b{font-size:20px;color:#fff;font-family:Georgia,serif}
+.bands span{font-size:13px;color:var(--mute)}
+.bands button.on{border-color:var(--zhu);background:#1a0f0c}
+.bands button.on b{color:var(--zhu)}
+
+.dens{display:grid;gap:10px;margin-top:4px}
+.dr{display:grid;gap:4px}
+.dr .lb2{display:flex;justify-content:space-between;gap:10px;font-size:15px;color:var(--soft)}
+.dr .lb2 b{color:#fff;white-space:nowrap}
+.dr .t{height:16px;background:#1f1d1b}
+.dr .t i{display:block;height:100%;background:#fff;transition:width .9s cubic-bezier(.3,.8,.2,1)}
+.dr.hi .t i{background:var(--zhu)}
+
+.ladder{display:grid;gap:0;margin:20px 0;border-top:1px solid var(--rule)}
+.ladder .lr{display:grid;grid-template-columns:4.6em minmax(0,1fr) minmax(0,1fr);gap:12px;padding:12px 0;border-bottom:1px solid var(--rule);align-items:baseline;font-size:15px}
+.ladder .lr b{color:#fff;font-size:16px}
+.ladder .lr span{color:var(--soft)}
+.ladder .lh{font-size:14px;color:var(--mute);padding:14px 0 6px}
+.dots{padding-left:1.2em;margin:0 0 1.1em}
+.dots li{margin-bottom:.3em}
+
+.hm{display:grid;grid-template-columns:repeat(auto-fill,minmax(14em,1fr));gap:8px;margin-top:6px}
+.hm>div{border:1px solid #3a3734;padding:12px 14px;min-height:7.4em}
+.hm b{display:block;color:#fff;font-size:17px}
+.hm small{display:block;font-size:13px;color:var(--mute);margin-bottom:6px}
+.hm p{margin:0;font-size:15px;line-height:1.75;color:var(--soft);transition:opacity .35s}
+.hm.fade p{opacity:0}
+table.lv{width:100%;border-collapse:collapse;font-size:15px}
+table.lv th,table.lv td{border-bottom:1px solid var(--rule);padding:9px 8px;text-align:left;vertical-align:top}
+table.lv th{color:var(--mute);font-weight:400}
+table.lv td:first-child{color:var(--soft);white-space:nowrap}
+.hg{display:grid;gap:8px;margin-top:4px}
+.hg>div{border-left:3px solid var(--ox);padding:6px 0 6px 14px}
+.hg b{color:#fff;font-size:17px}
+.hg p{margin:2px 0 0;font-size:15px;line-height:1.8;color:var(--soft)}
+.think{display:grid;gap:10px;margin:22px 0}
+.think>div{border:1px solid #3a3734;padding:16px}
+.think b{color:var(--zhu);font-size:15px}
+.think p{margin:6px 0 0;color:#fff;font-size:17px;line-height:1.85}
+
+.sys{display:grid;gap:0;margin:6px 0 18px;border-top:1px solid var(--rule)}
+.sys>div{display:grid;grid-template-columns:5.4em minmax(0,1fr);gap:12px;padding:11px 0;border-bottom:1px solid var(--rule);font-size:15px}
+.sys b{color:#fff}.sys span{color:var(--soft)}
+
+.mh2{display:grid;gap:8px}
+.nian{display:grid;grid-template-columns:3.6em minmax(0,1fr) auto auto;gap:8px;align-items:center}
+.nian span{font-size:15px;color:#fff}
+.nian input{font:inherit;font-size:17px;min-height:44px;background:#000;color:#fff;border:1px solid #4a4642;padding:0 10px;width:100%}
+.nian .btn{padding:0 12px}
+.nian.done span{color:var(--zhu)}
+#mh text{font-family:var(--serif);fill:var(--soft);font-size:14px}
+
+.game{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:4px 0}
+.game>div{border:1px solid #3a3734;padding:12px 14px;display:grid}
+.game span{font-size:14px}
+.game b{font-size:30px;color:#fff;font-variant-numeric:tabular-nums;line-height:1.2}
+
+.lab.big{padding-bottom:26px}
+.dy{display:grid;gap:14px}
+.dyst{font-size:15px;color:#fff;min-height:1.6em}
+.dyst span{color:var(--mute)}
+#dySv{cursor:pointer;touch-action:manipulation}
+#dySv .dsg{transition:transform .45s cubic-bezier(.3,.8,.2,1),opacity .45s}
+#dySv .ds{stroke:#ECE8E1;stroke-width:2.2;stroke-linecap:round;transition:stroke .25s}
+#dySv .dsg.q1 .ds{stroke:#77716a}
+#dySv .dsg.rem .ds{stroke:var(--zhu)}
+#dySv .dsg.gua .ds{stroke:var(--zhu);stroke-width:3}
+#dySv .dsg.gone{opacity:0}
+#dySv text{font-family:var(--serif);fill:var(--mute);font-size:14px}
+.hexb{display:grid;gap:8px;align-content:end;min-height:250px}
+.hr{display:grid;grid-template-columns:minmax(0,1fr) 4.2em;gap:10px;align-items:center;min-height:30px}
+.hr svg{width:100%;height:16px;color:#fff}
+.hr.empty svg{color:#2e2b28}
+.hr.cur svg{color:#57524c}
+.hr span{font-size:15px;color:var(--soft);white-space:nowrap}
+.hr.old svg{color:var(--zhu)}
+.hr.old span{color:var(--zhu)}
+.coins{display:flex;justify-content:center;gap:14px;padding:16px 0;cursor:pointer}
+.coins[hidden]{display:none}
+.coin{width:min(26vw,96px);aspect-ratio:1;perspective:400px}
+.coin svg{width:100%;height:100%}
+.coin.flip svg{animation:flip .65s cubic-bezier(.3,.7,.3,1)}
+@keyframes flip{from{transform:rotateY(0) translateY(0)}50%{transform:rotateY(540deg) translateY(-18px)}to{transform:rotateY(1080deg)}}
+#dyRes .gl2{display:flex;gap:18px;align-items:center;margin-top:8px;flex-wrap:wrap}
+#dyRes .gl2 div{display:grid;justify-items:center;gap:4px;font-size:14px;color:var(--soft)}
+#dyRes .gl2 svg{width:54px;height:auto;color:#fff}
+@media(min-width:760px){.dy{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);align-items:start}}
+
+.mengbox{display:grid;justify-items:center;gap:6px;margin:10px 0 24px}
+#mengHex svg{width:min(56vw,200px);height:auto;color:#fff}
+#mengHex .hl{fill:var(--zhu)}
+.next{display:grid;gap:4px;border:1px solid #3a3734;padding:18px}
+.next b{font-size:26px;color:#fff;font-weight:900}
+@media(prefers-reduced-motion:reduce){.sw,.sk line,#zj path{animation:none!important}}
+
+a.next{text-decoration:none;color:inherit;border-color:var(--ox2)}
+a.next:hover b,a.next:focus-visible b{color:var(--zhu)}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <a class="brand" href="#top" aria-label="回到开场">
+    <svg viewBox="0 0 417 417" aria-hidden="true"><rect width="417" height="417" fill="#000"/><rect fill="#6D2B20" x="79" y="76" width="42" height="42"/><rect fill="#6D2B20" x="295" y="76" width="43" height="42"/><g fill="#fff"><rect x="79" y="118" width="42" height="226"/><rect x="295" y="118" width="43" height="226"/><rect x="79" y="177" width="259" height="43"/><rect x="79" y="302" width="259" height="42"/></g></svg>
+    <span>占筮的原理</span>
+  </a>
+  <button class="prog" id="menuBtn" aria-haspopup="true" aria-controls="menu"><span id="progHex"></span><span id="progName">目录</span></button>
+</header>
+
+<nav id="menu" hidden aria-label="章节目录">
+  <div class="mh"><b>第二章　占筮的原理</b><button id="menuX" aria-label="关闭目录">关闭</button></div>
+  <ol id="menuList"></ol>
+  <p class="note">页首的卦就是进度：本章六节，恰如一卦六爻，自下而上逐节生成。读完全章，卦成——它是哪一卦，读到最后便知。</p>
+  <p class="note"><a class="xl" href="ch1.html">上一章　易学的基础</a></p>
+  <p class="note"><a class="xl" href="ch3.html">下一章　吉凶的规则</a></p>
+  <p class="note"><a href="index.html" style="color:#fff;text-decoration:none;border-bottom:1px solid #A2412D">回到讲义目录</a></p>
+</nav>
+
+<main>
+<!-- 开场：四十九策 -->
+<section class="hero" id="top">
+  <div class="stalkbox">
+    <svg id="stalks" viewBox="0 0 400 284" role="img" aria-label="大衍之数五十，其用四十有九。轻触蓍草，分而为二"></svg>
+  </div>
+  <div class="htxt">
+    <div class="kick"><span>周易决策学讲义</span><span>第二章</span></div>
+    <h1>占筮的原理</h1>
+    <div class="en">Chapter 2: Theoretical Foundations of I Ching Divination<br>主讲　王仙之</div>
+    <div class="pick" id="heroPick" aria-live="polite">大衍之数五十，其用四十有九。轻触蓍草，分而为二。</div>
+    <button class="go" id="goBtn"><i></i>开卷</button>
+  </div>
+</section>
+
+<!-- 初六 准验之谜 -->
+<section class="scene" id="mi" data-i="0">
+  <div class="card"><div class="glyph" aria-hidden="true">谜</div>
+    <div class="tag"><span class="yt" data-k="1"></span><b>初六</b><span>准验之谜</span></div>
+    <h2>准得不可思议</h2>
+    <p class="lead">古人构建宇宙模型的初衷十分朴素：了解世界，预测未来。可当卦爻系统发展完善后，它的准验连他们自己都难以理解，只能归于神明。</p>
+  </div>
+  <div class="body">
+    <p>何时冬至，何时立春，何时播种——原始的宇宙模型是古人通过千百年观测实践逐步积累起来的，本身就包藏着天地运动变化的规律和信息，而且这些信息被符号化，具有抽象的象征意义。</p>
+    <p>当卦象系统发展完善后，人们在长期实践中发现了一些不可思议的现象：用卦爻系统对未来进行模拟和预测时，具有极高的准验性。他们懂得怎样运用占筮，却不知道那些精确的结果是怎么来的——这套系统内在的运行机制，究竟是如何发生的？</p>
+    <h3>模拟宇宙的语言</h3>
+    <p>周易的卦爻系统本身就像一门巧妙的<strong>二进制语言</strong>。它的二进制性质与符号组合，可以理解为一种计算和模拟系统，从理论上说，能模拟出未来的一切可能性。</p>
+    <div class="lab">
+      <h4>理论上可行，事实上不可能</h4>
+      <p class="hint">六个爻就是六位二进制。轻触一爻改变阴阳；再拖动滑杆，看逐步穷举未来的可能性会膨胀到多大。</p>
+      <div class="binrow">
+        <div class="lines" id="binLines"></div>
+        <div id="binOut"></div>
+      </div>
+      <label class="rlab" for="binN">向前推演　<b id="binNv">10</b>　步</label>
+      <input type="range" id="binN" min="1" max="24" value="10">
+      <div class="out" id="binCalc"></div>
+      <p class="hint" style="margin:8px 0 0">示意：假设每秒能推演十亿种情形。</p>
+    </div>
+    <p>精确模拟一个复杂系统的未来，需要极高的算力和对初始条件的精确掌握，这样的算力即便放到今天也不可能实现。于是出现了一个矛盾：卦爻预测的精准性确实存在，却本应只是"理论上可行、事实上不可能"。这说明它的背后有一套特殊的机制，并非我们所理解的那种暴力穷举。</p>
+    <p>这套机制反而和个人的特殊体验有关：精通周易理论的人不一定能精准预测，就像精通佛学的人不一定修行有成。越是对占筮进行知识化、格式化、理论化的研究，越会降低它的准验度；更开放、甚至更感性的状态，反而能获得更高的准验度。</p>
+    <figure class="qv"><blockquote>《易》之为书也不可远，为道也屡迁，变动不居，周流六虚，上下无常，刚柔相易，不可为典要，唯变所适。</blockquote><figcaption class="seal">系辞传下</figcaption></figure>
+    <p>知识化的目的，是找出背后具有普遍性的规律，形成经验，再加以运用和普及。可如果研究对象背后的规律就是"变化"本身呢？理性的知识与经验可以形成易经的文化、哲学与人文历史，但在占筮瞬息万变的实际场景中，一丝气息、一丝念头的交错与捕捉，都能成为追踪变化方向的道标。这时需要的是极其敏锐的感觉与判断，理性思维反而成了累赘——就像母语者说话，从不先想好句子结构再套入词汇。</p>
+    <p>这些占筮变化现象已超出了科学的边界，因此不属于科学，而是玄学。它的准验由两个条件共同促成：<strong>第一</strong>，一个能真正反映规律的模型——卦爻系统就像细胞自动机那样，是具有图灵完备性的符号系统，理论上能模拟任何可以计算的过程；<strong>第二</strong>，让具有巨大潜能的大脑学会这门符号语言。</p>
+  </div>
+</section>
+
+<!-- 九二 硬件与软件 -->
+<section class="scene" id="ji" data-i="1">
+  <div class="card"><div class="glyph" aria-hidden="true">机</div>
+    <div class="tag"><span class="yt" data-k="2"></span><b>九二</b><span>硬件与软件</span></div>
+    <h2>强大的硬件，落后的系统</h2>
+    <p class="lead">人体与大脑是硬件，周易符号语言是软件，而我们的知识体系与思维方式，是操作系统。</p>
+  </div>
+  <div class="body">
+    <div class="lab">
+      <h4>三层架构</h4>
+      <p class="hint">轻触一层看它的角色；再切换操作系统，看同一台硬件能发挥出多少（示意）。</p>
+      <div class="stack" id="stack">
+        <button data-k="soft" aria-pressed="false"><b>软件</b><span>周易符号语言</span></button>
+        <button data-k="os" aria-pressed="true"><b>操作系统</b><span>知识体系与思维方式</span></button>
+        <button data-k="hard" aria-pressed="false"><b>硬件</b><span>人体与大脑</span></button>
+      </div>
+      <div class="seg" id="osSeg"><button data-v="old" aria-pressed="true">经验知识的系统</button><button data-v="new" aria-pressed="false">与硬件相匹配的驱动</button></div>
+      <div class="meter"><span>性能发挥</span><div class="t"><i id="osBar" style="width:16%"></i></div><em id="osPct">16%</em></div>
+      <div class="out" id="stackOut"></div>
+    </div>
+    <p>在中国哲学的认知中，人体作为自然造化的一部分，内部机制本身就被设计为能够响应和模仿宇宙的生命与能力，所以复杂的人体，尤其是大脑，才被称为"小宇宙"。当这些潜能适当地展现出来时，可以成为世俗中的"天才"，也可以成为宗教界中的"觉者"。</p>
+    <p>既然人类有着相同的硬件，为什么没有全都成为天才和觉者？因为它被限制住了。人体的生理机制就像一把"枷锁"：对能量的节约、对损伤的预防、对资源的合理分配，都是为了确保个体长期稳定和健康。只有在特定的极端情况下，"应激"机制才可能暂时解除这些限制，激活潜能。</p>
+    <p>操作系统本身也是一种软件，但它决定和限制着硬件与软件性能的发挥。就像一台顶配主机装着几十年前的 Windows 95，性能被严重浪费。人类的知识体系与经验，本身就是一套与硬件严重不协调的操作系统——我们连自己身体发生了什么都不知道。不过经验知识也有难以替代的作用：人类的繁衍并不能延续记忆，知识的记录便于传承、积累与普及。</p>
+    <div class="trio">
+      <figure class="qh"><blockquote>一切众生，皆具如来智慧德相，但因妄想执着，不能证得。若离妄想，一切智、自然智，即得现前。</blockquote><figcaption class="seal">华严经</figcaption></figure>
+      <figure class="qh"><blockquote>为学日益，为道日损。损之又损，以至于无为。无为而无不为。</blockquote><figcaption class="seal">道德经</figcaption></figure>
+      <figure class="qh"><blockquote>园中各样树上的果子，你可以随意吃，只是分别善恶树上的果子，你不可吃，因为你吃的日子必定死。</blockquote><figcaption class="seal">创世记（和合本）</figcaption></figure>
+    </div>
+    <h3>知见，像一次测量</h3>
+    <p>老子认为有知必有欲，佛教认为起心动念就有分别，本心便被遮蔽。在"知见"尚未产生之前，心灵处于一种开放的状态，就像量子的叠加态，包含无数种可能性。</p>
+    <div class="lab">
+      <h4>无有知见与生起知见</h4>
+      <p class="hint">左边的点是一颗未起分别的心，右边是它所能容纳的一切可能。</p>
+      <div class="fig wide"><svg id="zj" class="sv" viewBox="0 0 400 220" role="img" aria-label="知见坍塌示意"></svg></div>
+      <div class="seg"><button class="btn red" id="zjOn">生起知见</button><button class="btn" id="zjOff">无有知见</button></div>
+      <div class="out" id="zjOut"></div>
+    </div>
+    <p>"无有知见"是一种不受限于具体认知、平静而开放的状态，类似禅宗的"物来则应，过去不留"，道家的"用心若镜，应而不藏"。镜子不带任何成见，只是如实反映所见之物，因此能反映事物的本来面貌；信息不在心中留下固定的印象，心灵便拥有一切信息的可能性，又不被任何具体信息束缚。这种超越二元对立的自由状态，讲义称之为<strong>"究竟和谐"</strong>，禅宗称之为"无相真实"。</p>
+    <p>"究竟和谐"是一种纯粹的体验，超越语言与逻辑。一旦用语言描述，就不可避免地把开放的体验"坍塌"到一个特定的概念里——这正是许多古代哲人分享体验时都说"不可说"的原因。用庄子的话说，就是"天地与我并生，万物与我为一"。</p>
+    <p>达到这个层次显然不容易，但既然有成功的例子，它就能成为目标和方向。在还没有达到之前，至少可以退而求其次：通过改善和优化驱动与系统，提升自己的"性能"。</p>
+  </div>
+</section>
+
+<!-- 六三 理性与潜意识 -->
+<section class="scene" id="shi" data-i="2">
+  <div class="card"><div class="glyph" aria-hidden="true">识</div>
+    <div class="tag"><span class="yt" data-k="3"></span><b>六三</b><span>理性与潜意识</span></div>
+    <h2>接住那个球</h2>
+    <p class="lead">接住一个飞来的球，你并没有先拿出纸笔计算风速与抛物线——可你接住了。问你怎么做到的，你只会说："不知道，这是一种感觉。"</p>
+  </div>
+  <div class="body">
+    <div class="lab">
+      <h4>两种接球的方式</h4>
+      <p class="hint">选一种方式，再抛球。每次落点都不一样。</p>
+      <div class="seg" id="ballMode"><button data-v="r" aria-pressed="true">理性计算</button><button data-v="s" aria-pressed="false">潜意识</button></div>
+      <div class="fig wide"><svg id="ball" class="sv" viewBox="0 0 400 230" role="img" aria-label="接球演示"></svg></div>
+      <div class="seg"><button class="btn red" id="ballGo">抛球</button></div>
+      <div class="out" id="ballOut"></div>
+    </div>
+    <p>许多日常行为都是由大脑的潜意识和本能完成的。大脑在后台对感官信息进行大量、高速的演算和训练，分析出变量特征，总结出规律，再把结果内化。这些计算复杂而实时，但并不以我们熟悉的逻辑和语言进行，理性意识也没有参与。结果就是我们感觉在"凭感觉"行事——而这些"感觉"，其实是大脑经过大量训练后的高效反应。当前对人工智能的训练，就是在模拟人脑的这种学习机制。</p>
+    <div class="cmp">
+      <div><b>理性意识</b><p>像通用的"外部程序"，需要安装（学习）后主动调用，依赖已有的知识和经验库。过程缓慢，受限于知识库的大小；遇到未知或复杂的问题时力不从心。像一个格式化的社会人：没有超强的算力，但有方向、有目标。</p></div>
+      <div><b>潜意识</b><p>像高效的内置"后台程序"，不需要刻意控制，自动处理大量信息，内化为感觉和本能，快速直接地反应。像一个没有心智的天才孩童：算力超强，却只是本能地、没有方向地计算着感触到的一切。</p></div>
+    </div>
+    <p>任何一个民族的孩子学母语都非常快。他们不是被刻意"教会"的，而是大脑神经网络在语言环境中本能地计算、构建变量、反复修正，直到破解了这门语言的规律。这也是"书读百遍其义自见"和"读经开智"的原因。易学是一套符号系统，学易也和学语言一样，强行用理性知识去学是学不好的。</p>
+    <div class="lab">
+      <h4>学易的反常识曲线</h4>
+      <p class="hint">拖动学习时间，看理性参与与直觉准验此消彼长（示意）。</p>
+      <div class="fig wide"><svg id="curve" class="sv" viewBox="0 0 400 230" role="img" aria-label="学习曲线示意"></svg></div>
+      <div class="split" style="margin-top:6px"><span><i style="display:inline-block;width:18px;height:3px;background:#fff;vertical-align:4px"></i>　直觉与准验</span><span><i style="display:inline-block;width:18px;height:0;border-top:3px dashed #A2412D;vertical-align:4px"></i>　理性参与</span></div>
+      <input type="range" id="curveR" min="0" max="100" value="12" aria-label="学习时间">
+      <div class="out" id="curveOut"></div>
+    </div>
+    <p>学易不能过于理性，并不是指胡思乱想、任凭发挥，而是在明白大脑正确的运作方式之后，采取与之相配合的学习方式。周易的学习就像交朋友，需要经常见面、沟通、交流，彼此才会熟悉。</p>
+    <details class="more"><summary>展开：学易的六个技巧</summary><div><ol class="six-tips">
+      <li><b>持续接触基础。</b>无论是否读得懂，长期坚持观察卦爻的变化规律，给大脑足够的素材和时间去破解。</li>
+      <li><b>保证频率。</b>巩固大脑思维与记忆的联结。</li>
+      <li><b>变换情境。</b>在不同场景、不同环境下学习和使用周易。同一个技能在多种场景中反复运用，大脑会把它当作重要的生存技能，分配更多资源去强化。</li>
+      <li><b>讲给别人听。</b>教授别人的过程，就是效率最高的学习方式。</li>
+      <li><b>持续的自我暗示。</b>告诉自己周易是非常重要的好朋友。自我暗示就像给潜意识留一张字条，让它知道你的方向和目标，与你同向而行。</li>
+      <li><b>运动、冥想、反思。</b>"身病治心，心病治身"。一动一静、一刚一柔，身心协调与理性、潜意识的表里关系非常相似。</li>
+    </ol></div></details>
+    <h3>人类凭什么预知未来</h3>
+    <p>利用传统预测学推测事物的趋势与方向，不是神秘的玄学，而是人类大脑这台超级生物计算机在处理特定类型信息时展现出的能力。它需要合适的输入（卦象象征的多维信息）、强大的处理器（大脑）、充分的训练（长期实践），最终以直觉的形式输出结果。</p>
+    <div class="lab">
+      <h4>一张"深度学习"的网</h4>
+      <p class="hint">拖动训练量，再输入一卦，看信号穿过潜意识的"隐藏层"（示意）。</p>
+      <div class="fig wide"><svg id="nn" class="sv" viewBox="0 0 400 250" role="img" aria-label="神经网络示意"></svg></div>
+      <label class="rlab" for="nnR">训练量　<b id="nnV">30</b></label>
+      <input type="range" id="nnR" min="0" max="100" value="30">
+      <div class="seg"><button class="btn red" id="nnGo">输入一卦</button></div>
+      <div class="out" id="nnOut"></div>
+    </div>
+    <p>这解释了为什么有经验的占卜者判断更准确（神经网络得到了更好的训练），为什么需要长期实践（深度学习需要大量样本），为什么有些人天生更擅长（特定的神经网络结构更适合这类任务）。这种能力不是被"教会"的，而是"习得"的。有能力的易学家很难传承经验，因为训练数据无法在大脑之间直接传输；所谓"秘诀"，也只相当于正常合理的基础训练素材。</p>
+  </div>
+</section>
+
+<!-- 六四 意识跃迁 -->
+<section class="scene" id="zhen" data-i="3">
+  <div class="card"><div class="glyph" aria-hidden="true">振</div>
+    <div class="tag"><span class="yt" data-k="4"></span><b>六四</b><span>跨维度意识跃迁</span></div>
+    <h2>意识的振荡</h2>
+    <p class="lead">本章的核心扩展课程：物质世界有它的"底层分辨率"。意识能否以能量振荡的形式，与分辨率之外的区间互动？</p>
+  </div>
+  <div class="body">
+    <p>讲义所引用的模型（图 2-1）来自以色列裔美国科学家伊扎克·本托夫与门罗研究所对人类意识与物质世界的研究。研究源于门罗开发"双脑同步"技术时的发现：特定频率的声波能诱导实验者进入特殊的意识状态，获得常规状态下无法获得的信息。它属于美国情报机构与军方在冷战期间的超心理学研究，涉及"遥视"和"意识扩展"，目前公开了部分资料。而那些"特殊的意识状态"和"常规状态下无法获得的信息"，几乎就是宗教界所描述的"神通"现象的再现。</p>
+    <div class="lab">
+      <h4>无限中的绝对</h4>
+      <p class="hint">按讲义图 2-1 重绘。轻触任一区域。</p>
+      <div class="fig wide tall"><svg id="dim" class="sv" viewBox="0 0 400 300" role="img" aria-label="跨维度意识跃迁模型"></svg></div>
+      <div class="out" id="dimOut"></div>
+    </div>
+    <p>普朗克长度约为 10<sup>-33</sup> 厘米，是目前已知最小的有意义的长度单位。在这个尺度上，量子效应变得显著，空间可能不再连续；低于这个尺度，现有的物理定律将失效。讲义把它比作物质世界的"底层分辨率"——低于这个分辨率的区域有着完全不同的"运行模式"，需要不同的"接口"（能量振动）才能访问。</p>
+    <p>能穿越所有区间的，是具有振荡性质的能量波。振荡可以形成共振，具有全息性与同步性，能够携带信息、穿透物质。讲义在此做了一个开放的假想：宏观层面的表现或许是引力波（巨大天体 → 时空涟漪 → 信息传递），微观层面则是量子振荡波（大脑活动 → 量子涟漪 → 信息传递），二者可能是同一种基础现象的不同表现。而脑波，本质上就是神经元的电化学振荡。</p>
+    <div class="lab">
+      <h4>脑波的频段</h4>
+      <p class="hint">拖动频率，从高度认知一路降到"深度入定"。</p>
+      <div class="fig wide short"><canvas id="bw" aria-label="脑波示意"></canvas></div>
+      <input type="range" id="bwR" min="0" max="1000" value="720" aria-label="脑波频率">
+      <div class="bands" id="bands"></div>
+      <div class="out" id="bwOut"></div>
+    </div>
+    <p>入定状态下，大脑和身体几乎处于深度休眠，入定者却还能保持意识的清醒——用极低的能耗做到了清醒状态下同样的功能。讲义用"文本代码"与"视频动画"来类比这种能耗差异：</p>
+    <div class="lab">
+      <h4>同一个"是的"</h4>
+      <p class="hint">同样传递一条信息，代价可以相差百万倍。</p>
+      <div class="seg" id="idSeg"><button data-v="yes" aria-pressed="true">一句"是的"</button><button data-v="hour" aria-pressed="false">一小时</button></div>
+      <div class="dens" id="dens"></div>
+      <div class="out" id="densOut"></div>
+    </div>
+    <p>讲义推测，深度入定者的大脑可能减少了宏观神经网络的大规模振荡，集中在一种"微观振荡"上，以"代码"或更原始的信息单元维持意识的核心运转——就像"文本代码"传递信息时的高效。这需要极高的身体协调能力和长期训练，"就像在剃刀的刀锋上刻字，连心跳和呼吸都会成为干扰"。</p>
+    <h3>中间维度与"中有"</h3>
+    <p>笔记中标为 INTERMEDIATE DIMENSIONS 的区域，会让人联想到佛教金刚乘所说的"中阴""中有"——意识体在不同存在状态之间的过渡区域。讲义把两者对照如下：</p>
+    <div class="ladder" id="ladder"></div>
+    <p>藏密《度亡经》讲述了三种"中有"：生处中有、梦境中有、临终中有。"生处"就是日常生活，生处的中有在"两个时间单位之间"——用佛教自己的话说，是"上一个念头过去了，下一个念头还没起"的那个状态。而日常的大脑就像一台不断被干扰的接收器，妄念纷飞。</p>
+    <div class="lab">
+      <h4>母光明与子光明：调频</h4>
+      <p class="hint">"母光明"是来自最外层的广播，"子光明"是修行者训练出的频率。先选一种中有，再拖动滑杆调频，直到两者相应。</p>
+      <div class="seg" id="tuneSeg"><button data-v="0" aria-pressed="true">生处中有</button><button data-v="1" aria-pressed="false">梦境中有</button><button data-v="2" aria-pressed="false">临终中有</button></div>
+      <div class="fig wide short"><canvas id="tune" aria-label="调频示意"></canvas></div>
+      <input type="range" id="tuneR" min="0" max="100" value="20" aria-label="子光明频率">
+      <div class="out" id="tuneOut"></div>
+    </div>
+    <p>临终阶段存在一个独特的机会：身体机能自然减弱，干扰大大降低；脑波从高频一路降到超低频，持续一段时间直至停止，就像一个越来越深的梦，相对稳定。但这个机会只有一次，所以修行者在生前就进行"认知光明"的训练——实质是训练识别和产生特定振动频率的能力，就像建立条件反射，让意识在关键时刻自动进入预设的状态。</p>
+    <p>讲义认为，《度亡经》不谈教理，只讲方法，不要求修行背景与信仰，是一种完全"开源"的态度。再看净土宗："光明和声音遍满虚空"，修行者能与弥陀"相应"，就能往生。"相应"是个巧妙的词——天人相应，"同声相应，同气相求"——它可能指的就是个体意识与基础场的频率同步，就像收音机只有调到对应频率才能收到电台。从这个角度看，净土宗的修行体系也非常"科学"：</p>
+    <ul class="dots"><li>认识到了高维振动场的存在（弥陀愿力）</li><li>提供了调频的方法（念佛）</li><li>说明了同步的条件（信、愿、行）</li><li>指出了最佳时机（临终往生）</li></ul>
+    <details class="more"><summary>展开：禅行与"无心应对"</summary><div><p>有经验的冥想者会通过"禅行""行住坐卧皆在道"来修行，比如逛超市时也保持深度专注与内心宁静，在简单活动中维持类似"低频觉知"的状态，脑波趋向较低的 θ 波，接近"物来则应，过去不留""不将不迎，应而不藏"。</p><p>这在心理学中可以理解为一种高度自动化、去自我化的意识状态：行为由潜意识和本能控制，就像说话、走路、骑车，不需要清晰的意识介入。潜意识可以直接调用积累的经验，反应比理性思维更快——就像碰到开水会立即缩手。"念佛""持咒""禅行"等修行机制都有这样的特点。</p></div></details>
+  </div>
+</section>
+
+<!-- 六五 代码与渲染 -->
+<section class="scene" id="zhen2" data-i="4">
+  <div class="card"><div class="glyph" aria-hidden="true">帧</div>
+    <div class="tag"><span class="yt" data-k="5"></span><b>六五</b><span>代码层与渲染层</span></div>
+    <h2>一帧一帧的世界</h2>
+    <p class="lead">玩网络游戏时，服务器与你之间只传输指令代码，画面由本地客户端渲染。讲义提出：我们的世界，可能也是这样一个结构。</p>
+  </div>
+  <div class="body">
+    <div class="lab">
+      <h4>实相世界模型</h4>
+      <p class="hint">按讲义图 2-2 重绘。轻触任一层。</p>
+      <div class="fig sq"><svg id="real" class="sv" viewBox="-180 -180 360 360" role="img" aria-label="实相世界模型"></svg></div>
+      <div class="out" id="realOut"></div>
+    </div>
+    <p>按这个模型，整个实相是一个多层次的系统。最外层是包含一切可能性的高维信息场，像一个巨大的全息信息库；我们所处的物质世界是这个系统的"渲染层"，高维信息必须按物质世界的规则逐步展现，就像电影一帧一帧播放，这造就了我们对因果与时间流逝的感知。</p>
+    <p>在网络游戏里，按下确定键的瞬间，战斗结果在服务器的代码层面就已经确定了，但玩家必须等战斗动画播完才能知道结果。讲义认为，这几乎可以解释双缝干涉中"观察者效应"的诡异现象：每一次测量或观察，每一次有意识或无意识的"选择"，就是一次"渲染请求"，从信息态中提取出一个明确的结果。没有请求时，渲染层保持在"叠加态"——所有可能的画面同时存在。</p>
+    <details class="more"><summary>展开："随波而来"与刷新率</summary><div><p>概率波（波函数）描述了粒子在空间中可能出现的位置与分布，粒子的出现完全符合这种分布，可以形象地说粒子是"随波而来"的。讲义认为，概率波或许不只是数学描述，还可能是高维信息在渲染层中的投影。</p><p>渲染的过程来源于全息区的信息振荡，反映到渲染层，就是每一帧"时空切片"以普朗克时间尺度的"刷新率"呈现，切片之间的连续性使我们感知到平滑的时空。物质世界的"绝对运动"（元运动）来自外部设定，就像一位高维的放映者为电影设定了帧率范围；渲染层内部，再按预装的规则（物理法则）在这个范围内动态平衡，产生"相对时间"的现象。</p></div></details>
+    <p>每一帧都是一个决策点。抬左手进入 A 帧，抬右手进入 B 帧；A 帧之后又分出 A1、A2……所有的可能性在代码层中同时存在，就像一棵树的不同枝干。讲义特别指出：周易"两仪生四象，四象生八卦"的结构，非常形象地表现了这种轨迹。</p>
+    <div class="lab">
+      <h4>你的时空轨迹树</h4>
+      <p class="hint">每一次选择都让叠加态坍塌为一帧。左为阴，右为阳——连选三次，就是一个经卦；连选六次，就是一个六爻卦。</p>
+      <div class="fig wide tall"><svg id="tree" class="sv" viewBox="0 0 400 300" role="img" aria-label="时空轨迹树"></svg></div>
+      <div class="seg"><button class="btn" id="trL">抬左手（阴）</button><button class="btn" id="trR">抬右手（阳）</button><button class="btn red" id="trA">随波逐流</button><button class="btn" id="trX">重来</button></div>
+      <div class="out" id="treeOut"></div>
+    </div>
+    <p>每一个单位都有自己的"轨迹树"：树干是当下的帧，分支是每一个选择点，树叶是每条轨迹的终点，树的全貌就是这个单位所有可能轨迹的整体信息。这些树在不同的节点交汇，构成一片无限的"时空森林"。</p>
+    <h3>盲人摸象</h3>
+    <p>讲义发现，不同的思想体系——宗教、哲学、现代科学理论——在描述实相的结构时都呈现出惊人的一致：都描述了一个从纯粹、完整的信息层面，逐步转化显现为物质世界的过程。</p>
+    <div class="lab">
+      <h4>七种体系，同一头大象</h4>
+      <p class="hint">切换看它们在"代码层"与"渲染层"各自对应什么。</p>
+      <div class="seg" id="hmSeg"><button data-v="c" aria-pressed="true">代码层（高维信息的根本层）</button><button data-v="r" aria-pressed="false">渲染层（物质世界的显现）</button></div>
+      <div class="hm" id="hm"></div>
+    </div>
+    <p>讲义还注意到，历史上一些顶尖的科学家在事业巅峰之后，转向了更深层的探索。普朗克在 1944 年的佛罗伦萨演讲中说：</p>
+    <figure class="qh"><blockquote>作为一个终生研究物质的人，我可以告诉你：物质本身并不存在。所有的物质都起源并存在于一种力量之中……我们必须假设在这种力量的背后存在着一个有意识和智慧的精神。这个精神是所有物质的本源。</blockquote><figcaption class="seal">马克斯·普朗克</figcaption></figure>
+    <p>随着探索层次的深入，物质与意识的界限变得越来越模糊。如果"意识"就是连接代码层与渲染层的接口，就能解释为什么量子现象看起来会受到意识的影响。</p>
+    <details class="more"><summary>展开：神通与全息</summary><div><p>讲义把各种宗教神通与超验现象都归结到"意识"上：它们常出现在梦境、濒死、深度入定这类慢波状态中。按这个模型，中间维度既是代码的待渲染区间，也是提供信息与能量的"信道"，就像计算机的缓存与数据总线。</p><p>高维全息区的每一个"点"都包含整体的信息，没有时间与距离的概念，过去、现在、未来同时存在。意识一旦与之建立连接，哪怕只是一瞬，也可能产生"遍满虚空""知晓一切"的体验；但信息回到渲染层时需要"降维"与"解码"，就像用小容器去盛海水，能带回的只是其中一小部分，并且更倾向于与自身轨迹相关的信息——讲义以此解释预知梦、他心通、宿命通等现象。真正的修行者不会刻意追求神通，而是要超越它们，"回归本源"。</p><figure class="qh"><blockquote>夫天下莫大于秋毫之末，而太山为小；莫寿乎殇子，而彭祖为夭。天地与我并生，而万物与我为一。</blockquote><figcaption class="seal">庄子·齐物论</figcaption></figure></div></details>
+    <h3>觉醒与回归</h3>
+    <div class="lab">
+      <h4>人类独有的意识层次</h4>
+      <table class="lv"><thead><tr><th>层次</th><th>狗</th><th>人</th></tr></thead><tbody>
+        <tr><td>本能行为</td><td>吃饭</td><td>吃饭</td></tr>
+        <tr><td>基础意识</td><td>知道"自己在吃饭"</td><td>知道"自己在吃饭"</td></tr>
+        <tr><td>自我意识（元认知）</td><td class="mute">无</td><td><b>知道"知道自己在吃饭"</b></td></tr>
+      </tbody></table>
+    </div>
+    <p><strong>第一次觉醒</strong>是自我意识的产生。其他生命都处于"被动执行"的状态，在时间的河流中随波逐流；人类却像自动巡航的船上突然醒来的乘客，意识到自己可以掌舵。这是一把双刃剑：获得了主动选择的能力，也与整体分离，失去了对自身本质的直接认知——明明是"自己的"身体，却对它一无所知。</p>
+    <p><strong>第二次觉醒</strong>是对本质的认知与回归。"我是谁，从哪里来，要到哪里去"——宗教通过信仰归属、哲学通过理性统一、科学通过揭示联系，来缓解这种割裂的孤独感，而这几条路正渐渐指向同一个方向。<strong>最终的回归</strong>不是简单的返回，而是带着"自我意识"以全新的方式与整体重新连接：从无意识到有意识，再到超意识，是螺旋式的上升。</p>
+    <div class="lab">
+      <h4>不同文明中的"回归"</h4>
+      <div class="seg" id="hgSeg"><button data-v="0" aria-pressed="true">古文明</button><button data-v="1" aria-pressed="false">宗教</button><button data-v="2" aria-pressed="false">哲学</button><button data-v="3" aria-pressed="false">科学</button></div>
+      <div class="hg" id="hg"></div>
+    </div>
+    <h3>意识的印记与"道标"</h3>
+    <p>渲染层中的每个单元以自己为中心，穿越一帧又一帧，划出一条带有自己特征的轨迹线。每个人就像坐在一艘向前自动巡航的船上，就算不驾驶，船也会默认向前；但如果选择主动驾驶，船就会向心中所想的方向前行。"心中所想"就是一次渲染请求——处于叠加态的帧，以意识为道标，一帧一帧坍塌为确定的"客观事实"。所以在还受普朗克时空规则限制的时候，一定要明白"意识"与"念头"的意义。</p>
+    <div class="think">
+      <div><b>小节思考　一</b><p>是否当"大爆炸"开始的瞬间，这个宇宙从开始到结束的代码就已经在后台"跑完了"，而我们正在经历的一切，只是代码渲染出来的画面——一场"延迟的动画"？</p></div>
+      <div><b>小节思考　二</b><p>我们正在路边聊天，这一瞬间我们在 A001 帧的时空相遇了。当我下一个瞬间进入 A002 帧时，那里的你，又是从哪一帧时空来的呢？</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 上九 占筮之法 -->
+<section class="scene" id="shi2" data-i="5">
+  <div class="card"><div class="glyph" aria-hidden="true">筮</div>
+    <div class="tag"><span class="yt" data-k="6"></span><b>上九</b><span>占卜预测的模型</span></div>
+    <h2>在时空中采样</h2>
+    <p class="lead">无论卦象之学还是干支之学，本质上都是在模拟时空。不同的预测体系，就像用不同的"仪器"观测同一个时空场。</p>
+  </div>
+  <div class="body">
+    <div class="sys">
+      <div><b>卦象系统</b><span>原始的六十四卦大衍筮法；当下流行的梅花心易</span></div>
+      <div><b>干支系统</b><span>八字命理；大六壬、奇门遁甲等式盘之学</span></div>
+      <div><b>纳甲混合</b><span>六爻纳支法（文王卦、金钱卦）</span></div>
+    </div>
+    <p>"时"与"位"的关系是易学应用的核心，也是中华文明的起源之处。无论哪一种预测法，都离不开时间与空间。</p>
+    <h3>梅花易数：两次采样</h3>
+    <p>梅花易数先针对问题联想到一个数字，或从当下的感官信息中得到一个卦象；经过一段时间（比如几秒钟），再联想到另一个数字。两个数对应的卦组合起来，就构成一个完整的卦象，再按卦象的变化分为当下、过程与结果。站在时空模拟的角度看，这相当于在时空中做了两次<strong>采样</strong>：取两个点，用它们的特征推演整个事件的轨迹。</p>
+    <div class="lab">
+      <h4>两念起卦</h4>
+      <p class="hint">心中想着一件事。先起第一念——写下一个数，或直接取当下；隔一会儿，再起第二念。</p>
+      <div class="mh2">
+        <div class="nian" id="n1"><span>第一念</span><input type="number" inputmode="numeric" min="1" max="99999" placeholder="写一个数" aria-label="第一念的数字"><button class="btn">起念</button><button class="btn ghost" data-now="1">取当下</button></div>
+        <div class="nian" id="n2"><span>第二念</span><input type="number" inputmode="numeric" min="1" max="99999" placeholder="写一个数" aria-label="第二念的数字" disabled><button class="btn" disabled>起念</button><button class="btn ghost" data-now="1" disabled>取当下</button></div>
+      </div>
+      <div class="fig wide"><svg id="mh" class="sv" viewBox="0 0 400 220" role="img" aria-label="时空采样与轨迹"></svg></div>
+      <div class="out" id="mhOut"></div>
+      <p class="hint" style="margin:8px 0 0">依梅花易数的数字起卦法：第一数取上卦，第二数取下卦，两数之和除以六取动爻。</p>
+    </div>
+    <p><strong>第一个点</strong>定位了一个携带问题初始信息的"特征点"；<strong>时间间隔</strong>模拟了事件的发展空间；<strong>第二个点</strong>捕捉到事件演化后的状态。连接两点，就形成了一条时空轨迹。当时空中只有一个点时，它有无数个发展方向；出现第二个点后，方向才呈现出来。起卦时有意或无意的念头帮助定位信息点，在时间间隔中起着"印记与道标"的作用——所以起卦需要专注问题、平和气息。</p>
+    <p>讲义用游戏"修改器"打了一个很妙的比方：</p>
+    <div class="lab">
+      <h4>修改器里的"不动不占"</h4>
+      <p class="hint">你想找到游戏里存放金币的那个变量。</p>
+      <div class="game"><div><span class="mute">背包金币</span><b id="gold">500</b></div><div><span class="mute">候选地址</span><b id="cand">—</b></div></div>
+      <div class="seg"><button class="btn" id="gSearch">搜索当前金币数</button><button class="btn" id="gSpend">买一瓶药水（−50）</button><button class="btn ghost" id="gReset">重来</button></div>
+      <div class="out" id="gOut"></div>
+    </div>
+    <p>梅花易数全程依赖占卦者的意识参与，所以被称为"心易"。它适合刚入门、没有任何基础的初学者，或已有一定修行成果的占卜者；对于知识越学越多、正在成长中的学员反而不友好——想得越多，越感到"无法可依"，这时规则更清晰的式盘或六爻纳支法，会让人更有迹可循。无论哪一门占卜方式，都不是简单的公式和计算，利用好潜意识所展现的潜能才是关键。</p>
+    <h3>大衍筮法</h3>
+    <figure class="qv"><blockquote>大衍之数五十，其用四十有九。分而为二以象两，挂一以象三，揲之以四以象四时，归奇于扐以象闰。五岁再闰，故再扐而后挂。</blockquote><figcaption class="seal">系辞传上</figcaption></figure>
+    <p>大衍筮法出自《系辞传》，是传统占筮中最为正统、繁复的筮法。先秦至汉唐，士大夫求占于《易》时多沿用此法。"大"指宇宙广大无边，"衍"意味着演化推衍——它模拟的是宇宙从无到有、从简单到复杂的演化。天地之数五十有五，中宫之五作为生成的枢纽已融于其中，去之得五十，为象征完满的"大衍之数"。用时先取出一根放在一边，"其用四十有九"：完满无法产生变化，系统需要一个缺口才能启动。</p>
+    <div class="lab big">
+      <h4>亲手演一卦</h4>
+      <p class="hint">心中想着一件事。轻触蓍草，在你觉得对的地方分而为二；之后挂一、揲四、归奇会自动完成。三变成一爻，十八变成一卦。</p>
+      <div class="seg" id="dyMode"><button data-v="dy" aria-pressed="true">大衍筮法</button><button data-v="coin" aria-pressed="false">掷钱法</button></div>
+      <div class="dy">
+        <div class="dyl">
+          <div class="dyst" id="dySt"></div>
+          <div class="fig wide" id="dyFig"><svg id="dySv" class="sv" viewBox="0 0 400 210" role="img" aria-label="蓍草，轻触以分二"></svg></div>
+          <div class="coins" id="coins" hidden></div>
+          <div class="out" id="dyOut"></div>
+        </div>
+        <div class="dyr">
+          <div class="hexb" id="hexb"></div>
+          <div class="ent"><span>不确定性</span><div class="t"><i id="entBar" style="width:100%"></i></div><em id="entV">12 比特</em></div>
+        </div>
+      </div>
+      <div class="seg"><button class="btn" id="dyAuto1">自动成一爻</button><button class="btn red" id="dyAuto">自动成卦</button><button class="btn ghost" id="dyReset">重新开始</button></div>
+      <div class="out" id="dyRes"></div>
+    </div>
+    <details class="more"><summary>展开：四营十八变的完整说明</summary><div>
+      <p><strong>分二：</strong>把四十九根蓍草随手一分，握于两手，象征两仪（左手为天，右手为地）。</p>
+      <p><strong>挂一：</strong>从右手中抽出一根，夹在左手小指与无名指之间，分出三部分象征三才。</p>
+      <p><strong>揲四：</strong>以四根为一组数左手的蓍草，象征四时；余数（整除则余四）夹于无名指与中指之间。再以四为单位数右手，余数夹于中指与食指之间。</p>
+      <p><strong>归奇：</strong>四十八可被四整除，所以左余一则右余三，左余二则右余二，左余三则右余一，左余四则右余四。两手余数之和非四即八，加上挂一，便是五或九。一手余数象征闰月，两手象征再闰。</p>
+      <p>以上四步叫"四营"，完成一变。第二变从四十九中去掉五或九，用余下的四十四或四十根再做一次，余数加挂一非四即八；第三变同样。三变成一爻：余数九或八为"多"，五或四为"少"。两多一少为少阳（七），两少一多为少阴（八），三多为老阴（六），三少为老阳（九）。老阳、老阴为动爻，阳变阴、阴变阳；未变之前为本卦，变后为之卦。爻自下而上排列，十八变成一卦。</p>
+      <p><strong>掷钱法：</strong>后人嫌其繁琐，又有掷钱法。孔颖达在《仪礼·士冠礼》正义中介绍用铜钱三枚随手抛掷：两面一背为少阳，两背一面为少阴，三背为老阳，三面为老阴，掷六次排出六爻。一个变爻，看本卦的爻辞取断；两个以上的变爻，主要看卦象取断。</p>
+    </div></details>
+    <p>整个占筮过程，可以理解为一个<strong>信息熵</strong>减少的过程：未分开的蓍草是"所有可能性的集合"，每一次"分二"，都是带有问题信息印记的一次"坍塌"，经过多次累积，从初始的无序逐渐走向有序。所以占卜需要专注和虔诚——讲义认为，也许只有意识足够平和集中时，才能产生足够稳定清晰的振荡。</p>
+    <p>古人创立筮法时并不了解量子力学和信息论，但理解和运用是两个层次的事情，就像开车的人不一定懂发动机。传统医学也是如此：古人不知道细菌、病毒，却通过反复实践总结出了许多有效的方法。原则在于：时间充裕时，可以用大衍筮法；不充裕时，可以用铜钱掷卦，或梅花易数的起卦方式。<strong>哪一种方式更熟悉、更能进入状态，就用哪一种。</strong></p>
+  </div>
+</section>
+
+<!-- 卦成 -->
+<section class="scene" id="meng" data-i="6">
+  <div class="card"><div class="glyph" aria-hidden="true">蒙</div>
+    <div class="tag"><span class="yt" data-k="6"></span><b>卦成</b><span>山水蒙</span></div>
+    <h2>六爻已备，卦成山水蒙</h2>
+    <p class="lead">你一路读下来，页首的卦一爻一爻生成：初六、九二、六三、六四、六五、上九——艮上坎下，第四卦，蒙。</p>
+  </div>
+  <div class="body">
+    <div class="mengbox">
+      <div id="mengHex"></div>
+      <figure class="qv"><blockquote>蒙：亨。匪我求童蒙，童蒙求我。初筮告，再三渎，渎则不告。利贞。</blockquote><figcaption class="seal">蒙卦卦辞</figcaption></figure>
+    </div>
+    <p>蒙是启蒙之卦，山下出泉，蒙昧初开。卦辞里有一句《周易》本文中谈论占筮最直接的话：<strong>初筮告，再三渎，渎则不告</strong>——第一次诚心而问，便有回应；一问再问，便是亵渎，不再回应。</p>
+    <p>这正是本章反复讲到的道理：占筮的准验，系于意识的专注、平和与虔诚。不起分别的第一念，是带着问题印记最清晰的那一次"坍塌"；反复追问，念头纷乱，信号便淹没在噪音里。</p>
+    <a class="next" href="ch3.html"><span class="mute">下一章</span><b>吉凶的规则</b><span class="mute" style="font-size:15px">卦已起成，如何判断吉凶？下一章讲规则。</span></a>
+    <p style="margin-top:18px"><a class="xl" href="ch1.html">回看上一章　易学的基础</a></p>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wm">
+    <svg viewBox="0 0 417 417" aria-hidden="true"><rect width="417" height="417" fill="#000"/><rect fill="#6D2B20" x="79" y="76" width="42" height="42"/><rect fill="#6D2B20" x="295" y="76" width="43" height="42"/><g fill="#fff"><rect x="79" y="118" width="42" height="226"/><rect x="295" y="118" width="43" height="226"/><rect x="79" y="177" width="259" height="43"/><rect x="79" y="302" width="259" height="42"/></g></svg>
+    <div><b>龍鶴堂事務所</b><span>Dragon-Crane Hall Feng Shui Firm</span></div>
+  </div>
+  <p>周易决策学讲义　第二章　占筮的原理　主讲：王仙之</p>
+  <p>© 2024 Dragon-Crane Hall Feng Shui Firm. All rights reserved. 本讲义内容版权属于龍鶴堂風水事務所，仅供授权课程学员学习使用。</p>
+</footer>
+
+<script>
+{
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const P = (r, a) => [r * Math.cos(a * Math.PI / 180), r * Math.sin(a * Math.PI / 180)];
+const f1 = n => Math.round(n * 10) / 10;
+const CN = ['〇','一','二','三','四','五','六','七','八','九','十'];
+
+function tween(dur, fn, done) {
+  if (RM) { fn(1); if (done) done(); return; }
+  const t0 = performance.now();
+  const step = t => {
+    const x = Math.min(1, (t - t0) / dur);
+    const k = x < .5 ? 4 * x * x * x : 1 - ((-2 * x + 2) ** 3) / 2;
+    fn(k);
+    if (x < 1) requestAnimationFrame(step); else if (done) done();
+  };
+  requestAnimationFrame(step);
+}
+function seg(el, cb) {
+  el.addEventListener('click', e => {
+    const b = e.target.closest('button[data-v]');
+    if (!b || !el.contains(b)) return;
+    if (b.dataset.v !== 'play') $$('button[data-v]', el).forEach(x => { if (x.dataset.v !== 'play') x.setAttribute('aria-pressed', x === b); });
+    cb(b.dataset.v, b);
+  });
+}
+function setSeg(el, v) { $$('button[data-v]', el).forEach(x => { if (x.dataset.v !== 'play') x.setAttribute('aria-pressed', x.dataset.v === String(v)); }); }
+
+/* ---------- gua drawing (bits: bottom → top) ---------- */
+function gua(bits, o = {}) {
+  const n = bits.length, w = o.w || 60, h = o.h || (n > 3 ? 7 : 10), g = o.g || (n > 3 ? 5 : 8), cut = o.cut || .22;
+  const H = n * h + (n - 1) * g;
+  let s = '';
+  bits.forEach((b, i) => {
+    const y = (n - 1 - i) * (h + g), c = o.hl && o.hl[i] ? ' class="hl"' : '';
+    const hw = w * (1 - cut) / 2;
+    s += b ? `<rect${c} x="0" y="${y}" width="${w}" height="${h}"/>` : `<rect${c} x="0" y="${y}" width="${hw}" height="${h}"/><rect${c} x="${w - hw}" y="${y}" width="${hw}" height="${h}"/>`;
+  });
+  return `<svg class="gua" viewBox="0 0 ${w} ${H}" fill="currentColor" aria-hidden="true">${s}</svg>`;
+}
+function lineSvg(b) {
+  return b ? '<svg viewBox="0 0 100 10" preserveAspectRatio="none" fill="currentColor" aria-hidden="true"><rect width="100" height="10"/></svg>'
+           : '<svg viewBox="0 0 100 10" preserveAspectRatio="none" fill="currentColor" aria-hidden="true"><rect width="40" height="10"/><rect x="60" width="40" height="10"/></svg>';
+}
+
+/* ---------- core data ---------- */
+// 先天序：乾一 兑二 离三 震四 巽五 坎六 艮七 坤八
+const TG = [
+  {n:'乾', b:[1,1,1], x:'天', mn:'乾三连', fam:'父',   xp:'南',   hp:'西北', gs:9},
+  {n:'兑', b:[1,1,0], x:'泽', mn:'兑上缺', fam:'少女', xp:'东南', hp:'西',   gs:4},
+  {n:'离', b:[1,0,1], x:'火', mn:'离中虚', fam:'中女', xp:'东',   hp:'南',   gs:3},
+  {n:'震', b:[1,0,0], x:'雷', mn:'震仰盂', fam:'长男', xp:'东北', hp:'东',   gs:8},
+  {n:'巽', b:[0,1,1], x:'风', mn:'巽下断', fam:'长女', xp:'西南', hp:'东南', gs:2},
+  {n:'坎', b:[0,1,0], x:'水', mn:'坎中满', fam:'中男', xp:'西',   hp:'北',   gs:7},
+  {n:'艮', b:[0,0,1], x:'山', mn:'艮覆碗', fam:'少男', xp:'西北', hp:'东北', gs:6},
+  {n:'坤', b:[0,0,0], x:'地', mn:'坤六断', fam:'母',   xp:'北',   hp:'西南', gs:1}
+];
+const TI = {}; TG.forEach((t, i) => { t.i = i; TI[t.n] = t; });
+const idxOf = b => 7 - (b[0] * 4 + b[1] * 2 + b[2]);
+const NM = [
+  '乾 履 同人 无妄 姤 讼 遁 否', '夬 兑 革 随 大过 困 咸 萃', '大有 睽 离 噬嗑 鼎 未济 旅 晋', '大壮 归妹 丰 震 恒 解 小过 豫',
+  '小畜 中孚 家人 益 巽 涣 渐 观', '需 节 既济 屯 井 坎 蹇 比', '大畜 损 贲 颐 蛊 蒙 艮 剥', '泰 临 明夷 复 升 师 谦 坤'
+].map(r => r.split(' '));
+const KW = '乾 坤 屯 蒙 需 讼 师 比 小畜 履 泰 否 同人 大有 谦 豫 随 蛊 临 观 噬嗑 贲 剥 复 无妄 大畜 颐 大过 坎 离 咸 恒 遁 大壮 晋 明夷 家人 睽 蹇 解 损 益 夬 姤 萃 升 困 井 革 鼎 震 艮 渐 归妹 丰 旅 巽 兑 涣 节 中孚 小过 既济 未济'.split(' ');
+function hexInfo(bits) {
+  const lo = TG[idxOf(bits.slice(0, 3))], up = TG[idxOf(bits.slice(3, 6))];
+  const n = NM[up.i][lo.i];
+  return { n, full: up === lo ? n + '为' + up.x : up.x + lo.x + n, no: KW.indexOf(n) + 1, up, lo };
+}
+const XX = ['复','临','泰','大壮','夬','乾','姤','遁','否','观','剥','坤'];
+const XZ = ['子','丑','寅','卯','辰','巳','午','未','申','酉','戌','亥'];
+const XM = ['十一月','十二月','正月','二月','三月','四月','五月','六月','七月','八月','九月','十月'];
+const XQ = ['冬至','大寒','雨水','春分','谷雨','小满','夏至','大暑','处暑','秋分','霜降','小雪'];
+const XD = ['一阳来复，冬至阳生','二阳浸长','三阳开泰，天地交泰','四阳盛壮，春分昼夜平分','五阳决去一阴','六爻纯阳，阳气至极','一阴始生于下，夏至','二阴浸长，阳气退避','三阴三阳，天地不交','四阴盛长，秋分昼夜平分','五阴剥落一阳','六爻纯阴，阴气至极'];
+const xBits = i => Array.from({length: 6}, (_, j) => i <= 5 ? (j <= i ? 1 : 0) : (j < i - 5 ? 0 : 1));
+
+/* ================= 第二章 ================= */
+const MENG = [0, 1, 0, 0, 0, 1];
+const YT = ['初六', '九二', '六三', '六四', '六五', '上九'];
+const SECN = ['准验之谜', '硬件与软件', '理性与潜意识', '跨维度意识跃迁', '代码层与渲染层', '占卜预测的模型'];
+const SID = ['mi', 'ji', 'shi', 'zhen', 'zhen2', 'shi2'];
+const rnd = Math.random;
+function partial(k, o = {}) {
+  const w = o.w || 36, h = o.h || 4, g = o.g || 2.4, H = 6 * h + 5 * g, hw = w * .39;
+  let s = '';
+  for (let i = 0; i < 6; i++) {
+    const y = (5 - i) * (h + g), c = o.last && i === k - 1 ? ' class="hl"' : '';
+    if (i < k) s += MENG[i] ? `<rect${c} x="0" y="${y}" width="${w}" height="${h}"/>` : `<rect${c} x="0" y="${y}" width="${hw}" height="${h}"/><rect${c} x="${w - hw}" y="${y}" width="${hw}" height="${h}"/>`;
+    else s += `<rect x=".5" y="${y + .5}" width="${w - 1}" height="${h - 1}" fill="none" stroke="currentColor" stroke-opacity=".3" stroke-width="1"/>`;
+  }
+  return `<svg class="gua" viewBox="0 0 ${w} ${H}" fill="currentColor" aria-hidden="true">${s}</svg>`;
+}
+const cnNum = x => x < 1e4 ? Math.round(x).toLocaleString('zh-CN') : x < 1e8 ? f1(x / 1e4) + ' 万' : x < 1e12 ? f1(x / 1e8) + ' 亿' : x < 1e16 ? f1(x / 1e12) + ' 万亿' : null;
+const sci = lg => { const e = Math.floor(lg), m = 10 ** (lg - e); return `${m.toFixed(1)} × 10<sup>${e}</sup>`; };
+const big = lg => lg < 16 ? cnNum(10 ** lg) : sci(lg);
+
+/* ---------- header / menu ---------- */
+$$('.yt').forEach(el => { el.innerHTML = partial(+el.dataset.k, {last: true}); });
+const menu = $('#menu'), menuList = $('#menuList');
+menuList.innerHTML = SID.map((id, i) => `<li data-i="${i}"><button data-id="${id}">${partial(i + 1, {last: true})}<span>${YT[i]}</span><b>${SECN[i]}</b></button></li>`).join('') + `<li data-i="6"><button data-id="meng">${partial(6)}<span>卦成</span><b>山水蒙</b></button></li>`;
+const openMenu = () => { menu.hidden = false; document.body.style.overflow = 'hidden'; $('#menuX').focus(); };
+const closeMenu = () => { menu.hidden = true; document.body.style.overflow = ''; $('#menuBtn').focus(); };
+$('#menuBtn').addEventListener('click', openMenu);
+$('#menuX').addEventListener('click', closeMenu);
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !menu.hidden) closeMenu(); });
+menuList.addEventListener('click', e => { const b = e.target.closest('button[data-id]'); if (!b) return; closeMenu(); document.getElementById(b.dataset.id).scrollIntoView({behavior: RM ? 'auto' : 'smooth'}); });
+function setProg(i) {
+  const k = i < 0 ? 0 : Math.min(6, i + 1);
+  $('#progHex').innerHTML = partial(k, {last: i >= 0 && i < 6});
+  $('#progName').textContent = i < 0 ? '目录' : i < 6 ? YT[i] : '蒙';
+  $$('#menuList li').forEach(li => li.classList.toggle('cur', +li.dataset.i === i));
+}
+setProg(-1);
+const sceneObs = new IntersectionObserver(es => { es.forEach(e => { if (e.isIntersecting) setProg(+e.target.dataset.i); }); }, {rootMargin: '-45% 0px -50% 0px'});
+$$('.scene').forEach(s => sceneObs.observe(s));
+const heroObs = new IntersectionObserver(es => { es.forEach(e => { if (e.isIntersecting) setProg(-1); }); }, {rootMargin: '-45% 0px -50% 0px'});
+heroObs.observe($('#top'));
+if (!RM) {
+  const cards = $$('.card'); cards.forEach(c => c.classList.add('wait'));
+  const glyphObs = new IntersectionObserver(es => { es.forEach(e => { if (e.isIntersecting) { e.target.classList.remove('wait'); glyphObs.unobserve(e.target); } }); }, {threshold: .25});
+  cards.forEach(c => glyphObs.observe(c));
+}
+$('#goBtn').addEventListener('click', () => $('#mi').scrollIntoView({behavior: RM ? 'auto' : 'smooth'}));
+$('#mengHex').innerHTML = gua(MENG, {w: 120, h: 14, g: 11});
+
+/* ---------- hero: 四十九策 ---------- */
+{
+  const sv = $('#stalks'), n = 49, X0 = 26, X1 = 374, dx = (X1 - X0) / (n - 1);
+  let s = '';
+  for (let i = 0; i < n; i++) {
+    const x = X0 + i * dx, y1 = 16 + rnd() * 18, y2 = 226 - rnd() * 8, t = (rnd() - .5) * 3.4;
+    s += `<g class="sk" data-i="${i}"><g class="sw" style="animation-delay:${(-rnd() * 7).toFixed(2)}s"><line x1="${f1(x)}" y1="${f1(y1)}" x2="${f1(x + t)}" y2="${f1(y2)}" style="animation-delay:${RM ? 0 : (.2 + i * .022 + rnd() * .1).toFixed(2)}s"/></g></g>`;
+  }
+  s += '<line class="one" x1="136" y1="250" x2="264" y2="247"/><text x="200" y="274" text-anchor="middle">其一不用，以象太极</text><rect x="0" y="0" width="400" height="240" fill="transparent"/>';
+  sv.innerHTML = s;
+  const sk = $$('.sk', sv), pick = $('#heroPick');
+  sv.addEventListener('click', e => {
+    const r = sv.getBoundingClientRect(), px = (e.clientX - r.left) / r.width * 400;
+    const k = Math.max(1, Math.min(n - 2, Math.round((px - X0) / dx + .5)));
+    sk.forEach((g, i) => { const L = i < k; g.classList.toggle('l', L); g.classList.toggle('r', !L); g.style.transform = `translateX(${L ? -14 : 14}px)`; });
+    pick.innerHTML = `分而为二以象两：左手 <b>${k}</b> 根（天），右手 <b>${n - k}</b> 根（地）。再轻触一次，重新分。`;
+  });
+}
+
+/* ---------- 1 二进制与算力 ---------- */
+{
+  let bits = [1, 0, 0, 0, 0, 0];
+  const POS = ['初', '二', '三', '四', '五', '上'];
+  function render() {
+    $('#binLines').innerHTML = [5, 4, 3, 2, 1, 0].map(j => `<button class="lb" data-j="${j}" aria-label="${POS[j]}爻：${bits[j] ? '阳' : '阴'}，轻触转换"><span>${POS[j]}</span>${lineSvg(bits[j])}</button>`).join('');
+    const h = hexInfo(bits), str = [5, 4, 3, 2, 1, 0].map(j => bits[j]).join('');
+    $('#binOut').innerHTML = `<span class="big">${h.full}</span><span class="mono" style="font-size:22px;color:#fff">${str}</span><br><span class="mute">二进制（自上而下读）= 十进制 ${parseInt(str, 2)}；六位二进制共 2⁶ = 64 种。</span>`;
+  }
+  $('#binLines').addEventListener('click', e => { const b = e.target.closest('.lb'); if (!b) return; const j = +b.dataset.j; bits[j] = 1 - bits[j]; render(); const nb = $(`#binLines .lb[data-j="${j}"]`); if (nb) nb.focus(); });
+  function calc() {
+    const n = +$('#binN').value; $('#binNv').textContent = n;
+    const lg = n * Math.log10(64), lsec = lg - 9, lyr = lsec - Math.log10(3.156e7), uni = Math.log10(1.38e10);
+    let t;
+    const sec = 10 ** lsec;
+    if (lsec < 0) t = '不到一秒';
+    else if (sec < 60) t = `约 ${Math.round(sec)} 秒`;
+    else if (sec < 3600) t = `约 ${Math.round(sec / 60)} 分钟`;
+    else if (sec < 86400) t = `约 ${Math.round(sec / 3600)} 小时`;
+    else if (sec < 3.156e7) t = `约 ${Math.round(sec / 86400)} 天`;
+    else t = `约 ${big(lyr)} 年`;
+    const cmp = lyr > uni ? `<br><b>是宇宙年龄（约 138 亿年）的 ${big(lyr - uni)} 倍。</b>` : lyr > 2 ? '<br>已经远超一个人的一生。' : '';
+    $('#binCalc').innerHTML = `每一步都有 64 种可能，推演 ${n} 步就有 64<sup>${n}</sup> ≈ <b>${big(lg)}</b> 种未来。<br>逐一穷举需要：<b>${t}</b>。${cmp}`;
+  }
+  $('#binN').addEventListener('input', calc);
+  render(); calc();
+}
+
+/* ---------- 2 三层架构 ---------- */
+{
+  const ST = {
+    soft: ['软件：周易符号语言', '一套能模拟、反映万物变化的应用软件。既然它能模拟万物，就需要性能强大的硬件才能运行起来。'],
+    os: ['操作系统：知识体系与思维方式', '它本身也是一种软件，却决定和限制着硬件与软件性能的发挥。操作系统效能低下，再强的硬件也发挥不出来。'],
+    hard: ['硬件：人体与大脑', '天地的造物，极其精密的硬件，堪比宇宙般复杂的结构，被称为"小宇宙"。它的性能被生理的"枷锁"限制着，只有在极端情况下的"应激"中才可能被暂时解除。']
+  };
+  const OS = {old: [16, '用经验知识驱动：就像一台顶配主机装着几十年前的 Windows 95，硬件性能被严重浪费。'], new: [88, '进入与自身硬件相匹配的驱动方式——讲义所说的"究竟和谐"，能直接与身体"交流"，是一种更为高效的驱动。可惜它只能亲身体验，无法用语言传递。']};
+  let k = 'os', v = 'old';
+  const show = () => { $('#stackOut').innerHTML = `<b>${ST[k][0]}</b>　${ST[k][1]}<br><span class="mute">${OS[v][1]}</span>`; };
+  $('#stack').addEventListener('click', e => { const b = e.target.closest('button[data-k]'); if (!b) return; k = b.dataset.k; $$('#stack button').forEach(x => x.setAttribute('aria-pressed', x === b)); show(); });
+  seg($('#osSeg'), x => { v = x; $('#osBar').style.width = OS[v][0] + '%'; $('#osPct').textContent = OS[v][0] + '%'; show(); });
+  show();
+}
+
+/* ---------- 2 知见坍塌 ---------- */
+{
+  const sv = $('#zj'), N = 34, O = [24, 110];
+  let s = '';
+  for (let i = 0; i < N; i++) {
+    const y = 8 + (i + rnd() * .6) * (204 / N), c1 = [110 + rnd() * 60, 110 + (rnd() - .5) * 120], c2 = [250 + rnd() * 60, y + (rnd() - .5) * 90];
+    s += `<path d="M${O[0]} ${O[1]} C${f1(c1[0])} ${f1(c1[1])} ${f1(c2[0])} ${f1(c2[1])} 384 ${f1(y)}" style="animation-delay:${(-rnd() * 4).toFixed(2)}s"/>`;
+  }
+  sv.innerHTML = s + `<circle cx="${O[0]}" cy="${O[1]}" r="7" fill="#fff"/>`;
+  const out = $('#zjOut'), ps = $$('path', sv);
+  const off = () => { sv.classList.remove('col'); ps.forEach(p => p.classList.remove('pick')); out.innerHTML = '<b>无有知见。</b>没有固定的看法和判断，心灵开放而包容，同时容纳着无数种可能——就像量子的叠加态。'; };
+  $('#zjOn').addEventListener('click', () => { off(); const p = ps[Math.floor(rnd() * N)]; requestAnimationFrame(() => { sv.classList.add('col'); p.classList.add('pick'); }); out.innerHTML = '<b>生起知见。</b>对事物有了确定的看法，就像测量让量子系统坍塌到一个特定状态：给人以稳定感，其他的可能性却被排除在外。'; });
+  $('#zjOff').addEventListener('click', off);
+  off();
+}
+
+/* ---------- 3 接球 ---------- */
+{
+  const sv = $('#ball'), G = 208;
+  sv.innerHTML = `<line x1="0" y1="${G}" x2="400" y2="${G}" stroke="#3a3734"/><g fill="none" stroke="#978F85" stroke-width="2"><circle cx="30" cy="160" r="7"/><path d="M30 167 V194 M30 194 L22 ${G} M30 194 L38 ${G} M30 175 L44 168"/></g><path id="bArc" fill="none" stroke="#57524c" stroke-dasharray="3 5"/><g id="bHand"><path d="M-16 0 Q0 16 16 0" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/></g><circle id="bBall" r="6.5" fill="#E0663F" cx="46" cy="166"/><text id="bMark" x="0" y="0" font-size="26" text-anchor="middle" fill="#E0663F"></text>`;
+  const hand = $('#bHand'), ball = $('#bBall'), arc = $('#bArc'), mark = $('#bMark'), out = $('#ballOut'), go = $('#ballGo');
+  let mode = 'r', hx = 330;
+  const setHand = x => { hand.setAttribute('transform', `translate(${f1(x)},${G - 6})`); };
+  setHand(hx);
+  seg($('#ballMode'), v => { mode = v; });
+  out.innerHTML = '选一种方式，抛球。';
+  go.addEventListener('click', () => {
+    go.disabled = true; mark.textContent = '';
+    const xL = 270 + rnd() * 100, T = 1200, x0 = 46, y0 = 166, h0 = hx;
+    const P = t => [x0 + (xL - x0) * t, y0 - 300 * t * (1 - t) + (G - 10 - y0) * t];
+    let d = 'M' + P(0).map(f1).join(' '); for (let i = 1; i <= 30; i++) d += ' L' + P(i / 30).map(f1).join(' ');
+    arc.setAttribute('d', d); arc.style.opacity = .5;
+    const steps = ['测量球的初速度……', '估算风速与风向……', '求解抛物线方程……', '计算手臂的角度与力度……', '向肌肉下达指令……'];
+    const t0 = performance.now(), react = mode === 'r' ? 1550 : 0, move = mode === 'r' ? 520 : 820;
+    if (mode === 'r') out.innerHTML = '';
+    steps.forEach((s, i) => { if (mode === 'r') setTimeout(() => { out.innerHTML += (i ? '<br>' : '') + s; }, i * 310); });
+    const tick = now => {
+      const el = now - t0, t = Math.min(1.25, el / T);
+      let [bx, by] = P(Math.min(t, 1));
+      const hp = Math.max(0, Math.min(1, (el - react) / move)), e = 1 - (1 - hp) ** 3;
+      hx = h0 + (xL - h0) * e; setHand(hx);
+      const caught = Math.abs(hx - xL) < 12;
+      if (t >= 1 && !caught) { by = G - 10 + (t - 1) * 90; bx = xL + (t - 1) * 60; }
+      if (t >= 1 && caught) { bx = hx; by = G - 12; }
+      ball.setAttribute('cx', f1(bx)); ball.setAttribute('cy', f1(by));
+      if (el < Math.max(T * 1.25, react + move + 50)) requestAnimationFrame(tick);
+      else {
+        const ok = Math.abs(hx - xL) < 12 && react < T;
+        mark.setAttribute('x', f1(xL)); mark.setAttribute('y', G - 30); mark.textContent = ok ? '' : '×';
+        out.innerHTML = ok ? '<b>接住了。</b>问你是怎么算的？"不知道，这是一种感觉。"大脑在后台完成了一个在数学上难以想象的过程。' : (out.innerHTML + '<br><b>没接住。</b>等理性算完，球早已落地。');
+        arc.style.opacity = 0; go.disabled = false;
+      }
+    };
+    requestAnimationFrame(tick);
+  });
+}
+
+/* ---------- 3 学习曲线 ---------- */
+{
+  const sv = $('#curve'), X0 = 46, X1 = 384, Y0 = 196, Y1 = 22;
+  const intu = x => .62 - .4 * Math.exp(-(((x - .36) / .15) ** 2)) + .36 / (1 + Math.exp(-(x - .7) * 13));
+  const rat = x => .12 + .72 * Math.exp(-(((x - .42) / .2) ** 2));
+  const X = x => X0 + (X1 - X0) * x, Y = v => Y0 - (Y0 - Y1) * v;
+  const path = f => { let d = ''; for (let i = 0; i <= 80; i++) { const x = i / 80; d += (i ? ' L' : 'M') + f1(X(x)) + ' ' + f1(Y(Math.min(1, f(x)))); } return d; };
+  sv.innerHTML = `<line x1="${X0}" y1="${Y0}" x2="${X1}" y2="${Y0}" stroke="#57524c"/><line x1="${X0}" y1="${Y0}" x2="${X0}" y2="${Y1 - 6}" stroke="#57524c"/>
+  <text x="${X1}" y="${Y0 + 22}" text-anchor="end" font-size="14" fill="#978F85">学习时间</text>
+  <path d="${path(rat)}" fill="none" stroke="#A2412D" stroke-width="2.5" stroke-dasharray="6 4"/><path d="${path(intu)}" fill="none" stroke="#fff" stroke-width="3"/>
+
+  <line id="cvL" y1="${Y1 - 6}" y2="${Y0}" stroke="#E0663F" stroke-width="1.5"/><circle id="cvA" r="6" fill="#fff"/><circle id="cvB" r="5" fill="#E0663F"/>`;
+  const ST = [
+    [.22, '入门期', '刚入门时，理性参与不多，好奇心和想象力占主导，易学知识积累少、不容易受影响——占卜的准验度反而很高，很有直觉和灵感。'],
+    [.6, '瓶颈期', '学了一段时间，知识多了，理性意识占据主导。面对宇宙般浩瀚的卦爻语言，理性没有能力进行如此大规模的模拟，不同知识又相互干扰——感觉和准验度甚至不如入门的时候。'],
+    [1.01, '融合期', '潜意识对这门语言已有足够的解析。放开思维、发挥想象，让理性减少主导，潜意识的计算结果渐渐浮现——"感觉""灵感""直觉"又回来了，而且更深。']
+  ];
+  const r = $('#curveR');
+  const draw = () => {
+    const x = r.value / 100;
+    $('#cvL').setAttribute('x1', f1(X(x))); $('#cvL').setAttribute('x2', f1(X(x)));
+    $('#cvA').setAttribute('cx', f1(X(x))); $('#cvA').setAttribute('cy', f1(Y(Math.min(1, intu(x)))));
+    $('#cvB').setAttribute('cx', f1(X(x))); $('#cvB').setAttribute('cy', f1(Y(rat(x))));
+    const s = ST.find(z => x < z[0]);
+    $('#curveOut').innerHTML = `<b>${s[1]}</b>　${s[2]}`;
+  };
+  r.addEventListener('input', draw); draw();
+}
+
+/* ---------- 3 神经网络 ---------- */
+{
+  const sv = $('#nn'), LX = [52, 150, 252, 352], CNT = [6, 5, 5, 1];
+  const ys = c => Array.from({length: c}, (_, i) => c === 1 ? 125 : 26 + i * (198 / (c - 1)));
+  const nodes = CNT.map((c, l) => ys(c).map(y => [LX[l], y]));
+  const edges = [];
+  for (let l = 0; l < 3; l++) nodes[l].forEach((a, i) => nodes[l + 1].forEach((b, j) => edges.push({l, i, j, a, b, w: .25 + rnd() * .75})));
+  const LBL = ['上', '五', '四', '三', '二', '初'];
+  sv.innerHTML = '<g id="nnE">' + edges.map((e, k) => `<line data-k="${k}" x1="${e.a[0]}" y1="${f1(e.a[1])}" x2="${e.b[0]}" y2="${f1(e.b[1])}" stroke="#fff"/>`).join('') + '</g><g id="nnP"></g>' +
+    nodes.map((ly, l) => ly.map(([x, y], i) => `<circle cx="${x}" cy="${f1(y)}" r="${l === 3 ? 14 : 8}" fill="#000" stroke="#fff" stroke-width="1.5" ${l === 3 ? 'id="nnO"' : ''}/>${l === 0 ? `<text x="${x - 16}" y="${f1(y)}" text-anchor="end" dominant-baseline="central" font-size="14" fill="#978F85">${LBL[i]}</text>` : ''}`).join('')).join('') +
+    `<text x="352" y="158" text-anchor="middle" font-size="15" fill="#fff">直觉</text><text x="52" y="246" text-anchor="middle" font-size="13" fill="#978F85">输入层</text><text x="200" y="246" text-anchor="middle" font-size="13" fill="#978F85">隐藏层（潜意识）</text><text x="352" y="246" text-anchor="middle" font-size="13" fill="#978F85">输出层</text>`;
+  const r = $('#nnR'), lines = $$('#nnE line'), out = $('#nnOut');
+  const tr = () => r.value / 100;
+  const paint = () => {
+    const t = tr(); $('#nnV').textContent = r.value;
+    lines.forEach((ln, k) => { const w = edges[k].w; ln.setAttribute('stroke-opacity', f1((.05 + .7 * t * w) * 100) / 100); ln.setAttribute('stroke-width', f1(.5 + 2 * t * w)); });
+    const msg = t < .3 ? '训练不足：信号在隐藏层里散乱，输出模糊。' : t < .7 ? '持续训练：连接逐渐加强，直觉开始清晰。' : '充分训练：输入一出现，直觉几乎立刻浮现——这就是"习得"。';
+    out.innerHTML = `<b>${msg}</b><br><span class="mute">卦象提供原始信息（输入层），大脑神经网络在潜意识中处理（隐藏层），最终以直觉输出（输出层）。</span>`;
+  };
+  r.addEventListener('input', paint); paint();
+  $('#nnGo').addEventListener('click', () => {
+    const t = tr(), P = $('#nnP'); P.innerHTML = '';
+    const o = $('#nnO'); o.setAttribute('fill', '#000');
+    [0, 1, 2].forEach(l => {
+      const es = edges.filter(e => e.l === l).sort((a, b) => b.w - a.w).slice(0, l === 2 ? 5 : Math.round(4 + 12 * t));
+      setTimeout(() => {
+        es.forEach(e => {
+          const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+          c.setAttribute('r', 3.2); c.setAttribute('fill', '#E0663F'); P.appendChild(c);
+          tween(380, k => { c.setAttribute('cx', f1(e.a[0] + (e.b[0] - e.a[0]) * k)); c.setAttribute('cy', f1(e.a[1] + (e.b[1] - e.a[1]) * k)); c.setAttribute('opacity', f1((1 - k * .6) * (.3 + .7 * t) * 10) / 10); }, () => c.remove());
+        });
+        if (l === 2) setTimeout(() => { o.setAttribute('fill', `rgba(224,102,63,${(.15 + .85 * t).toFixed(2)})`); out.innerHTML = `<b>直觉清晰度 ${Math.round(15 + 85 * t)}%</b>　` + out.innerHTML.replace(/^<b>直觉清晰度[^<]*<\/b>　/, ''); }, 400);
+      }, RM ? 0 : l * 400);
+    });
+  });
+}
+
+/* ---------- 4 跨维度模型 ---------- */
+{
+  const sv = $('#dim');
+  const inf = Array.from({length: 14}, (_, i) => { const x = 18 + (i % 7) * 56 + (i > 6 ? 28 : 0), y = i > 6 ? 284 : 22; return `<text x="${x}" y="${y}" font-size="16" fill="#3a3734">∞</text>`; }).join('');
+  sv.innerHTML = `<g class="rg" data-r="abs"><rect width="400" height="300" fill="#080808"/>${inf}</g>
+  <g class="rg" data-r="mid"><rect y="66" width="400" height="56" fill="#6D2B20" opacity=".28"/><rect y="178" width="400" height="56" fill="#6D2B20" opacity=".28"/></g>
+  <g class="rg" data-r="pl"><rect y="122" width="400" height="56" fill="#141414" stroke="#ECE8E1" stroke-width="1.2"/></g>
+  <path id="dimW" fill="none" stroke="#E0663F" stroke-width="2.4"/>
+  <g pointer-events="none" font-family="var(--serif)">
+  <text x="16" y="48" font-size="15" fill="#D3CEC5">无限中的绝对</text>
+  <text x="16" y="99" font-size="15" fill="#fff">中间维度</text>
+  <text x="16" y="155" font-size="15" fill="#fff" font-weight="700">普朗克尺度时空：物质世界</text>
+  <text x="16" y="211" font-size="15" fill="#fff">中间维度</text>
+  <text x="16" y="262" font-size="15" fill="#D3CEC5">无限中的绝对</text>
+  <text x="392" y="116" font-size="13" fill="#978F85" text-anchor="end">普朗克距离</text>
+  <text x="330" y="40" font-size="14" fill="#E0663F" text-anchor="middle">能量振荡波</text></g>
+  <rect class="rg" data-r="wave" x="300" y="0" width="60" height="300" fill="transparent"/>`;
+  const T = {
+    pl: '<b>普朗克尺度时空：我们的物质世界。</b>普朗克长度约 10⁻³³ 厘米，像物质世界的"像素大小"，低于它，现有的物理定律将失效。讲义认为它或许不是"限制"，而是一个"接口"：物质世界的边界就像水面，鱼无法理解水面之上，却能感受到光线与震动；物质身体无法越过它，意识却可能以能量振动的形式与之互动。',
+    mid: '<b>中间维度。</b>原图标注为 CLICKED OUT PORTION OF OSCILLATING ENERGY TRAVERSING INTERMEDIATE DIMENSIONS：以能量振荡的形式激发、跃迁中间维度。讲义把它与佛教密宗的"中阴""中有"相对照——意识在不同存在状态之间的过渡区间。',
+    abs: '<b>无限中的绝对。</b>原图标注为 THE ABSOLUTE IN INFINITY。物质形态无法进入，但可以通过能量振动的形式到达。这里的时间可能不是线性的——讲义以此解释人们在梦境或特殊意识状态中感知过去、未来的体验，就像从更高维度俯视一条时间线。',
+    wave: '<b>能量振荡波。</b>原图标注为 ENERGY OSCILLATION WAVE，贯穿所有物质与非物质区间。振荡可以形成共振，具有全息性与同步性，能携带信息、穿透物质。'
+  };
+  const out = $('#dimOut');
+  sv.addEventListener('click', e => { const g = e.target.closest('.rg'); if (g) out.innerHTML = T[g.dataset.r]; });
+  out.innerHTML = T.pl;
+  const W = $('#dimW'); let ph = 0, run = false, last = 0;
+  const draw = () => { let d = ''; for (let y = 0; y <= 300; y += 4) d += (y ? ' L' : 'M') + f1(330 + 20 * Math.sin(y / 15 + ph)) + ' ' + y; W.setAttribute('d', d); };
+  const loop = t => { if (!run) return; ph += (t - (last || t)) * .004; last = t; draw(); requestAnimationFrame(loop); };
+  draw();
+  new IntersectionObserver(es => es.forEach(e => { run = e.isIntersecting && !RM; last = 0; if (run) requestAnimationFrame(loop); })).observe(sv);
+}
+
+/* ---------- 4 脑波 ---------- */
+{
+  const BW = [['ε', '<0.5', '冬眠假死', '只在极端放松、接近完全安静时出现：对应"身心沉寂"的深度入定、催眠、深度冬眠与濒死状态。大脑几乎没有主动的信息处理，处于高度自我恢复中。这种极低频脑波难以用常规脑电图捕捉，科学文献极少，宗教界却有大量相关描述。', 0, .5],
+    ['δ', '0.5–4', '深度睡眠', '相当于深度睡眠；在冥想者中属于罕见的深度冥想，几乎等同于宗教界所说的"入定"。', .5, 4],
+    ['θ', '4–8', '冥想浅睡', '冥想者冥想时常见的脑波区间，也出现在浅睡眠中。', 4, 8],
+    ['α', '8–13', '放松清醒', '放松而清醒的状态。', 8, 13],
+    ['β', '13–30', '清醒活动', '日常清醒的活动状态。', 13, 30],
+    ['γ', '>30', '高度认知', '高度认知活动。频率越高，大脑在越快速地振荡和处理信息，是处理复杂任务时的表现。', 30, 999]];
+  $('#bands').innerHTML = BW.map((b, i) => `<button data-i="${i}"><b>${b[0]}</b><span>${b[2]}</span></button>`).join('');
+  const cv = $('#bw'), ctx = cv.getContext('2d'), r = $('#bwR');
+  let W = 0, H = 0, ph = 0, run = false, last = 0;
+  const F = () => .2 * (45 / .2) ** (r.value / 1000);
+  const size = () => { const b = cv.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1); W = b.width; H = b.height; cv.width = Math.round(W * d); cv.height = Math.round(H * d); ctx.setTransform(d, 0, 0, d, 0, 0); draw(); };
+  function draw() {
+    const f = F(), q = Math.log(f / .2) / Math.log(225), cyc = .6 + f * .55, amp = H * (.1 + .3 * (1 - q));
+    ctx.clearRect(0, 0, W, H);
+    ctx.strokeStyle = '#2a2725'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(0, H / 2); ctx.lineTo(W, H / 2); ctx.stroke();
+    ctx.lineWidth = 2.2; ctx.strokeStyle = q < .35 ? '#E0663F' : q < .6 ? '#E8C9BC' : '#fff'; ctx.beginPath();
+    for (let x = 0; x <= W; x += 2) { const y = H / 2 + amp * Math.sin(x / W * cyc * 2 * Math.PI - ph) * (1 + .12 * Math.sin(x / 37 + ph * .3)); x ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
+    ctx.stroke();
+  }
+  const loop = t => { if (!run) return; ph += (t - (last || t)) * .001 * (1.2 + F() * .5); last = t; draw(); requestAnimationFrame(loop); };
+  const label = () => {
+    const f = F(), i = BW.findIndex(b => f < b[5]);
+    $$('#bands button').forEach((b, k) => b.classList.toggle('on', k === i));
+    $('#bwOut').innerHTML = `<b>${f < 1 ? f.toFixed(2) : f.toFixed(1)} Hz　${BW[i][0]} 波（${BW[i][1]} Hz）　${BW[i][2]}</b><br>${BW[i][3]}`;
+    if (!run) draw();
+  };
+  r.addEventListener('input', label);
+  $('#bands').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const z = BW[+b.dataset.i], fc = Math.min(40, Math.max(.25, Math.sqrt(Math.max(z[4], .12) * Math.min(z[5], 45)))); r.value = Math.round(1000 * Math.log(fc / .2) / Math.log(225)); label(); });
+  new ResizeObserver(size).observe(cv);
+  new IntersectionObserver(es => es.forEach(e => { run = e.isIntersecting && !RM; last = 0; if (run) requestAnimationFrame(loop); })).observe(cv);
+  label();
+}
+
+/* ---------- 4 信息密度 ---------- */
+{
+  const D = {
+    yes: [[['文字"Y"', 1, '1 字节'], ['一段 3 秒的说"是的"的视频（1080p）', 1.9e6, '约 2 MB']], '同样传递"是的"，代价相差约两百万倍。讲义推测，入定者以极低的能耗维持清醒的意识，就像用"文本代码"代替了"视频动画"。'],
+    hour: [[['玩一小时网络游戏（只传指令代码）', 3e7, '约 30 MB'], ['看一小时 8K 在线电影（传输音视频）', 3.5e10, '约 35 GB']], '相差约一千二百倍。玩网络游戏时，本地客户端已装好所有音视频，服务器只发送指令代码；在线电影却要实时传输每一帧画面。讲义借此比喻代码层与渲染层之间的信息交换。']
+  };
+  const show = k => {
+    const [rows, txt] = D[k], mx = Math.log10(4e10);
+    $('#dens').innerHTML = rows.map((r, i) => `<div class="dr${i ? ' hi' : ''}"><div class="lb2"><span>${r[0]}</span><b>${r[2]}</b></div><div class="t"><i style="width:0"></i></div></div>`).join('');
+    requestAnimationFrame(() => requestAnimationFrame(() => $$('#dens i').forEach((el, i) => { el.style.width = Math.max(1.5, Math.log10(rows[i][1] + 1) / mx * 100) + '%'; })));
+    $('#densOut').innerHTML = txt + '<br><span class="mute">横条按对数比例绘制。</span>';
+  };
+  seg($('#idSeg'), show); show('yes');
+}
+
+/* ---------- 4 中有对照 ---------- */
+$('#ladder').innerHTML = '<div class="lh">实相结构与佛教世界观</div>' +
+  [['最外层', '法身（多元全息）', '进一步到达外层'], ['中间层', '中阴身（过渡维度）', '经过调整和转换，进入中间维度'], ['物质界', '化身（普朗克区间）', '意识能量振荡，突破普朗克边界']].map(r => `<div class="lr"><b>${r[0]}</b><span>${r[1]}</span><span>${r[2]}</span></div>`).join('') +
+  '<div class="lh">密宗修行与意识模型</div>' +
+  [['母光明', '来自最外层的"广播"', '非物质区域的信道广播'], ['子光明', '修行者训练出的频率', '生前训练，接近母光明的频段'], ['母子相遇', '梦境或临终之时', '捕捉母光明的信道'], ['成功解脱', '完全同步', '能量振荡信道同步，实现"数据传输"']].map(r => `<div class="lr"><b>${r[0]}</b><span>${r[1]}</span><span>${r[2]}</span></div>`).join('');
+
+/* ---------- 4 调频 ---------- */
+{
+  const cv = $('#tune'), ctx = cv.getContext('2d'), r = $('#tuneR'), out = $('#tuneOut');
+  const NZ = [.95, .55, .16], TG2 = 30 + Math.round(rnd() * 55);
+  let mode = 0, W = 0, H = 0, ph = 0, run = false, last = 0;
+  const C = () => Math.exp(-(((+r.value - TG2) / 7) ** 2));
+  const size = () => { const b = cv.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1); W = b.width; H = b.height; cv.width = Math.round(W * d); cv.height = Math.round(H * d); ctx.setTransform(d, 0, 0, d, 0, 0); draw(); };
+  function draw() {
+    const c = C(), nz = NZ[mode] * (1.05 - .55 * c);
+    ctx.clearRect(0, 0, W, H);
+    ctx.lineWidth = 2; ctx.strokeStyle = c > .85 && mode === 2 ? '#E0663F' : '#fff'; ctx.beginPath();
+    for (let x = 0; x <= W; x += 2) { const y = H / 2 + H * .32 * (c * Math.sin(x / W * 14 * Math.PI - ph) + nz * (rnd() - .5) * 1.6) / (1 + nz * .6); x ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
+    ctx.stroke();
+  }
+  const loop = t => { if (!run) return; ph += (t - (last || t)) * .004; last = t; draw(); requestAnimationFrame(loop); };
+  const label = () => {
+    const c = C(), M = [
+      '频率已对上，但妄念纷飞，噪音仍淹没了信号——日常的大脑就像一台不断被干扰的接收器，所以通过"生处中有"解脱最为困难。',
+      '思维活动减少、外界干扰小，信号清晰了许多；但梦境不稳定，随时可能醒来，睡梦中的意识也不够清明。',
+      '身体机能减弱，干扰大大降低，母子光明相应。同声相应，同气相求。'];
+    out.innerHTML = c < .3 ? '<b>频率未对上：</b>只收到噪音。继续调。' : c < .85 ? '<b>接近了：</b>信号若隐若现。' : `<b>${['生处中有', '梦境中有', '临终中有'][mode]}：</b>${M[mode]}`;
+    if (!run) draw();
+  };
+  r.addEventListener('input', label);
+  seg($('#tuneSeg'), v => { mode = +v; label(); });
+  new ResizeObserver(size).observe(cv);
+  new IntersectionObserver(es => es.forEach(e => { run = e.isIntersecting && !RM; last = 0; if (run) requestAnimationFrame(loop); })).observe(cv);
+  label();
+}
+
+/* ---------- 5 实相模型 ---------- */
+{
+  const sv = $('#real');
+  let w = ''; for (let x = -176; x <= 176; x += 4) w += (x > -176 ? ' L' : 'M') + x + ' ' + f1(30 + 18 * Math.sin(x / 26));
+  sv.innerHTML = `<circle class="rg" data-r="o" r="168" fill="#0d0d0d" stroke="#57524c"/><circle class="rg" data-r="m" r="116" fill="#1a0f0c" stroke="#A2412D"/><circle class="rg" data-r="i" r="66" fill="#141414" stroke="#ECE8E1"/>
+  <path d="${w}" fill="none" stroke="#E0663F" stroke-width="2.6" pointer-events="none"/><path class="rg" data-r="w" d="${w}" fill="none" stroke="transparent" stroke-width="18"/>
+  <g pointer-events="none" text-anchor="middle">
+  <text y="-140" font-size="16" fill="#fff" font-weight="700">高维信息场（代码层）</text><text y="-121" font-size="14" fill="#978F85">全息　全域　多元</text>
+  <text y="-90" font-size="16" fill="#fff" font-weight="700">中间维度</text><text y="-72" font-size="14" fill="#D3CEC5">叠加态　待渲染</text>
+  <text y="-22" font-size="15" fill="#fff" font-weight="700">物质世界</text><text y="-4" font-size="14" fill="#D3CEC5">渲染层</text>
+  <text x="150" y="70" font-size="14" fill="#E0663F">全息波</text>
+  <text y="148" font-size="14" fill="#978F85">意识可通过共振接触不同层级</text></g>`;
+  const T = {
+    o: '<b>高维信息场（代码层）。</b>包含所有可能性的全息信息库，储存着所有可能的过去、现在和未来；信息密度无穷大，没有时间与距离的概念。相当于游戏的服务器与核心代码：一切运算和结果都是即时的。',
+    m: '<b>中间维度。</b>能量与信息的转换区域：既是代码的待渲染区间（叠加态），也是信息与能量传递的"信道"，像计算机的缓存与数据总线，向下渗透进物质世界。',
+    i: '<b>物质世界（渲染层）。</b>受普朗克常数限制，时间是线性的。它像一个精心设计的客户端，预装了物质的表现形式与物理规则，把服务器传来的信息转化为我们能感知的现象。我们看不到底层的代码，只能看到渲染出来的画面。',
+    w: '<b>全息波。</b>在物质世界中表现为"概率波"。它在代码层与渲染层之间起桥梁作用：代码层通过它把潜在信息"投影"到渲染层。讲义推测，人脑若能产生与之同步的振荡，就像接上了 Wi-Fi。'
+  };
+  const out = $('#realOut');
+  sv.addEventListener('click', e => { const g = e.target.closest('.rg'); if (g) out.innerHTML = T[g.dataset.r]; });
+  out.innerHTML = T.i;
+}
+
+/* ---------- 5 轨迹树 ---------- */
+{
+  const sv = $('#tree'), D = 6, Y = d => 282 - d * 42, Xn = (d, k) => 20 + (k + .5) * (360 / 2 ** d);
+  let s = '<g id="trE">';
+  for (let d = 0; d < D; d++) for (let k = 0; k < 2 ** d; k++) for (const c of [0, 1]) s += `<line data-id="${d}-${k}-${c}" x1="${f1(Xn(d, k))}" y1="${Y(d)}" x2="${f1(Xn(d + 1, 2 * k + c))}" y2="${Y(d + 1)}" stroke="#fff" data-o="${(.32 - d * .04).toFixed(2)}" stroke-opacity="${(.32 - d * .04).toFixed(2)}" stroke-width="1"/>`;
+  s += '</g><g id="trN">';
+  for (let d = 0; d <= D; d++) for (let k = 0; k < 2 ** d; k++) s += `<circle data-id="${d}-${k}" cx="${f1(Xn(d, k))}" cy="${Y(d)}" r="${d === 6 ? 2 : 4 - d * .4}" fill="#57524c"/>`;
+  sv.innerHTML = s + '</g><text x="200" y="298" text-anchor="middle" font-size="13" fill="#978F85">当下</text>';
+  let path = [], timer = null;
+  const out = $('#treeOut');
+  function paint() {
+    $$('#trE line').forEach(l => { l.setAttribute('stroke', '#fff'); l.setAttribute('stroke-width', 1); l.setAttribute('stroke-opacity', l.dataset.o); });
+    $$('#trN circle').forEach(c => { c.setAttribute('fill', '#57524c'); });
+    let k = 0;
+    const n0 = $('#trN circle[data-id="0-0"]'); n0.setAttribute('fill', path.length ? '#fff' : '#E0663F');
+    path.forEach((c, d) => {
+      const l = $(`#trE line[data-id="${d}-${k}-${c}"]`); l.setAttribute('stroke-opacity', 1); l.setAttribute('stroke-width', 3); l.setAttribute('stroke', d === path.length - 1 ? '#E0663F' : '#fff');
+      k = 2 * k + c;
+      const n = $(`#trN circle[data-id="${d + 1}-${k}"]`); n.setAttribute('fill', d === path.length - 1 ? '#E0663F' : '#fff');
+    });
+    const d = path.length;
+    let t = d === 0 ? '你站在当下这一帧。下一帧有两种可能，它们在代码层中同时存在。' : `第 ${d} 帧：你选择了${path[d - 1] ? '抬右手（阳）' : '抬左手（阴）'}。走过的轨迹是 ${2 ** d} 条可能中的 1 条${d < D ? `；前方还有 ${2 ** (D - d)} 种待渲染的未来` : ''}。`;
+    if (d >= 3) { const tg = TG[idxOf(path.slice(0, 3))]; t += `<br>前三次选择，恰好走出一个经卦：<b>${tg.n}（${tg.x}）</b>——两仪生四象，四象生八卦。`; }
+    if (d === 6) { const h = hexInfo(path); t += `<br>六次选择，走出一个六爻卦：<b>${h.full}</b>，第 ${h.no} 卦。`; }
+    out.innerHTML = t + (d ? `<div style="margin-top:8px;width:64px">${partialBits(path)}</div>` : '');
+    $('#trL').disabled = $('#trR').disabled = d >= D;
+  }
+  function partialBits(p) { const w = 64, h = 7, g = 5; let s2 = ''; for (let i = 0; i < 6; i++) { const y = (5 - i) * (h + g); if (i < p.length) s2 += p[i] ? `<rect y="${y}" width="${w}" height="${h}"/>` : `<rect y="${y}" width="26" height="${h}"/><rect x="38" y="${y}" width="26" height="${h}"/>`; else s2 += `<rect x=".5" y="${y + .5}" width="${w - 1}" height="${h - 1}" fill="none" stroke="currentColor" stroke-opacity=".3"/>`; } return `<svg viewBox="0 0 ${w} ${6 * h + 5 * g}" fill="#fff" style="color:#fff;width:64px;height:auto">${s2}</svg>`; }
+  const stop = () => { if (timer) { clearInterval(timer); timer = null; } };
+  const pick = c => { if (path.length < D) { path.push(c); paint(); } };
+  $('#trL').addEventListener('click', () => { stop(); pick(0); });
+  $('#trR').addEventListener('click', () => { stop(); pick(1); });
+  $('#trX').addEventListener('click', () => { stop(); path = []; paint(); });
+  $('#trA').addEventListener('click', () => {
+    stop(); path = []; paint();
+    timer = setInterval(() => { pick(rnd() < .5 ? 0 : 1); if (path.length >= D) { stop(); out.innerHTML += '<br><span class="mute">随波逐流：自动巡航的船也会划出一条轨迹，只是不由你掌舵。</span>'; } }, RM ? 60 : 650);
+  });
+  paint();
+}
+
+/* ---------- 5 七种体系 ---------- */
+{
+  const HM = [
+    ['柏拉图', '理型世界', '理型世界：永恒、完美的本质，是一切物质事物的本质和来源。我们看到的每一匹马，都是理型之"马"的不完美表现。', '理型的影子：物质世界是理型世界的投影，因为物质的局限，无法完美表现理型。具体的马会老去、死亡，理型的"马"永恒存在。'],
+    ['阿卡西记录', '宇宙的信息库', '超越时空的"宇宙数据库"，记录着所有事件、思想、情感和经历，过去、现在和未来都在其中，可以被意识通过灵性修炼访问。', '我们对"现实"的感知：日常经历只是阿卡西记录的一部分显现。感知只能捕捉有限的信息，就像从高维投影到低维丢失了细节，因此体验是线性的。'],
+    ['阿赖耶识', '佛教瑜伽行派', '藏识：所有经验与业力的根本存储库，超越个体，是普遍的意识基础。一切行为、思维和潜力都以"种子"的形式储存其中，等待时机显现。', '个体意识显现的业力和现象：种子在特定条件下显现为个体的行为、思想和感知；未显现的部分仍隐藏在根本意识中，类似于未被渲染的信息。'],
+    ['卡巴拉', '生命之树', '无限光：生命之树的最高层，代表无限的创造潜力和纯粹的本源信息，超越人类的感知，是一切显现的根源。', '逐级投影：无限光通过十个层次逐步向下投射，最终形成我们的世界。每一级显现都丢失部分信息，表现得更具体。'],
+    ['苏菲派', '光之本源', '神之光：宇宙的本质是神的光，无限而纯粹。', '物质界是神光的反射：越接近光源，显现越纯粹；越远离，越粗糙有限。灵魂可以通过修行和净化返回光源。'],
+    ['莱布尼茨', '单子论', '单子：宇宙的基本构成单元，每个单子都是独立的，却都反映着整个宇宙的全息信息。', '现象界是单子运作的结果：单子之间协调运作，形成我们感知的物质世界；信息在显现过程中可能被过滤或简化。'],
+    ['全息宇宙论', '现代理论', '高维信息场：宇宙可能是一个"全息投影"，每个点都包含整体信息，就像全息图。', '全息投影的三维世界：我们生活的时空是高维信息的局部投影，因为维度降低，体验到的世界具有局限性和碎片化。']
+  ];
+  const box = $('#hm');
+  const show = m => { box.innerHTML = HM.map(h => `<div><b>${h[0]}</b><small>${h[1]}</small><p>${m === 'c' ? h[2] : h[3]}</p></div>`).join(''); };
+  seg($('#hmSeg'), m => { if (RM) { show(m); return; } box.classList.add('fade'); setTimeout(() => { show(m); box.classList.remove('fade'); }, 300); });
+  show('c');
+}
+
+/* ---------- 5 回归 ---------- */
+{
+  const HG = [
+    [['苏美尔《吉尔伽美什史诗》', '吉尔伽美什因恐惧死亡而向外寻求永生，旅途失败后，由追求"肉体的无限延续"回归内在的意识与精神——是人类文化史上第一个意识到应由"外在"回归"内在"的人。'],
+     ['古埃及《亡灵书》', '灵魂在死后需要经过一系列净化与审判，才能与身体重新结合，成为完整的"阿赫"，进入秩序的永恒和谐。死亡是灵魂回归宇宙整体秩序的旅程。'],
+     ['印度教《吠陀》《奥义书》', '灵魂与梵（宇宙本体）一体，觉悟是从分离回归梵的过程：通过瑜伽修行减少业力、摆脱轮回，最终梵我合一。'],
+     ['中国《周易》', '认识到了元运动的本质，用符号展现了实相世界的运行模式：阴阳的循环与平衡，万物从"无极"中来，又回归无极。']],
+    [['佛教《大般涅槃经》', '众生皆有佛性，因无明遮蔽而陷入轮回之苦。通过修行破除无明，证悟空性，超出轮回达到涅槃寂灭，回归法界。'],
+     ['天主教《圣经》', '原罪导致人类灵魂与上帝的割裂。通过基督的救赎、忏悔与信仰，重新回归上帝的怀抱，进入永恒国度。']],
+    [['先秦道家《道德经》', '万物之本源为"道"，万物变化是一个不断循环的过程，最终都要"归根复命"。超越对自我的执念，回归于道。'],
+     ['柏拉图《理想国》《斐多篇》', '灵魂可以超越表象，回归理型世界，认识宇宙的真理与本质。'],
+     ['黑格尔《精神现象学》', '意识的发展是历史的一部分，自我意识的成长最终认识到"绝对精神"。历史是绝对精神的展开，人的目标是与整体精神实现统一。']],
+    [['量子物理、全息原理', '宇宙的每一个局部都包含整体的信息；即使分离的粒子之间仍有深层关联。讲义的解读：个体是整体的一种局部表达。'],
+     ['大爆炸论、热寂说', '宇宙起源于"奇点"，大爆炸使其分化为无数单元，最终可能走向热寂，进入无差别的状态。讲义的解读：这是从分化到统一的循环。'],
+     ['神经科学、信息论', '讲义的解读：人类意识是宇宙信息场的一种局部表现，个体意识并非独立存在，回归整体是意识的必然走向。']]
+  ];
+  const show = i => { $('#hg').innerHTML = HG[i].map(h => `<div><b>${h[0]}</b><p>${h[1]}</p></div>`).join(''); };
+  seg($('#hgSeg'), v => show(+v)); show(0);
+}
+
+/* ---------- 6 梅花两念 ---------- */
+{
+  const n1 = $('#n1'), n2 = $('#n2'), sv = $('#mh'), out = $('#mhOut');
+  let v1 = null, t1 = 0, timer = 0, raf2 = 0;
+  const POS = ['初', '二', '三', '四', '五', '上'];
+  const base = () => `<line x1="40" y1="196" x2="384" y2="196" stroke="#57524c"/><line x1="40" y1="196" x2="40" y2="16" stroke="#57524c"/><text x="384" y="216" text-anchor="end">时间</text><text x="48" y="22">空间</text>`;
+  sv.innerHTML = base();
+  const setN = (el, on) => { $$('input,button', el).forEach(x => { x.disabled = !on; }); };
+  const num = (el, now) => { const v = now ? new Date().getSeconds() + 1 : parseInt($('input', el).value, 10); if (now) $('input', el).value = v; return v > 0 ? v : null; };
+  const live = () => { const dt = (performance.now() - t1) / 1000; const x = 70 + Math.min(290, dt * 26); sv.innerHTML = base() + `<circle cx="70" cy="160" r="9" fill="#5b8fd9"/><text x="70" y="186" text-anchor="middle">第一念</text><line x1="70" y1="196" x2="${f1(x)}" y2="196" stroke="#E0663F" stroke-width="3"/><text x="${f1(Math.max(140, x))}" y="186" text-anchor="end">时间间隔 ${dt.toFixed(1)} 秒</text>`; raf2 = requestAnimationFrame(live); };
+  function first(now) {
+    const v = num(n1, now); if (!v) { out.innerHTML = '请先写下一个正整数，或点"取当下"。'; return; }
+    cancelAnimationFrame(raf2); v1 = v; t1 = performance.now();
+    n1.classList.add('done'); setN(n1, false); setN(n2, true); $('input', n2).value = ''; $('input', n2).focus();
+    out.innerHTML = `第一念：<b>${v}</b>，在时空中定下了起始点。<br>保持着这个问题，隔一会儿，再起第二念。`;
+    live();
+  }
+  function second(now) {
+    const v2 = num(n2, now); if (!v2) { out.innerHTML = '请写下第二个正整数，或点"取当下"。'; return; }
+    cancelAnimationFrame(raf2);
+    const dt = (performance.now() - t1) / 1000;
+    const up = TG[((v1 % 8) || 8) - 1], lo = TG[((v2 % 8) || 8) - 1], dong = ((v1 + v2) % 6) || 6;
+    const bits = lo.b.concat(up.b), hu = [bits[1], bits[2], bits[3], bits[2], bits[3], bits[4]], bian = bits.slice(); bian[dong - 1] = 1 - bian[dong - 1];
+    const A = hexInfo(bits), B = hexInfo(hu), C = hexInfo(bian);
+    const x2 = 70 + Math.min(260, dt * 26);
+    sv.innerHTML = base() + `<path d="M70 160 Q${f1((70 + x2) / 2 - 20)} ${f1(150)} ${f1(x2)} 70" fill="none" stroke="#fff" stroke-width="3"/><path d="M${f1(x2)} 70 L384 22" stroke="#E0663F" stroke-width="2" stroke-dasharray="6 5"/><circle cx="70" cy="160" r="9" fill="#5b8fd9"/><circle cx="${f1(x2)}" cy="70" r="9" fill="#E0663F"/>
+      <text x="70" y="186" text-anchor="middle">第一念</text><text x="${f1(x2)}" y="98" text-anchor="middle">第二念</text><text x="384" y="44" text-anchor="end" fill="#E0663F">发展趋势</text><line x1="70" y1="196" x2="${f1(x2)}" y2="196" stroke="#E0663F" stroke-width="3"/><text x="${f1(Math.max(150, x2))}" y="214" text-anchor="end">间隔 ${dt.toFixed(1)} 秒</text>`;
+    const mini = (h, t) => `<div style="display:grid;justify-items:center;gap:4px;font-size:14px;color:var(--soft)">${gua(h === A ? bits : h === B ? hu : bian, {w: 54, h: 6, g: 5})}<span>${t}</span><b style="color:#fff">${h.full}</b></div>`;
+    out.innerHTML = `第一数 ${v1} → 上卦${up.n}；第二数 ${v2} → 下卦${lo.n}；（${v1}＋${v2}）÷6 余 ${dong % 6} → 动爻在<b>${POS[dong - 1]}爻</b>。<div style="display:flex;gap:22px;flex-wrap:wrap;margin-top:10px">${mini(A, '当下 本卦')}${mini(B, '过程 互卦')}${mini(C, '结果 变卦')}</div>`;
+    $$('#mhOut svg').forEach(s => { s.style.cssText = 'width:54px;height:auto;color:#fff'; });
+    n2.classList.add('done'); setN(n2, false); setN(n1, true); $('button', n1).textContent = '重新起卦'; n1.classList.remove('done');
+  }
+  $('button:not([data-now])', n1).addEventListener('click', () => first(false));
+  $('button[data-now]', n1).addEventListener('click', () => first(true));
+  $('button:not([data-now])', n2).addEventListener('click', () => second(false));
+  $('button[data-now]', n2).addEventListener('click', () => second(true));
+  $('input', n1).addEventListener('keydown', e => { if (e.key === 'Enter') first(false); });
+  $('input', n2).addEventListener('keydown', e => { if (e.key === 'Enter') second(false); });
+  out.innerHTML = '心中想着一件事，起第一念。';
+}
+
+/* ---------- 6 修改器 ---------- */
+{
+  let gold = 500, cand = null, lastG = null;
+  const out = $('#gOut');
+  const paint = () => { $('#gold').textContent = gold; $('#cand').textContent = cand === null ? '—' : cand.toLocaleString('zh-CN'); };
+  $('#gSearch').addEventListener('click', () => {
+    if (cand === null) { cand = 1800 + Math.floor(rnd() * 2600); lastG = gold; out.innerHTML = `第一次搜索 ${gold}：内存里有 <b>${cand.toLocaleString('zh-CN')}</b> 个地址的值恰好是 ${gold}——哪一个才是金币？`; }
+    else if (gold === lastG) out.innerHTML = `金币没有变化，再搜一遍还是 ${cand.toLocaleString('zh-CN')} 个候选。<b>没有变化，就分析不出变量关系——不动不占。</b>`;
+    else if (cand > 1) { out.innerHTML = `第二次搜索 ${gold}：只有 <b>1</b> 个地址同时满足"刚才是 ${lastG}、现在是 ${gold}"。找到了，金币就存在 0x00A3F7C4。<br><span class="mute">两次采样之间必须有变化——事件的发生、心中的念头，都可以视为"动"的标志。</span>`; cand = 1; lastG = gold; }
+    else out.innerHTML = '已经找到了。点"重来"再试一次。';
+    paint();
+  });
+  $('#gSpend').addEventListener('click', () => { if (gold < 50) return; gold -= 50; out.innerHTML = `花了 50，金币变成了 <b>${gold}</b>。目标信息经过一段时间，产生了变化。`; paint(); });
+  $('#gReset').addEventListener('click', () => { gold = 500; cand = null; lastG = null; out.innerHTML = '背包里有 500 金币。先搜索一次。'; paint(); });
+  out.innerHTML = '背包里有 500 金币。先搜索一次。'; paint();
+}
+
+/* ---------- 6 大衍筮法 ---------- */
+{
+  const sv = $('#dySv'), st = $('#dySt'), out = $('#dyOut'), res = $('#dyRes'), hb = $('#hexb');
+  const NAME = {6: '老阴', 7: '少阳', 8: '少阴', 9: '老阳'}, MARK = {6: '×', 9: '○', 7: '', 8: ''};
+  const POS = ['初', '二', '三', '四', '五', '上'];
+  let mode = 'dy', lines = [], ch = 0, n = 49, rems = [], busy = false, fast = false, autoQ = 0;
+  const X0 = 22, X1 = 378;
+  function drawStalks() {
+    const dx = (X1 - X0) / Math.max(1, n - 1);
+    let s = '';
+    for (let i = 0; i < n; i++) { const x = n === 1 ? 200 : X0 + i * dx; s += `<g class="dsg" data-i="${i}"><line class="ds" x1="${f1(x)}" y1="${f1(46 + (i * 37 % 11))}" x2="${f1(x + ((i * 53 % 7) - 3) * .4)}" y2="${f1(186 - (i * 29 % 7))}"/></g>`; }
+    sv.innerHTML = s + `<text x="200" y="206" text-anchor="middle">${lines.length >= 6 ? '卦已成' : '轻触蓍草，分而为二'}</text><rect x="0" y="0" width="400" height="210" fill="transparent"/>`;
+  }
+  function hexPanel() {
+    let s = '';
+    for (let i = 5; i >= 0; i--) {
+      const v = lines[i], cur = i === lines.length && lines.length < 6;
+      if (v === undefined) s += `<div class="hr ${cur ? 'cur' : 'empty'}">${lineSvg(1)}<span>${cur ? POS[i] + '爻…' : ''}</span></div>`;
+      else s += `<div class="hr${v === 6 || v === 9 ? ' old' : ''}">${lineSvg(v % 2)}<span>${(i === 0 ? '初' : i === 5 ? '上' : '') + (v % 2 ? '九' : '六') + (i > 0 && i < 5 ? CN[i + 1] : '')}${v === 7 || v === 8 ? '' : ' ' + MARK[v]}<br><small class="mute">${v} ${NAME[v]}</small></span></div>`;
+    }
+    hb.innerHTML = s;
+    $$('.hr span', hb).forEach(x => { x.style.lineHeight = '1.25'; });
+    const L = lines.length;
+    $('#entBar').style.width = (6 - L) / 6 * 100 + '%'; $('#entV').textContent = `${2 * (6 - L)} 比特`;
+  }
+  function status() {
+    if (lines.length >= 6) { st.innerHTML = '十八变已毕，卦成。'; return; }
+    st.innerHTML = mode === 'dy' ? `第 ${lines.length + 1} 爻　第 ${ch + 1} 变 <span>（十八变之第 ${lines.length * 3 + ch + 1} 变）　蓍草 ${n} 根</span>` : `第 ${lines.length + 1} 掷 <span>（共六掷）</span>`;
+  }
+  function result() {
+    const ben = lines.map(v => v % 2), zhi = lines.map(v => v === 6 ? 1 : v === 9 ? 0 : v % 2), mv = lines.map((v, i) => (v === 6 || v === 9) ? i : -1).filter(i => i >= 0);
+    const A = hexInfo(ben), B = hexInfo(zhi);
+    const tip = mv.length === 0 ? '没有变爻：本卦即是所得之象。' : mv.length === 1 ? `一个变爻（${POS[mv[0]]}爻）：看本卦这一爻的爻辞取断。` : `${mv.length} 个变爻（${mv.map(i => POS[i]).join('、')}爻）：主要看卦象取断。`;
+    res.innerHTML = `<b>本卦 ${A.full}</b>${mv.length ? ` → <b>之卦 ${B.full}</b>` : ''}<br>${tip}<div class="gl2"><div>${gua(ben, {w: 54, h: 6, g: 5})}本卦</div>${mv.length ? `<div>${gua(zhi, {w: 54, h: 6, g: 5})}之卦</div>` : ''}</div><span class="mute">这是一次演示。真正起卦时，讲义强调专注与虔诚。</span>`;
+  }
+  function reset() { lines = []; ch = 0; n = 49; rems = []; busy = false; autoQ = 0; res.innerHTML = ''; drawStalks(); hexPanel(); status(); out.innerHTML = mode === 'dy' ? '四十九根蓍草已备。心中想着一件事，轻触蓍草分而为二。' : '三枚铜钱已备。心中想着一件事，轻触铜钱或点"掷一次"。'; if (mode === 'coin') coinsDraw(); }
+  const W8 = ms => new Promise(r => setTimeout(r, RM ? 0 : fast ? ms * .3 : ms));
+  async function change(k) {
+    if (busy || lines.length >= 6) return; busy = true;
+    const gs = $$('.dsg', sv), right = n - k, m = right - 1, r1 = (k % 4) || 4, r2 = (m % 4) || 4, removed = 1 + r1 + r2;
+    gs.forEach((g, i) => { g.style.transform = `translateX(${i < k ? -11 : 11}px)`; });
+    out.innerHTML = `分二：左手 ${k} 根，右手 ${right} 根。`;
+    await W8(500);
+    gs[k].classList.add('gua'); gs[k].style.transform = 'translate(11px,-30px)';
+    out.innerHTML += '　挂一。';
+    await W8(450);
+    gs.forEach((g, i) => { if (i < k) { if (i >= k - r1) g.classList.add('rem'); else if (Math.floor(i / 4) % 2) g.classList.add('q1'); } else if (i > k) { const j = i - k - 1; if (j >= m - r2) g.classList.add('rem'); else if (Math.floor(j / 4) % 2) g.classList.add('q1'); } });
+    out.innerHTML += `　揲四：左余 ${r1}，右余 ${r2}。`;
+    await W8(900);
+    gs.forEach(g => { if (g.classList.contains('rem') || g.classList.contains('gua')) { g.classList.add('gone'); g.style.transform += ' translateY(-30px)'; } });
+    const many = ch === 0 ? removed === 9 : removed === 8;
+    out.innerHTML += `　归奇：${r1}＋${r2}＋1＝<b>${removed}</b>（${many ? '多' : '少'}）。`;
+    rems.push(removed);
+    await W8(600);
+    n -= removed;
+    if (ch < 2) { ch++; }
+    else {
+      const v = n / 4; lines.push(v);
+      out.innerHTML = `三变：${rems.map((x, i) => `${x}（${(i === 0 ? x === 9 : x === 8) ? '多' : '少'}）`).join('、')}，余 ${n} 根，${n}÷4＝<b>${v}</b>，${NAME[v]}${v === 6 || v === 9 ? '，为动爻' : ''}。${POS[lines.length - 1]}爻定。`;
+      ch = 0; n = 49; rems = []; hexPanel();
+      if (lines.length >= 6) result();
+    }
+    drawStalks(); status(); busy = false;
+  }
+  const autoK = () => Math.max(1, Math.min(n - 2, Math.round(n / 2 + (rnd() + rnd() + rnd() - 1.5) * 6)));
+  sv.addEventListener('click', e => { if (mode !== 'dy' || busy) return; const r = sv.getBoundingClientRect(), px = (e.clientX - r.left) / r.width * 400; const k = Math.max(1, Math.min(n - 2, Math.round((px - X0) / ((X1 - X0) / (n - 1)) + .5))); fast = false; change(k); });
+  async function autoRun(lineCount) {
+    if (busy) return; fast = true;
+    const target = Math.min(6, lines.length + lineCount);
+    while (lines.length < target) { if (mode === 'dy') await change(autoK()); else await toss(); await W8(120); }
+    fast = false;
+  }
+  // coins
+  const coins = $('#coins');
+  const face = f => `<svg viewBox="-50 -50 100 100" aria-hidden="true"><circle r="46" fill="${f ? '#6D2B20' : '#3a1712'}" stroke="#D3CEC5" stroke-width="2"/><circle r="38" fill="none" stroke="#D3CEC5" stroke-opacity=".4"/><rect x="-9" y="-9" width="18" height="18" fill="#000" stroke="#D3CEC5" stroke-width="1.5"/>${f ? '<g font-size="15" fill="#ECE8E1" text-anchor="middle" dominant-baseline="central" font-family="var(--serif)"><text y="-24">周</text><text y="25">易</text><text x="24">通</text><text x="-24">宝</text></g>' : ''}</svg><div style="text-align:center;font-size:15px;color:var(--soft)">${f ? '面' : '背'}</div>`;
+  let cf = [1, 1, 0];
+  function coinsDraw(flip) { coins.innerHTML = cf.map(f => `<div class="coin${flip ? ' flip' : ''}">${face(f)}</div>`).join(''); }
+  async function toss() {
+    if (busy || lines.length >= 6) return; busy = true;
+    cf = [0, 1, 2].map(() => rnd() < .5 ? 1 : 0); coinsDraw(true);
+    await W8(680);
+    const b = cf.filter(x => !x).length, v = b === 3 ? 9 : b === 0 ? 6 : b === 1 ? 7 : 8;
+    lines.push(v);
+    out.innerHTML = `${b === 3 ? '三背' : b === 0 ? '三面' : b === 1 ? '两面一背' : '两背一面'} → <b>${v}</b>，${NAME[v]}${v === 6 || v === 9 ? '，为动爻' : ''}。${POS[lines.length - 1]}爻定。`;
+    hexPanel(); status(); if (lines.length >= 6) result(); busy = false;
+  }
+  coins.addEventListener('click', () => { fast = false; toss(); });
+  seg($('#dyMode'), v => {
+    if (busy) { setSeg($('#dyMode'), mode); return; }
+    mode = v; $('#dyFig').hidden = v !== 'dy'; coins.hidden = v === 'dy';
+    $('#dyAuto1').textContent = v === 'dy' ? '自动成一爻' : '掷一次'; $('#dyAuto').textContent = v === 'dy' ? '自动成卦' : '连掷成卦';
+    reset();
+  });
+  $('#dyAuto1').addEventListener('click', () => { if (mode === 'coin') { fast = false; toss(); } else autoRun(1); });
+  $('#dyAuto').addEventListener('click', () => autoRun(6));
+  $('#dyReset').addEventListener('click', () => { if (!busy) reset(); });
+  reset();
+}
+
+}
+</script>
+</body>
+</html>
