@@ -1,0 +1,3547 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<title>周易决策学 · 第二章：占筮的原理 | 龍鶴堂風水事務所</title>
+<style>
+  /* ==========================================================================
+     1. DESIGN TOKENS — 中国上古天工科技 × 希卡石板 (SHEIKAH-TECH)
+     ========================================================================== */
+  :root {
+    --abyss: #05080D;
+    --abyss-2: #0A111A;
+    --panel: rgba(11, 20, 31, 0.84);
+    --panel-deep: rgba(6, 12, 19, 0.94);
+    --cyan: #38E8FF;
+    --cyan-mid: #00B8D9;
+    --cyan-dim: rgba(56, 232, 255, 0.24);
+    --cyan-glow: rgba(56, 232, 255, 0.55);
+    --crimson: #D9382C;
+    --ember: #FF6B35;
+    --gold: #E2B76E;
+    --gold-dim: rgba(226, 183, 110, 0.26);
+    --ink: #EBF2F6;
+    --ink-dim: #8FA8B8;
+    --ink-muted: #587082;
+    --border: rgba(56, 232, 255, 0.2);
+    --border-gold: rgba(226, 183, 110, 0.34);
+
+    --font-serif: "Songti SC", "STSong", "Noto Serif SC", "Source Han Serif SC", "SimSun", Georgia, serif;
+    --font-sans: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --font-mono: ui-monospace, "SF Mono", Menlo, Monaco, Consolas, monospace;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    width: 100%;
+    height: 100dvh;
+    overflow: hidden;
+    background: #020407;
+    color: var(--ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  /* ==========================================================================
+     2. THEATER STAGE & ANCIENT BRONZE / STAR-ORBIT TEXTURE
+     ========================================================================== */
+  .theater-bg {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background:
+      radial-gradient(circle at 20% 18%, rgba(0, 184, 217, 0.14) 0%, transparent 45%),
+      radial-gradient(circle at 82% 82%, rgba(217, 56, 44, 0.12) 0%, transparent 48%),
+      linear-gradient(160deg, #020408 0%, #060B12 52%, #020407 100%);
+  }
+
+  .deck-shell {
+    position: relative;
+    width: 100%;
+    height: 100dvh;
+    background: linear-gradient(180deg, var(--abyss) 0%, var(--abyss-2) 55%, #05090F 100%);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+                max-width 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+                height 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+                border-radius 0.45s ease;
+  }
+
+  @media (min-width: 540px) {
+    .deck-shell {
+      width: min(432px, 52dvh);
+      max-width: 446px;
+      height: min(94dvh, 890px);
+      border-radius: 28px;
+      border: 1px solid rgba(56, 232, 255, 0.28);
+      box-shadow:
+        0 32px 96px rgba(0, 0, 0, 0.9),
+        0 0 0 1px rgba(226, 183, 110, 0.12) inset,
+        0 0 60px rgba(0, 184, 217, 0.12);
+    }
+    .deck-shell.expanded {
+      width: min(720px, 94vw);
+      max-width: 720px;
+      height: min(95dvh, 940px);
+      border-radius: 22px;
+    }
+  }
+
+  /* Ancient Bronze Cloud-Thunder & Star-Orbit Geometric Backdrop */
+  .ancient-backdrop-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+    pointer-events: none;
+    opacity: 0.45;
+  }
+
+  /* Subtle Sheikah Holographic Scanline Layer */
+  .scanline-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+    background:
+      repeating-linear-gradient(
+        to bottom,
+        rgba(56, 232, 255, 0.018) 0px,
+        rgba(56, 232, 255, 0.018) 1px,
+        transparent 1px,
+        transparent 4px
+      );
+  }
+
+  /* Global Tap VFX Canvas (Sheikah Ripple Rings + Rising Rune Dust) */
+  #fxCanvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 95;
+    pointer-events: none;
+  }
+
+  /* ==========================================================================
+     3. TOP CHROME — 10-SEGMENT STORY BAR + COMPACT SHEIKAH HUD
+     ========================================================================== */
+  .top-chrome {
+    position: relative;
+    z-index: 30;
+    padding: max(10px, env(safe-area-inset-top)) 14px 6px;
+    background: linear-gradient(to bottom, rgba(5, 8, 13, 0.95) 68%, rgba(5, 8, 13, 0));
+    flex-shrink: 0;
+  }
+
+  .story-bars {
+    display: grid;
+    grid-template-columns: repeat(10, 1fr);
+    gap: 4px;
+    margin-bottom: 8px;
+  }
+
+  .story-seg {
+    height: 3.5px;
+    border-radius: 99px;
+    background: rgba(56, 232, 255, 0.14);
+    overflow: hidden;
+    cursor: pointer;
+    position: relative;
+  }
+
+  .story-fill {
+    height: 100%;
+    width: 0%;
+    border-radius: 99px;
+    background: linear-gradient(90deg, var(--cyan-mid), var(--cyan));
+    box-shadow: 0 0 8px var(--cyan-glow);
+    transition: width 0.2s linear;
+  }
+
+  .story-seg.done .story-fill {
+    width: 100%;
+    background: rgba(226, 183, 110, 0.72);
+    box-shadow: none;
+  }
+
+  .hud-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+
+  .brand-trigger {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: transparent;
+    border: none;
+    color: var(--ink);
+    cursor: pointer;
+    padding: 2px 4px 2px 0;
+    text-align: left;
+  }
+
+  .brand-title {
+    font-family: var(--font-serif);
+    font-size: 12px;
+    letter-spacing: 0.12em;
+    color: var(--ink);
+    line-height: 1.2;
+  }
+
+  .brand-sub {
+    font-family: var(--font-mono);
+    font-size: 9px;
+    letter-spacing: 0.14em;
+    color: var(--cyan);
+    opacity: 0.85;
+  }
+
+  .hud-actions {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .rune-pill {
+    height: 29px;
+    padding: 0 9px;
+    border-radius: 999px;
+    border: 1px solid rgba(56, 232, 255, 0.32);
+    background: rgba(10, 20, 32, 0.82);
+    color: var(--ink);
+    font-size: 11px;
+    font-family: var(--font-serif);
+    letter-spacing: 0.06em;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    cursor: pointer;
+    transition: all 0.22s ease;
+  }
+
+  .rune-pill:active { transform: scale(0.94); }
+
+  .rune-pill.active-cyan {
+    border-color: var(--cyan);
+    background: rgba(0, 184, 217, 0.22);
+    color: #fff;
+    box-shadow: 0 0 14px rgba(56, 232, 255, 0.35);
+  }
+
+  .rune-pill.active-crimson {
+    border-color: var(--ember);
+    background: rgba(217, 56, 44, 0.28);
+    color: #fff;
+    box-shadow: 0 0 14px rgba(217, 56, 44, 0.45);
+  }
+
+  .icon-pill {
+    width: 29px;
+    padding: 0;
+    justify-content: center;
+  }
+
+  .desktop-only { display: none; }
+  @media (min-width: 540px) { .desktop-only { display: inline-flex; } }
+
+  /* Mini SFX Wave Bars */
+  .sfx-bars {
+    display: inline-flex;
+    align-items: flex-end;
+    gap: 2px;
+    height: 11px;
+  }
+  .sfx-bars span {
+    width: 2px;
+    border-radius: 2px;
+    background: var(--cyan);
+    height: 5px;
+    transition: height 0.2s ease, opacity 0.2s ease;
+  }
+  .sfx-bars.on span:nth-child(1) { height: 5px; }
+  .sfx-bars.on span:nth-child(2) { height: 10px; background: var(--gold); }
+  .sfx-bars.on span:nth-child(3) { height: 7px; }
+  .sfx-bars.pulse span:nth-child(1) { animation: sfxWave 0.36s ease; }
+  .sfx-bars.pulse span:nth-child(2) { animation: sfxWave 0.36s ease 0.07s; }
+  .sfx-bars.pulse span:nth-child(3) { animation: sfxWave 0.36s ease 0.14s; }
+  .sfx-bars.off span { height: 2px !important; background: var(--ink-muted); opacity: 0.45; }
+
+  @keyframes sfxWave {
+    0%, 100% { transform: scaleY(0.5); }
+    50% { transform: scaleY(1.35); }
+  }
+
+  /* ==========================================================================
+     4. SLIDES VIEWPORT & PRECISION RETICLE CARDS
+     ========================================================================== */
+  .slides-viewport {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    width: 100%;
+    z-index: 10;
+    overflow: hidden;
+  }
+
+  .slide {
+    position: absolute;
+    inset: 0;
+    padding: 4px 16px 12px;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    overflow-x: hidden;
+    scrollbar-width: none;
+    opacity: 0;
+    transform: translate3d(28px, 0, 0) scale(0.985);
+    pointer-events: none;
+    transition: opacity 0.46s cubic-bezier(0.22, 1, 0.36, 1),
+                transform 0.52s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .slide::-webkit-scrollbar { display: none; }
+  .slide.active {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+    pointer-events: auto;
+    z-index: 6;
+  }
+  .slide.prev {
+    opacity: 0;
+    transform: translate3d(-28px, 0, 0) scale(0.985);
+  }
+
+  /* Staggered Reveal */
+  .reveal {
+    opacity: 0;
+    transform: translateY(12px);
+    transition: opacity 0.55s ease, transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .slide.active .reveal { opacity: 1; transform: translateY(0); }
+  .slide.active .reveal.d1 { transition-delay: 0.06s; }
+  .slide.active .reveal.d2 { transition-delay: 0.14s; }
+  .slide.active .reveal.d3 { transition-delay: 0.22s; }
+  .slide.active .reveal.d4 { transition-delay: 0.30s; }
+
+  /* Precision Corner-Reticle Ancient-Tech Card (⌜ ⌝ ⌞ ⌟) */
+  .tech-card {
+    position: relative;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 11px 13px;
+    box-shadow: inset 0 1px 0 rgba(56, 232, 255, 0.08), 0 10px 28px rgba(0, 0, 0, 0.45);
+    overflow: hidden;
+  }
+
+  .tech-card::before,
+  .tech-card::after {
+    content: "";
+    position: absolute;
+    width: 11px;
+    height: 11px;
+    pointer-events: none;
+    z-index: 3;
+  }
+  .tech-card::before {
+    top: 4px;
+    left: 4px;
+    border-top: 1.5px solid var(--cyan);
+    border-left: 1.5px solid var(--cyan);
+    border-top-left-radius: 3px;
+  }
+  .tech-card::after {
+    bottom: 4px;
+    right: 4px;
+    border-bottom: 1.5px solid var(--gold);
+    border-right: 1.5px solid var(--gold);
+    border-bottom-right-radius: 3px;
+  }
+
+  .tech-card.gold-frame {
+    border-color: var(--border-gold);
+    background: linear-gradient(160deg, rgba(22, 18, 15, 0.88), rgba(8, 14, 22, 0.92));
+  }
+
+  /* Typography */
+  .eyebrow {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    letter-spacing: 0.17em;
+    color: var(--cyan);
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+  .eyebrow-tag {
+    font-family: var(--font-serif);
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    padding: 1.5px 7px;
+    border-radius: 99px;
+    border: 1px solid rgba(226, 183, 110, 0.36);
+    background: rgba(226, 183, 110, 0.1);
+    color: var(--gold);
+    text-transform: none;
+  }
+
+  .slide-h2 {
+    font-family: var(--font-serif);
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    line-height: 1.28;
+    color: var(--ink);
+  }
+
+  .slide-lead {
+    font-size: 12px;
+    line-height: 1.56;
+    color: var(--ink-dim);
+    margin-top: 4px;
+  }
+  .slide-lead strong { color: var(--ink); font-weight: 600; }
+  .hl-cyan { color: var(--cyan); font-weight: 600; }
+  .hl-gold { color: var(--gold); font-weight: 600; }
+  .hl-crimson { color: var(--ember); font-weight: 600; }
+
+  /* Glowing Jade Scroll Trigger Button (弹出天机玉简) */
+  .jade-btn {
+    width: 100%;
+    margin-top: 8px;
+    padding: 9px 13px;
+    border-radius: 12px;
+    border: 1px solid rgba(56, 232, 255, 0.45);
+    background: linear-gradient(90deg, rgba(0, 184, 217, 0.16) 0%, rgba(12, 28, 42, 0.85) 55%, rgba(226, 183, 110, 0.14) 100%);
+    color: var(--ink);
+    font-family: var(--font-serif);
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 0 18px rgba(0, 184, 217, 0.18);
+    transition: all 0.25s ease;
+    flex-shrink: 0;
+  }
+  .jade-btn:active { transform: scale(0.98); }
+  .jade-btn-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+  .jade-glyph {
+    width: 22px;
+    height: 22px;
+    border-radius: 6px;
+    border: 1px solid var(--cyan);
+    background: rgba(56, 232, 255, 0.15);
+    color: var(--cyan);
+    font-size: 11px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    box-shadow: 0 0 8px rgba(56, 232, 255, 0.45);
+  }
+  .jade-arrow {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--gold);
+    flex-shrink: 0;
+  }
+
+  /* Segmented Tabs */
+  .seg-bar {
+    display: flex;
+    gap: 4px;
+    padding: 3px;
+    border-radius: 11px;
+    background: rgba(4, 10, 17, 0.82);
+    border: 1px solid rgba(56, 232, 255, 0.22);
+    margin: 7px 0;
+    flex-shrink: 0;
+  }
+  .seg-btn {
+    flex: 1;
+    border: none;
+    background: transparent;
+    color: var(--ink-dim);
+    font-family: var(--font-serif);
+    font-size: 11.5px;
+    padding: 6px 6px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.22s ease;
+  }
+  .seg-btn.active {
+    background: linear-gradient(135deg, rgba(0, 184, 217, 0.36), rgba(56, 232, 255, 0.2));
+    color: #fff;
+    border: 1px solid rgba(56, 232, 255, 0.55);
+    box-shadow: 0 0 12px rgba(56, 232, 255, 0.28);
+  }
+
+  /* Ancient-Tech Range Slider */
+  input[type="range"].tech-slider {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 28px;
+    background: transparent;
+    cursor: pointer;
+    touch-action: none;
+  }
+  input[type="range"].tech-slider:focus { outline: none; }
+  input[type="range"].tech-slider::-webkit-slider-runnable-track {
+    height: 4px;
+    border-radius: 99px;
+    background: linear-gradient(90deg, var(--crimson) 0%, var(--gold) 50%, var(--cyan) 100%);
+  }
+  input[type="range"].tech-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 20px;
+    height: 20px;
+    margin-top: -8px;
+    border-radius: 50%;
+    background: #06121C;
+    border: 2.5px solid var(--cyan);
+    box-shadow: 0 0 12px var(--cyan-glow);
+  }
+  input[type="range"].tech-slider::-moz-range-track {
+    height: 4px;
+    border-radius: 99px;
+    background: linear-gradient(90deg, var(--crimson) 0%, var(--gold) 50%, var(--cyan) 100%);
+  }
+  input[type="range"].tech-slider::-moz-range-thumb {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: #06121C;
+    border: 2.5px solid var(--cyan);
+    box-shadow: 0 0 12px var(--cyan-glow);
+  }
+
+  /* ==========================================================================
+     5. SLIDE 1 — COVER: LHT GEOMETRIC REASSEMBLY + SHEIKAH SCANNER
+     ========================================================================== */
+  .cover-slide {
+    justify-content: space-between;
+    text-align: center;
+    padding-top: 6px;
+  }
+
+  .cover-emblem-wrap {
+    position: relative;
+    width: 206px;
+    height: 206px;
+    margin: 4px auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .orbit-cw { animation: spinCW 34s linear infinite; transform-origin: center; }
+  .orbit-ccw { animation: spinCCW 48s linear infinite; transform-origin: center; }
+  @keyframes spinCW { to { transform: rotate(360deg); } }
+  @keyframes spinCCW { to { transform: rotate(-360deg); } }
+
+  /* Logo reassembly transition */
+  .logo-seg { transition: transform 0.9s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.7s ease; }
+  .slide:not(.active) .l-left { transform: translate(-24px, 16px); opacity: 0; }
+  .slide:not(.active) .l-right { transform: translate(24px, 16px); opacity: 0; }
+  .slide:not(.active) .l-mid { transform: scaleX(0); transform-origin: center; opacity: 0; }
+  .slide:not(.active) .l-bot { transform: translateY(20px); opacity: 0; }
+  .slide:not(.active) .l-red1 { transform: translate(-18px, -24px) scale(0.4); opacity: 0; }
+  .slide:not(.active) .l-red2 { transform: translate(18px, -24px) scale(0.4); opacity: 0; }
+
+  .slide.active .l-left { transform: none; opacity: 1; transition-delay: 0.1s; }
+  .slide.active .l-right { transform: none; opacity: 1; transition-delay: 0.18s; }
+  .slide.active .l-mid { transform: scaleX(1); opacity: 1; transition-delay: 0.32s; }
+  .slide.active .l-bot { transform: none; opacity: 1; transition-delay: 0.42s; }
+  .slide.active .l-red1 { transform: none; opacity: 1; transition-delay: 0.56s; }
+  .slide.active .l-red2 { transform: none; opacity: 1; transition-delay: 0.64s; }
+
+  @keyframes crimsonPulse {
+    0%, 100% { fill: #C82D22; filter: drop-shadow(0 0 4px rgba(217, 56, 44, 0.6)); }
+    50% { fill: #FF5538; filter: drop-shadow(0 0 13px rgba(255, 107, 53, 0.95)); }
+  }
+  .slide.active .l-red1, .slide.active .l-red2 {
+    animation: crimsonPulse 3s ease-in-out 1.2s infinite;
+  }
+
+  /* Cover Cyan Scanner Sweep */
+  .scanner-beam {
+    position: absolute;
+    left: 16%;
+    right: 16%;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--cyan), #fff, var(--cyan), transparent);
+    box-shadow: 0 0 14px var(--cyan);
+    opacity: 0.85;
+    animation: scanSweep 3.4s ease-in-out infinite;
+    pointer-events: none;
+  }
+  @keyframes scanSweep {
+    0% { top: 20%; opacity: 0; }
+    15% { opacity: 0.9; }
+    85% { opacity: 0.9; }
+    100% { top: 80%; opacity: 0; }
+  }
+
+  .cover-title {
+    font-family: var(--font-serif);
+    font-size: 31px;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    padding-left: 0.18em;
+    background: linear-gradient(180deg, #FFFFFF 0%, #BFEAF5 58%, #E2B76E 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .cover-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 6px;
+    padding: 4px 14px;
+    border-radius: 999px;
+    border: 1px solid rgba(56, 232, 255, 0.38);
+    background: rgba(0, 184, 217, 0.12);
+    font-family: var(--font-serif);
+    font-size: 13px;
+    letter-spacing: 0.14em;
+    color: var(--cyan);
+  }
+
+  .cta-primary {
+    width: 100%;
+    padding: 13px 18px;
+    border-radius: 14px;
+    border: 1px solid rgba(56, 232, 255, 0.72);
+    background: linear-gradient(135deg, rgba(0, 184, 217, 0.34) 0%, rgba(12, 34, 52, 0.92) 55%, rgba(217, 56, 44, 0.38) 100%);
+    color: #fff;
+    font-family: var(--font-serif);
+    font-size: 14.5px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    cursor: pointer;
+    box-shadow: 0 0 24px rgba(56, 232, 255, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: transform 0.2s ease, box-shadow 0.25s ease;
+  }
+  .cta-primary:active { transform: scale(0.97); }
+
+  /* ==========================================================================
+     6. INTERACTIVE MODULE SPECIFIC STYLES (SLIDES 2–10)
+     ========================================================================== */
+  /* Slide 3: 3-Layer Stack & Superposition */
+  .arch-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .arch-layer {
+    padding: 9px 11px;
+    border-radius: 11px;
+    border: 1px solid rgba(56, 232, 255, 0.2);
+    background: rgba(8, 17, 27, 0.85);
+    cursor: pointer;
+    transition: all 0.24s ease;
+  }
+  .arch-layer.selected {
+    border-color: var(--cyan);
+    background: rgba(0, 184, 217, 0.16);
+    box-shadow: 0 0 16px rgba(56, 232, 255, 0.22);
+  }
+  .arch-layer.warn.selected {
+    border-color: var(--ember);
+    background: rgba(217, 56, 44, 0.18);
+    box-shadow: 0 0 16px rgba(217, 56, 44, 0.25);
+  }
+
+  .quantum-stage {
+    position: relative;
+    height: 158px;
+    border-radius: 12px;
+    overflow: hidden;
+    background: radial-gradient(circle at center, #0D1E2E 0%, #05090F 76%);
+    border: 1px solid rgba(56, 232, 255, 0.28);
+  }
+  .quantum-stage canvas { width: 100%; height: 100%; display: block; }
+
+  /* Slide 4: Bottleneck Curve + DL 3-Layer */
+  .dl-pipeline {
+    display: grid;
+    grid-template-columns: 1fr 14px 1fr 14px 1fr;
+    align-items: center;
+    gap: 3px;
+    margin-top: 6px;
+  }
+  .dl-box {
+    padding: 7px 5px;
+    border-radius: 9px;
+    border: 1px solid rgba(56, 232, 255, 0.26);
+    background: rgba(7, 17, 28, 0.88);
+    text-align: center;
+  }
+  .dl-box strong {
+    display: block;
+    font-family: var(--font-serif);
+    font-size: 11px;
+    color: var(--cyan);
+  }
+  .dl-box span {
+    display: block;
+    font-size: 9.5px;
+    color: var(--ink-dim);
+    margin-top: 2px;
+    line-height: 1.25;
+  }
+
+  /* Slide 5: 6 Brainwaves Grid */
+  .wave-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    margin: 6px 0;
+  }
+  .wave-chip {
+    padding: 7px 5px;
+    border-radius: 10px;
+    border: 1px solid rgba(56, 232, 255, 0.2);
+    background: rgba(8, 16, 26, 0.88);
+    color: var(--ink-dim);
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.22s ease;
+  }
+  .wave-chip strong {
+    display: block;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--ink);
+  }
+  .wave-chip span {
+    display: block;
+    font-size: 9.5px;
+    margin-top: 1px;
+  }
+  .wave-chip.active {
+    border-color: var(--cyan);
+    background: rgba(0, 184, 217, 0.24);
+    color: #fff;
+    box-shadow: 0 0 14px rgba(56, 232, 255, 0.35);
+  }
+  .wave-chip.active.epsilon {
+    border-color: var(--gold);
+    background: linear-gradient(135deg, rgba(226, 183, 110, 0.28), rgba(217, 56, 44, 0.25));
+    box-shadow: 0 0 18px rgba(226, 183, 110, 0.48);
+  }
+
+  /* Slide 6: Bardo 3-Stage Filter */
+  .bardo-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 5px;
+    margin-bottom: 6px;
+  }
+  .bardo-btn {
+    padding: 7px 4px;
+    border-radius: 9px;
+    border: 1px solid rgba(56, 232, 255, 0.2);
+    background: rgba(7, 15, 24, 0.86);
+    color: var(--ink-dim);
+    font-family: var(--font-serif);
+    font-size: 11px;
+    cursor: pointer;
+    transition: all 0.22s ease;
+  }
+  .bardo-btn.active {
+    border-color: var(--cyan);
+    background: rgba(0, 184, 217, 0.24);
+    color: #fff;
+  }
+
+  /* Slide 8: 7 Reality Chips & 6 Scientists */
+  .rune-chip-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-bottom: 8px;
+  }
+  .rune-chip {
+    padding: 5px 9px;
+    border-radius: 8px;
+    border: 1px solid rgba(56, 232, 255, 0.24);
+    background: rgba(9, 18, 29, 0.88);
+    color: var(--ink-dim);
+    font-family: var(--font-serif);
+    font-size: 11px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .rune-chip.active {
+    border-color: var(--gold);
+    background: rgba(226, 183, 110, 0.22);
+    color: #fff;
+    box-shadow: 0 0 10px rgba(226, 183, 110, 0.3);
+  }
+
+  /* Slide 9: Game Cheat Engine Memory Matrix */
+  .mem-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 4px;
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    margin: 6px 0;
+  }
+  .mem-cell {
+    padding: 5px 4px;
+    border-radius: 6px;
+    border: 1px solid rgba(56, 232, 255, 0.16);
+    background: rgba(6, 15, 24, 0.88);
+    color: var(--ink-dim);
+    text-align: center;
+    transition: all 0.35s ease;
+  }
+  .mem-cell.dim { opacity: 0.22; border-color: rgba(255,255,255,0.05); }
+  .mem-cell.locked {
+    border-color: var(--cyan);
+    background: rgba(56, 232, 255, 0.24);
+    color: #fff;
+    box-shadow: 0 0 14px var(--cyan-glow);
+    transform: scale(1.05);
+  }
+
+  /* Slide 10: Dayan 49 Stalks + 6-Yao Results */
+  .stalks-rack {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    height: 44px;
+    padding: 6px 8px;
+    border-radius: 10px;
+    background: rgba(4, 10, 17, 0.9);
+    border: 1px solid rgba(56, 232, 255, 0.22);
+    gap: 1.5px;
+  }
+  .stalk-bar {
+    flex: 1;
+    height: 28px;
+    border-radius: 2px;
+    background: linear-gradient(180deg, var(--cyan), rgba(0, 184, 217, 0.35));
+    transition: all 0.32s ease;
+  }
+  .stalk-bar.used {
+    height: 6px;
+    opacity: 0.16;
+    background: var(--ink-muted);
+  }
+  .stalk-bar.taiji {
+    background: linear-gradient(180deg, var(--ember), var(--gold));
+    height: 32px;
+    box-shadow: 0 0 8px rgba(255, 107, 53, 0.7);
+    margin-right: 4px;
+  }
+
+  .dayan-yao-list {
+    display: flex;
+    flex-direction: column-reverse;
+    gap: 4px;
+    margin: 6px 0;
+  }
+  .dayan-yao-row {
+    display: grid;
+    grid-template-columns: 34px 1fr 56px;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 8px;
+    border-radius: 7px;
+    background: rgba(8, 17, 27, 0.76);
+    border: 1px solid rgba(56, 232, 255, 0.12);
+    min-height: 24px;
+  }
+  .dayan-yao-row.filled {
+    border-color: rgba(56, 232, 255, 0.38);
+    background: rgba(0, 184, 217, 0.1);
+  }
+  .dayan-yao-row.moving {
+    border-color: rgba(255, 107, 53, 0.65);
+    background: rgba(217, 56, 44, 0.16);
+  }
+
+  /* ==========================================================================
+     7. HOLOGRAPHIC JADE SCROLL MODAL (天机玉简全息扩展框)
+     ========================================================================== */
+  .jade-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 80;
+    background: rgba(2, 6, 11, 0.8);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px 12px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.28s ease;
+  }
+  .jade-overlay.open {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  /* Light-Gate Laser Sweep Expansion Animation */
+  .jade-modal {
+    position: relative;
+    width: 100%;
+    max-height: 86%;
+    background: linear-gradient(180deg, rgba(9, 19, 30, 0.98) 0%, rgba(5, 11, 18, 0.99) 100%);
+    border: 1px solid var(--cyan);
+    border-radius: 18px;
+    box-shadow: 0 0 42px rgba(56, 232, 255, 0.28), inset 0 0 24px rgba(0, 184, 217, 0.12);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    transform: scaleY(0.06) scaleX(0.92);
+    opacity: 0;
+    transition: transform 0.38s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.28s ease;
+  }
+  .jade-overlay.open .jade-modal {
+    transform: scaleY(1) scaleX(1);
+    opacity: 1;
+  }
+
+  .jade-laser-line {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--cyan), #fff, var(--gold), transparent);
+    box-shadow: 0 0 16px var(--cyan);
+    z-index: 5;
+  }
+
+  .jade-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 13px 15px 10px;
+    border-bottom: 1px solid rgba(56, 232, 255, 0.24);
+    background: rgba(0, 184, 217, 0.08);
+    flex-shrink: 0;
+  }
+  .jade-title {
+    font-family: var(--font-serif);
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--cyan);
+    letter-spacing: 0.08em;
+  }
+  .jade-sub {
+    font-family: var(--font-mono);
+    font-size: 9px;
+    color: var(--gold);
+    letter-spacing: 0.14em;
+    margin-top: 2px;
+  }
+
+  .jade-body {
+    padding: 14px 15px 18px;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    font-size: 12.5px;
+    line-height: 1.68;
+    color: var(--ink);
+    user-select: text;
+    -webkit-user-select: text;
+  }
+  .jade-body h4 {
+    font-family: var(--font-serif);
+    font-size: 13.5px;
+    color: var(--gold);
+    margin: 12px 0 5px;
+    padding-left: 8px;
+    border-left: 2.5px solid var(--cyan);
+  }
+  .jade-body h4:first-child { margin-top: 0; }
+  .jade-body p { margin-bottom: 8px; color: #D4E3EC; }
+  .jade-body blockquote {
+    margin: 8px 0 10px;
+    padding: 9px 11px;
+    border-left: 2.5px solid var(--ember);
+    background: rgba(217, 56, 44, 0.1);
+    border-radius: 0 10px 10px 0;
+    font-family: var(--font-serif);
+    color: #FFF4E8;
+    font-size: 12.5px;
+  }
+  .jade-body ul, .jade-body ol {
+    padding-left: 18px;
+    margin-bottom: 10px;
+    color: #D4E3EC;
+  }
+  .jade-body li { margin-bottom: 6px; }
+  .jade-body table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 8px 0 12px;
+    font-size: 11px;
+  }
+  .jade-body th {
+    background: rgba(0, 184, 217, 0.18);
+    color: var(--cyan);
+    text-align: left;
+    padding: 6px 7px;
+    border: 1px solid rgba(56, 232, 255, 0.25);
+    font-family: var(--font-serif);
+  }
+  .jade-body td {
+    padding: 6px 7px;
+    border: 1px solid rgba(56, 232, 255, 0.16);
+    vertical-align: top;
+    color: #D5E4ED;
+  }
+  .jade-question {
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1px solid rgba(226, 183, 110, 0.42);
+    background: rgba(226, 183, 110, 0.08);
+    margin-top: 8px;
+  }
+
+  /* ==========================================================================
+     8. DIRECTORY DRAWER (天工目录) & BOTTOM CAPSULE NAV
+     ========================================================================== */
+  .toc-backdrop {
+    position: absolute;
+    inset: 0;
+    z-index: 65;
+    background: rgba(2, 6, 10, 0.72);
+    backdrop-filter: blur(5px);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.28s ease;
+  }
+  .toc-backdrop.open { opacity: 1; pointer-events: auto; }
+
+  .toc-drawer {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 84%;
+    max-width: 320px;
+    z-index: 70;
+    background: linear-gradient(180deg, #09131F 0%, #050A11 100%);
+    border-right: 1px solid rgba(56, 232, 255, 0.34);
+    padding: max(16px, env(safe-area-inset-top)) 14px 18px;
+    display: flex;
+    flex-direction: column;
+    transform: translateX(-100%);
+    transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .toc-drawer.open { transform: translateX(0); }
+
+  .toc-list {
+    list-style: none;
+    flex: 1;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    margin-top: 10px;
+  }
+  .toc-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 10px;
+    border-radius: 10px;
+    border: 1px solid transparent;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .toc-item:hover { background: rgba(56, 232, 255, 0.06); }
+  .toc-item.active {
+    background: rgba(0, 184, 217, 0.16);
+    border-color: rgba(56, 232, 255, 0.5);
+  }
+
+  /* Bottom Navigation */
+  .bottom-nav {
+    position: relative;
+    z-index: 25;
+    padding: 7px 14px max(10px, env(safe-area-inset-bottom));
+    border-top: 1px solid rgba(56, 232, 255, 0.18);
+    background: rgba(5, 10, 16, 0.94);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .nav-btn {
+    height: 34px;
+    padding: 0 12px;
+    border-radius: 10px;
+    border: 1px solid rgba(56, 232, 255, 0.32);
+    background: rgba(10, 22, 34, 0.85);
+    color: var(--ink);
+    font-family: var(--font-serif);
+    font-size: 12px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: all 0.2s ease;
+  }
+  .nav-btn:disabled { opacity: 0.25; cursor: default; }
+  .nav-btn:not(:disabled):active { transform: scale(0.94); border-color: var(--cyan); }
+  .nav-btn.primary {
+    border-color: rgba(56, 232, 255, 0.6);
+    background: linear-gradient(135deg, rgba(0, 184, 217, 0.34), rgba(10, 26, 40, 0.9));
+  }
+
+  .page-indicator {
+    text-align: center;
+    min-width: 0;
+    flex: 1;
+    cursor: pointer;
+  }
+  .page-ind-title {
+    font-family: var(--font-serif);
+    font-size: 11.5px;
+    color: var(--ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .page-ind-num {
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    color: var(--cyan);
+    letter-spacing: 0.14em;
+  }
+
+  /* Toast */
+  .toast {
+    position: absolute;
+    top: calc(max(10px, env(safe-area-inset-top)) + 52px);
+    left: 50%;
+    transform: translate(-50%, -6px);
+    z-index: 90;
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: rgba(7, 18, 28, 0.94);
+    border: 1px solid var(--cyan);
+    color: var(--cyan);
+    font-family: var(--font-serif);
+    font-size: 11px;
+    white-space: nowrap;
+    box-shadow: 0 0 18px rgba(56, 232, 255, 0.35);
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.28s ease;
+  }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+</style>
+</head>
+<body>
+<div class="theater-bg">
+  <div class="deck-shell" id="deckShell" role="application" aria-label="周易决策学第二章：占筮的原理">
+
+    <!-- Ancient Bronze Cloud-Thunder & Heluo Star-Orbit Geometric Backdrop -->
+    <svg class="ancient-backdrop-svg" viewBox="0 0 430 880" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <defs>
+        <pattern id="yunleiPattern" width="48" height="48" patternUnits="userSpaceOnUse">
+          <path d="M4 4 H44 V44 H12 V16 H34 V34 H22 V24 H28" fill="none" stroke="rgba(226,183,110,0.085)" stroke-width="0.8"/>
+          <circle cx="24" cy="24" r="1.2" fill="rgba(56,232,255,0.12)"/>
+        </pattern>
+        <radialGradient id="sheikahAura" cx="50%" cy="34%" r="58%">
+          <stop offset="0%" stop-color="rgba(0,184,217,0.16)"/>
+          <stop offset="60%" stop-color="rgba(5,11,18,0.02)"/>
+          <stop offset="100%" stop-color="rgba(5,8,13,0)"/>
+        </radialGradient>
+      </defs>
+      <rect width="430" height="880" fill="url(#yunleiPattern)"/>
+      <rect width="430" height="880" fill="url(#sheikahAura)"/>
+      <!-- Large Celestial Orbit Rings -->
+      <g transform="translate(215, 340)" opacity="0.55">
+        <circle r="195" fill="none" stroke="rgba(56,232,255,0.14)" stroke-width="0.9" stroke-dasharray="4 8"/>
+        <circle r="142" fill="none" stroke="rgba(226,183,110,0.12)" stroke-width="0.8"/>
+        <line x1="-220" y1="0" x2="220" y2="0" stroke="rgba(56,232,255,0.07)" stroke-width="0.7"/>
+        <line x1="0" y1="-260" x2="0" y2="260" stroke="rgba(56,232,255,0.07)" stroke-width="0.7"/>
+      </g>
+    </svg>
+    <div class="scanline-overlay"></div>
+    <canvas id="fxCanvas"></canvas>
+
+    <!-- ======================================================================
+         TOP CHROME — 10-SEGMENT STORY BAR + HUD
+         ====================================================================== -->
+    <header class="top-chrome" data-no-swipe="true">
+      <div class="story-bars" id="storyBars"></div>
+      <div class="hud-row">
+        <button class="brand-trigger" id="openTocBtn" title="打开天工目录">
+          <!-- Inline LHT Red-Black Block Logo -->
+          <svg width="26" height="26" viewBox="0 0 100 100" aria-label="龍鶴堂徽标">
+            <rect width="100" height="100" rx="14" fill="#060A10" stroke="rgba(56,232,255,0.45)" stroke-width="3"/>
+            <rect x="13" y="26" width="15" height="62" fill="#FFFFFF"/>
+            <rect x="72" y="26" width="15" height="62" fill="#FFFFFF"/>
+            <rect x="13" y="45" width="74" height="14" fill="#FFFFFF"/>
+            <rect x="13" y="74" width="74" height="14" fill="#FFFFFF"/>
+            <rect x="13" y="11" width="15" height="15" fill="#D9382C"/>
+            <rect x="72" y="11" width="15" height="15" fill="#D9382C"/>
+          </svg>
+          <div>
+            <div class="brand-title">龍鶴堂 · 占筮原理</div>
+            <div class="brand-sub" id="hudCounter">CH.02 · 01/10</div>
+          </div>
+        </button>
+
+        <div class="hud-actions">
+          <button class="rune-pill active-cyan" id="sfxBtn" title="切换上古科技交互音效">
+            <span class="sfx-bars on" id="sfxBars"><span></span><span></span><span></span></span>
+            <span id="sfxLabel">音效</span>
+          </button>
+          <button class="rune-pill" id="cinemaBtn" title="影片自动演易模式">
+            <span id="cinemaDot" style="width:6px;height:6px;border-radius:50%;background:var(--gold);display:inline-block;"></span>
+            <span id="cinemaLabel">影片</span>
+          </button>
+          <button class="rune-pill icon-pill" id="tocIconBtn" title="天工目录">☰</button>
+          <button class="rune-pill icon-pill desktop-only" id="expandBtn" title="切换宽屏剧场">⤢</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- ======================================================================
+         10 SLIDES VIEWPORT
+         ====================================================================== -->
+    <main class="slides-viewport" id="slidesViewport">
+
+      <!-- ==================== SLIDE 01: 启仪封面 ==================== -->
+      <section class="slide cover-slide active" data-index="0" data-title="启仪 · 占筮的原理">
+        <div class="reveal d1" style="margin-top:4px;">
+          <div style="display:inline-flex;align-items:center;gap:7px;padding:3px 12px;border-radius:99px;border:1px solid rgba(226,183,110,0.35);background:rgba(226,183,110,0.08);">
+            <span style="width:6px;height:6px;border-radius:50%;background:var(--crimson);box-shadow:0 0 8px var(--crimson);"></span>
+            <span style="font-family:var(--font-mono);font-size:9.5px;letter-spacing:0.16em;color:var(--gold);">DRAGON-CRANE HALL · ANCIENT TECH</span>
+          </div>
+        </div>
+
+        <!-- Center Emblem: Dual Celestial Rings + LHT Logo + Sheikah Scanner -->
+        <div class="cover-emblem-wrap reveal d2">
+          <div class="scanner-beam"></div>
+          <svg viewBox="0 0 220 220" width="206" height="206" style="overflow:visible;">
+            <g class="orbit-cw" opacity="0.72">
+              <circle cx="110" cy="110" r="102" fill="none" stroke="rgba(56,232,255,0.35)" stroke-width="1" stroke-dasharray="4 7"/>
+              <circle cx="110" cy="8" r="3" fill="#38E8FF"/>
+              <circle cx="110" cy="212" r="3" fill="#E2B76E"/>
+              <circle cx="8" cy="110" r="2.5" fill="#D9382C"/>
+              <circle cx="212" cy="110" r="2.5" fill="#38E8FF"/>
+            </g>
+            <g class="orbit-ccw" opacity="0.65">
+              <circle cx="110" cy="110" r="82" fill="none" stroke="rgba(226,183,110,0.36)" stroke-width="0.9" stroke-dasharray="14 6"/>
+              <polygon points="110,22 115,32 105,32" fill="#38E8FF"/>
+              <polygon points="110,198 115,188 105,188" fill="#E2B76E"/>
+            </g>
+            <!-- LHT Red-Black Block Geometric Logo -->
+            <g transform="translate(60, 60)">
+              <rect width="100" height="100" rx="14" fill="#04070B" stroke="rgba(56,232,255,0.5)" stroke-width="1.8"/>
+              <rect class="logo-seg l-left" x="13" y="26" width="15" height="62" fill="#FFFFFF"/>
+              <rect class="logo-seg l-right" x="72" y="26" width="15" height="62" fill="#FFFFFF"/>
+              <rect class="logo-seg l-mid" x="13" y="45" width="74" height="14" fill="#FFFFFF"/>
+              <rect class="logo-seg l-bot" x="13" y="74" width="74" height="14" fill="#FFFFFF"/>
+              <rect class="logo-seg l-red1" x="13" y="11" width="15" height="15" fill="#D9382C"/>
+              <rect class="logo-seg l-red2" x="72" y="11" width="15" height="15" fill="#D9382C"/>
+            </g>
+          </svg>
+        </div>
+
+        <div class="reveal d3">
+          <h1 class="cover-title">周易决策学</h1>
+          <div class="cover-badge">第二章 · 占筮的原理</div>
+          <div style="font-family:var(--font-mono);font-size:9.5px;letter-spacing:0.15em;color:var(--ink-muted);margin-top:6px;">
+            THEORETICAL FOUNDATIONS OF I CHING DIVINATION · 主讲 王仙之
+          </div>
+        </div>
+
+        <div class="tech-card gold-frame reveal d3" style="text-align:left;margin:8px 0;">
+          <p style="font-family:var(--font-serif);font-size:12.5px;line-height:1.68;color:var(--ink);">
+            古人构建原始宇宙模型以观测时空、规划未来。当卦爻系统展现出不可思议的<span class="hl-cyan">极高准验性</span>时，连先民自己也归之神明——它底层究竟是如何运行的？
+          </p>
+        </div>
+
+        <div class="reveal d4" style="margin-bottom:2px;" data-no-swipe="true">
+          <button class="cta-primary" id="bootInstrumentBtn">
+            <span>启动上古天工仪 · 探索占筮原理</span>
+            <span>→</span>
+          </button>
+          <div style="font-size:10px;color:var(--ink-muted);margin-top:7px;letter-spacing:0.08em;">
+            纯交互科技音效 · 零背景音乐 · 点击「玉简」展开完整原典精解
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== SLIDE 02: 模拟宇宙的二进制语言 ==================== -->
+      <section class="slide" data-index="1" data-title="模拟宇宙的二进制语言">
+        <div class="eyebrow reveal">
+          <span>02 · BINARY COSMOS &amp; PARADOX</span>
+          <span class="eyebrow-tag">图灵完备 · 算力悖论</span>
+        </div>
+        <h2 class="slide-h2 reveal d1">模拟宇宙的二进制语言</h2>
+        <p class="slide-lead reveal d2">
+          卦爻如同<span class="hl-cyan">细胞自动机</span>，具图灵完备性，理论上可模拟一切未来；但现实暴力穷举所需算力是天文数字。其准验性之所以客观存在，因为对象规律就是<span class="hl-gold">“变化本身”</span>。
+        </p>
+
+        <!-- Interactive: Rational vs Intuitive Frequency Resonator -->
+        <div class="tech-card reveal d2" style="margin-top:8px;flex:1;display:flex;flex-direction:column;justify-content:space-between;" data-no-swipe="true">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+            <span style="font-family:var(--font-serif);font-size:12px;color:var(--cyan);">理性 / 感性频率推演仪</span>
+            <span id="s2StatusPill" style="font-family:var(--font-mono);font-size:10px;padding:2px 8px;border-radius:99px;background:rgba(56,232,255,0.18);color:var(--cyan);border:1px solid rgba(56,232,255,0.45);">母语直觉共振 · 准验 94%</span>
+          </div>
+
+          <div style="background:rgba(4,10,17,0.88);border:1px solid rgba(56,232,255,0.2);border-radius:11px;padding:8px 6px;margin:4px 0;">
+            <svg id="s2WaveSvg" viewBox="0 0 320 116" style="width:100%;height:112px;display:block;"></svg>
+          </div>
+
+          <div id="s2ModeDesc" style="font-size:11.5px;color:var(--ink);line-height:1.5;min-height:36px;margin:4px 0;">
+            开放感性态：如同母语者脱口而出，瞬间捕捉瞬息万变的一丝气息与念头道标。
+          </div>
+
+          <div>
+            <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--ink-dim);margin-bottom:2px;">
+              <span style="color:var(--ember);">◀ 格式化理性分析 (算力过载)</span>
+              <span style="color:var(--cyan);">开放直觉母语模式 ▶</span>
+            </div>
+            <input type="range" id="s2Slider" class="tech-slider" min="0" max="100" value="84" />
+          </div>
+        </div>
+
+        <button class="jade-btn reveal d3" data-jade="jade-s2" data-no-swipe="true">
+          <span class="jade-btn-left">
+            <span class="jade-glyph">简</span>
+            <span>玉简 · 系辞原典、母语类比与玄学边界</span>
+          </span>
+          <span class="jade-arrow">展开 ↗</span>
+        </button>
+      </section>
+
+      <!-- ==================== SLIDE 03: 顶级硬件与落后操作系统 ==================== -->
+      <section class="slide" data-index="2" data-title="顶级硬件与落后操作系统">
+        <div class="eyebrow reveal">
+          <span>03 · HARDWARE, OS &amp; COLLAPSE</span>
+          <span class="eyebrow-tag">顶配主机 × Win95</span>
+        </div>
+        <h2 class="slide-h2 reveal d1">顶级硬件与知见坍塌</h2>
+        <p class="slide-lead reveal d2">
+          人体大脑乃堪比宇宙的<span class="hl-cyan">顶级硬件</span>（平日被生理枷锁限能防伤），周易是模拟宇宙的软件，真正拖后腿的是落后的操作系统——<span class="hl-crimson">经验知识</span>。
+        </p>
+
+        <div class="seg-bar reveal d2" data-no-swipe="true">
+          <button class="seg-btn active" data-s3mode="arch">硬件 / 软件 / 系统诊断</button>
+          <button class="seg-btn" data-s3mode="collapse">量子叠加态 → 知见坍塌</button>
+        </div>
+
+        <!-- Mode A: 3-Layer Diagnosis -->
+        <div id="s3ArchPanel" class="reveal d3" style="flex:1;display:flex;flex-direction:column;justify-content:space-between;" data-no-swipe="true">
+          <div class="arch-stack" id="s3ArchStack">
+            <div class="arch-layer selected" data-layer="hw">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <strong style="font-family:var(--font-serif);font-size:13px;color:var(--cyan);">① 顶级硬件：人体与大脑（小宇宙）</strong>
+                <span style="font-family:var(--font-mono);font-size:9.5px;color:var(--gold);">1000亿神经元</span>
+              </div>
+              <div style="font-size:11px;color:var(--ink-dim);margin-top:3px;">天道作用之场所，潜能堪比“天才/觉者”，平日受生理枷锁节能保护，极端应激可暂解。</div>
+            </div>
+            <div class="arch-layer" data-layer="sw">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <strong style="font-family:var(--font-serif);font-size:13px;color:var(--gold);">② 应用软件：周易二进制符号语言</strong>
+                <span style="font-family:var(--font-mono);font-size:9.5px;color:var(--cyan);">图灵完备</span>
+              </div>
+              <div style="font-size:11px;color:var(--ink-dim);margin-top:3px;">能模拟反应宇宙万物演化轨迹的抽象符号系统，需要高阶算力驱动。</div>
+            </div>
+            <div class="arch-layer warn" data-layer="os">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <strong style="font-family:var(--font-serif);font-size:13px;color:var(--ember);">③ 落后系统：经验知识与思维模式</strong>
+                <span style="font-family:var(--font-mono);font-size:9.5px;color:var(--ember);">瓶颈警告 · Win95</span>
+              </div>
+              <div style="font-size:11px;color:var(--ink-dim);margin-top:3px;">顶配主机装几十年前的 Win95！连自己身体都搞不清（医学滞后性），唯利于代际普及传承。</div>
+            </div>
+          </div>
+          <div class="tech-card" id="s3DiagReadout" style="margin-top:7px;font-size:11.5px;color:var(--ink);line-height:1.5;">
+            诊断结论：人体历经宇宙尘埃演化迭代，现代知识文明仅数千年；用落后认知驱动究极造物，性能被严重锁死。
+          </div>
+        </div>
+
+        <!-- Mode B: Quantum Superposition -> Knowledge Collapse -->
+        <div id="s3CollapsePanel" style="display:none;flex:1;flex-direction:column;justify-content:space-between;" data-no-swipe="true">
+          <div class="tech-card" style="flex:1;display:flex;flex-direction:column;justify-content:space-between;">
+            <div class="quantum-stage">
+              <canvas id="s3QCanvas"></canvas>
+              <div style="position:absolute;top:8px;left:10px;right:10px;display:flex;justify-content:space-between;pointer-events:none;">
+                <span id="s3QBadge" style="font-family:var(--font-serif);font-size:11px;padding:2px 8px;border-radius:99px;background:rgba(5,14,22,0.84);border:1px solid var(--cyan);color:var(--cyan);">无有知见 · 量子叠加态</span>
+                <span id="s3QEntropy" style="font-family:var(--font-mono);font-size:10px;color:var(--gold);">可能性: ∞</span>
+              </div>
+            </div>
+            <p id="s3QDesc" style="font-size:11.5px;color:var(--ink-dim);line-height:1.5;margin:7px 0;">
+              “无有知见”如量子叠加态，心灵开放如镜，同时容纳无限信息与可能性。
+            </p>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;">
+              <button class="rune-pill active-crimson" id="btnTriggerCollapse" style="height:36px;justify-content:center;border-radius:10px;">⚡ 产生知见 / 评判</button>
+              <button class="rune-pill active-cyan" id="btnRestoreMirror" style="height:36px;justify-content:center;border-radius:10px;">✦ 放下妄念 · 用心若镜</button>
+            </div>
+          </div>
+        </div>
+
+        <button class="jade-btn reveal d4" data-jade="jade-s3" data-no-swipe="true">
+          <span class="jade-btn-left">
+            <span class="jade-glyph">简</span>
+            <span>玉简 · 华严/道德经/创世记三教原典与究竟和谐</span>
+          </span>
+          <span class="jade-arrow">展开 ↗</span>
+        </button>
+      </section>
+
+      <!-- ==================== SLIDE 04: 潜意识算力与神经网络 ==================== -->
+      <section class="slide" data-index="3" data-title="潜意识算力与深度学习">
+        <div class="eyebrow reveal">
+          <span>04 · SUBCONSCIOUS NEURAL NET</span>
+          <span class="eyebrow-tag">接棒球瞬间演算</span>
+        </div>
+        <h2 class="slide-h2 reveal d1">潜意识算力与深度学习</h2>
+        <p class="slide-lead reveal d2">
+          理性意识是<span class="hl-gold">格式化社会人</span>（有方向、算力慢），潜意识是<span class="hl-cyan">无心智天才孩童</span>（如瞬间接住棒球、自然习得母语）。强用理性学易反成瓶颈！
+        </p>
+
+        <!-- Interactive: Counter-intuitive Learning Curve -->
+        <div class="tech-card reveal d2" style="margin-top:7px;flex:1;display:flex;flex-direction:column;justify-content:space-between;" data-no-swipe="true">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span style="font-family:var(--font-serif);font-size:12px;color:var(--cyan);">学易“反常识准验曲线” · 点击阶段节点</span>
+            <span id="s4PhaseTag" style="font-family:var(--font-mono);font-size:9.5px;color:var(--gold);">STAGE 02</span>
+          </div>
+
+          <svg id="s4CurveSvg" viewBox="0 0 320 112" style="width:100%;height:108px;margin:2px 0;overflow:visible;">
+            <defs>
+              <linearGradient id="curveGrad" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#38E8FF"/>
+                <stop offset="50%" stop-color="#D9382C"/>
+                <stop offset="100%" stop-color="#E2B76E"/>
+              </linearGradient>
+            </defs>
+            <!-- Grid lines -->
+            <line x1="20" y1="92" x2="305" y2="92" stroke="rgba(56,232,255,0.2)" stroke-width="1"/>
+            <line x1="20" y1="20" x2="20" y2="92" stroke="rgba(56,232,255,0.2)" stroke-width="1"/>
+            <text x="16" y="16" fill="#8FA8B8" font-size="8.5" text-anchor="middle">准验</text>
+            <!-- Curve: High -> Dip -> Higher -->
+            <path d="M 38 36 C 92 36, 118 82, 162 82 C 206 82, 232 24, 286 22" fill="none" stroke="url(#curveGrad)" stroke-width="2.6" stroke-linecap="round"/>
+            <!-- Clickable Nodes -->
+            <g class="s4-node" data-stage="0" style="cursor:pointer;">
+              <circle cx="38" cy="36" r="14" fill="transparent"/>
+              <circle class="s4-ring" cx="38" cy="36" r="8" fill="#06121C" stroke="#38E8FF" stroke-width="2"/>
+              <text x="38" y="105" text-anchor="middle" fill="#EBF2F6" font-size="9.5" font-family="serif">①初学入门</text>
+            </g>
+            <g class="s4-node" data-stage="1" style="cursor:pointer;">
+              <circle cx="162" cy="82" r="14" fill="transparent"/>
+              <circle class="s4-ring" cx="162" cy="82" r="9.5" fill="#2A0D0C" stroke="#FF6B35" stroke-width="2.4"/>
+              <text x="162" y="105" text-anchor="middle" fill="#FF6B35" font-size="9.5" font-family="serif" font-weight="700">②中期瓶颈</text>
+            </g>
+            <g class="s4-node" data-stage="2" style="cursor:pointer;">
+              <circle cx="286" cy="22" r="14" fill="transparent"/>
+              <circle class="s4-ring" cx="286" cy="22" r="8" fill="#06121C" stroke="#E2B76E" stroke-width="2"/>
+              <text x="286" y="105" text-anchor="middle" fill="#E2B76E" font-size="9.5" font-family="serif">③突破融通</text>
+            </g>
+          </svg>
+
+          <div id="s4StageBox" style="padding:7px 9px;border-radius:9px;background:rgba(217,56,44,0.12);border:1px solid rgba(255,107,53,0.4);font-size:11.5px;line-height:1.48;color:var(--ink);">
+            <strong style="color:var(--ember);">② 中期瓶颈：</strong>学了一定知识后，理性意识占据主导，知识间相互干扰，反而压制了潜意识的高速演算结果。
+          </div>
+
+          <!-- Deep Learning 3-Layer Mapping -->
+          <div class="dl-pipeline">
+            <div class="dl-box"><strong>输入层</strong><span>卦象多维<br>原始信息</span></div>
+            <div style="text-align:center;color:var(--cyan);font-size:11px;">→</div>
+            <div class="dl-box" style="border-color:rgba(226,183,110,0.45);"><strong>隐藏层</strong><span>大脑神经<br>潜意识演算</span></div>
+            <div style="text-align:center;color:var(--gold);font-size:11px;">→</div>
+            <div class="dl-box"><strong>输出层</strong><span>直觉灵感<br>趋势判断</span></div>
+          </div>
+        </div>
+
+        <button class="jade-btn reveal d3" data-jade="jade-s4" data-no-swipe="true">
+          <span class="jade-btn-left">
+            <span class="jade-glyph">简</span>
+            <span>玉简 · 易学六大高效训练心法与“无秘诀”真相</span>
+          </span>
+          <span class="jade-arrow">展开 ↗</span>
+        </button>
+      </section>
+
+      <!-- ==================== SLIDE 05: 跨维度意识跃迁与六大脑波谱 ==================== -->
+      <section class="slide" data-index="4" data-title="跨维度意识跃迁与脑波谱">
+        <div class="eyebrow reveal">
+          <span>05 · PLANCK BOUNDARY &amp; BRAINWAVES</span>
+          <span class="eyebrow-tag">10⁻³³ cm 像素接口</span>
+        </div>
+        <h2 class="slide-h2 reveal d1">跨维度跃迁与六大脑波谱</h2>
+        <p class="slide-lead reveal d2">
+          本托夫与门罗实验模型：物质世界受限于普朗克尺度（<span class="hl-cyan">底层像素接口</span>）；能量振荡波贯穿所有维度（宏观=引力波，微观=量子振荡波）。
+        </p>
+
+        <!-- Interactive: 6 Brainwaves Live Canvas Oscilloscope -->
+        <div class="tech-card reveal d2" style="margin-top:7px;flex:1;display:flex;flex-direction:column;justify-content:space-between;" data-no-swipe="true">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+            <span id="s5WaveTitle" style="font-family:var(--font-serif);font-size:12.5px;color:var(--cyan);">α 波 (8–13 Hz) · 放松清醒</span>
+            <span id="s5CodeBadge" style="font-family:var(--font-mono);font-size:9.5px;padding:2px 7px;border-radius:99px;background:rgba(56,232,255,0.14);color:var(--cyan);">常规神经电化学</span>
+          </div>
+
+          <div style="position:relative;height:96px;border-radius:10px;overflow:hidden;background:#040A11;border:1px solid rgba(56,232,255,0.24);">
+            <canvas id="s5OscCanvas" style="width:100%;height:100%;display:block;"></canvas>
+            <div style="position:absolute;bottom:5px;right:8px;font-family:var(--font-mono);font-size:9px;color:var(--ink-dim);">
+              大脑代谢能耗: <span id="s5EnergyPct" style="color:var(--gold);">45%</span>
+            </div>
+          </div>
+
+          <!-- Energy Bar -->
+          <div style="height:4px;border-radius:99px;background:rgba(255,255,255,0.1);overflow:hidden;margin:5px 0;">
+            <div id="s5EnergyBar" style="height:100%;width:45%;background:linear-gradient(90deg,var(--cyan),var(--ember));transition:width 0.35s ease;"></div>
+          </div>
+
+          <!-- 6 Wave Rune Buttons -->
+          <div class="wave-grid" id="s5WaveGrid">
+            <button class="wave-chip" data-wave="gamma"><strong>γ &gt;30Hz</strong><span>高度认知</span></button>
+            <button class="wave-chip" data-wave="beta"><strong>β 13-30</strong><span>清醒活动</span></button>
+            <button class="wave-chip active" data-wave="alpha"><strong>α 8-13</strong><span>放松清醒</span></button>
+            <button class="wave-chip" data-wave="theta"><strong>θ 4-8Hz</strong><span>冥想浅眠</span></button>
+            <button class="wave-chip" data-wave="delta"><strong>δ 0.5-4</strong><span>深睡入定</span></button>
+            <button class="wave-chip epsilon" data-wave="epsilon"><strong>ε &lt;0.5Hz</strong><span>超慢神机</span></button>
+          </div>
+
+          <p id="s5WaveDesc" style="font-size:11px;color:var(--ink-dim);line-height:1.45;">
+            频率越低，意识干扰越少、能耗越低；降至 ε 超慢波区间，大脑转入极低能耗的“代码级量子振荡”信道。
+          </p>
+        </div>
+
+        <button class="jade-btn reveal d3" data-jade="jade-s5" data-no-swipe="true">
+          <span class="jade-btn-left">
+            <span class="jade-glyph">简</span>
+            <span>玉简 · 字符“Y”vs视频能耗、代码级振荡与剃刀锋刻字</span>
+          </span>
+          <span class="jade-arrow">展开 ↗</span>
+        </button>
+      </section>
+
+      <!-- ==================== SLIDE 06: 度亡经中有密法、净土调频与禅行 ==================== -->
+      <section class="slide" data-index="5" data-title="中有密法、净土调频与禅行">
+        <div class="eyebrow reveal">
+          <span>06 · BARDO, RESONANCE &amp; ZEN</span>
+          <span class="eyebrow-tag">化身 → 中阴 → 法身</span>
+        </div>
+        <h2 class="slide-h2 reveal d1">中有密法、净土调频与禅行</h2>
+        <p class="slide-lead reveal d2">
+          不同文化用不同语言指向同一跃迁结构：突破普朗克边界，捕捉全域广播的<span class="hl-cyan">“母光明”</span>并达成频率同步。
+        </p>
+
+        <!-- Interactive: 3 Bardo Noise Filter + Mother/Child Wave Lock -->
+        <div class="tech-card reveal d2" style="margin-top:7px;" data-no-swipe="true">
+          <div class="bardo-tabs" id="s6BardoTabs">
+            <button class="bardo-btn active" data-bardo="living">生处中有<br><span style="font-size:9px;opacity:0.75;">两念之间</span></button>
+            <button class="bardo-btn" data-bardo="dream">梦境中有<br><span style="font-size:9px;opacity:0.75;">噪减不稳</span></button>
+            <button class="bardo-btn" data-bardo="dying">临终中有<br><span style="font-size:9px;opacity:0.75;">超低频窗口</span></button>
+          </div>
+
+          <div style="position:relative;height:88px;border-radius:9px;overflow:hidden;background:#040A12;border:1px solid rgba(56,232,255,0.22);">
+            <canvas id="s6BardoCanvas" style="width:100%;height:100%;display:block;"></canvas>
+            <div style="position:absolute;top:5px;left:8px;right:8px;display:flex;justify-content:space-between;font-family:var(--font-mono);font-size:9px;">
+              <span style="color:var(--gold);">— 母光明(全域广播)</span>
+              <span id="s6SyncLabel" style="color:var(--ember);">妄念噪音 88% · 难同步</span>
+            </div>
+          </div>
+          <p id="s6BardoDesc" style="font-size:11px;color:var(--ink-dim);margin-top:6px;line-height:1.45;">
+            生处中有即“上一念过、下一念未起”的普朗克间隙；日常妄念纷飞干扰极大，故最难突破。
+          </p>
+        </div>
+
+        <!-- Bottom Dual-Card Toggle: Pure Land Tuning vs Zen Autopilot -->
+        <div class="tech-card gold-frame reveal d3" style="margin-top:7px;flex:1;display:flex;flex-direction:column;justify-content:space-between;" data-no-swipe="true">
+          <div class="seg-bar" style="margin:0 0 6px;">
+            <button class="seg-btn active" data-s6prac="pureland">净土宗 · 科学调频</button>
+            <button class="seg-btn" data-s6prac="zen">禅行 · 潜意识自动驾驶</button>
+          </div>
+          <div id="s6PracBody" style="font-size:11.5px;line-height:1.52;color:var(--ink);">
+            <strong style="color:var(--gold);">信·愿·行 = 调频三步：</strong><span class="hl-cyan">信</span>（暗示激发潜能）→ <span class="hl-cyan">愿</span>（锁定意识频段）→ <span class="hl-cyan">行</span>（借行为思维微调脑波，达成“同声相应”往生过渡净土）。
+          </div>
+        </div>
+
+        <button class="jade-btn reveal d4" data-jade="jade-s6" data-no-swipe="true">
+          <span class="jade-btn-left">
+            <span class="jade-glyph">简</span>
+            <span>玉简 · 《度亡经》“开源BUG式”密法与净土本质全解</span>
+          </span>
+          <span class="jade-arrow">展开 ↗</span>
+        </button>
+      </section>
+
+      <!-- ==================== SLIDE 07: 代码层 vs 渲染层 & 量子轨迹森林 ==================== -->
+      <section class="slide" data-index="6" data-title="代码层渲染层与轨迹森林">
+        <div class="eyebrow reveal">
+          <span>07 · CODE LAYER &amp; TRAJECTORY TREE</span>
+          <span class="eyebrow-tag">tₚ = 5.39×10⁻⁴⁴ s</span>
+        </div>
+        <h2 class="slide-h2 reveal d1">代码层、渲染层与轨迹树</h2>
+        <p class="slide-lead reveal d2">
+          高维全息区是<span class="hl-cyan">服务器代码层</span>，物质世界是<span class="hl-gold">客户端渲染层</span>。每次有意识或无意识的“选择”，即发送一次渲染请求，使叠加态坍塌为确定时空切片。
+        </p>
+
+        <div class="seg-bar reveal d2" data-no-swipe="true">
+          <button class="seg-btn active" data-s7view="rings">实相三层时空模型</button>
+          <button class="seg-btn" data-s7view="tree">量子轨迹树分支演进</button>
+        </div>
+
+        <!-- View 1: Concentric 3-Layer Reality Model (Fig 2-2) -->
+        <div id="s7RingsPanel" class="tech-card reveal d3" style="flex:1;display:flex;flex-direction:column;justify-content:space-between;" data-no-swipe="true">
+          <svg id="s7RingsSvg" viewBox="0 0 320 162" style="width:100%;height:156px;display:block;">
+            <!-- Outer: Code Layer -->
+            <circle class="s7-ring" data-ring="code" cx="160" cy="81" r="74" fill="rgba(0,184,217,0.06)" stroke="#38E8FF" stroke-width="1.4" stroke-dasharray="5 4" style="cursor:pointer;"/>
+            <!-- Middle: Intermediate -->
+            <circle class="s7-ring" data-ring="mid" cx="160" cy="81" r="50" fill="rgba(226,183,110,0.08)" stroke="#E2B76E" stroke-width="1.5" style="cursor:pointer;"/>
+            <!-- Inner: Render Layer -->
+            <circle class="s7-ring" data-ring="render" cx="160" cy="81" r="27" fill="rgba(217,56,44,0.16)" stroke="#FF6B35" stroke-width="1.6" style="cursor:pointer;"/>
+            <!-- Traversing Holographic / Probability Wave -->
+            <path d="M 14 81 Q 50 56, 86 81 T 158 81 T 230 81 T 306 81" fill="none" stroke="#FF6B35" stroke-width="1.6" opacity="0.85" style="pointer-events:none;"/>
+            <text x="160" y="21" text-anchor="middle" fill="#38E8FF" font-size="9.5" font-family="serif" style="pointer-events:none;">高维信息场（代码层 · ∞密度）</text>
+            <text x="160" y="45" text-anchor="middle" fill="#E2B76E" font-size="9" font-family="serif" style="pointer-events:none;">中间维度（叠加态/信道）</text>
+            <text x="160" y="84" text-anchor="middle" fill="#FFF" font-size="9.5" font-family="serif" font-weight="700" style="pointer-events:none;">渲染层</text>
+            <text x="275" y="68" text-anchor="middle" fill="#FF6B35" font-size="8.5" font-family="serif" style="pointer-events:none;">全息/概率波</text>
+          </svg>
+          <div id="s7RingReadout" style="padding:7px 9px;border-radius:9px;background:rgba(5,12,20,0.86);border:1px solid rgba(56,232,255,0.28);font-size:11.5px;line-height:1.48;color:var(--ink);">
+            点击同心环查看：<strong style="color:var(--cyan);">高维代码层</strong>存储所有过去未来可能，无线性时间；借全息波将信息逐帧投影至物质渲染层。
+          </div>
+        </div>
+
+        <!-- View 2: Quantum Trajectory Tree (Fig 2-3) -->
+        <div id="s7TreePanel" class="tech-card" style="display:none;flex:1;flex-direction:column;justify-content:space-between;" data-no-swipe="true">
+          <div style="display:flex;justify-content:space-between;align-items:center;font-size:10.5px;">
+            <span style="font-family:var(--font-serif);color:var(--cyan);">选择触发帧坍塌 · 生长平行时空切片</span>
+            <span id="s7FrameCounter" style="font-family:var(--font-mono);color:var(--gold);">当前帧: T₀</span>
+          </div>
+          <svg id="s7TreeSvg" viewBox="0 0 320 132" style="width:100%;height:126px;background:rgba(4,10,16,0.85);border-radius:9px;border:1px solid rgba(56,232,255,0.18);margin:5px 0;"></svg>
+          <div style="display:grid;grid-template-columns:1fr 1fr 56px;gap:6px;">
+            <button class="rune-pill active-cyan" id="btnBranchA" style="height:34px;justify-content:center;border-radius:9px;">↖ 抬左手 (A帧)</button>
+            <button class="rune-pill active-crimson" id="btnBranchB" style="height:34px;justify-content:center;border-radius:9px;">↗ 抬右手 (B帧)</button>
+            <button class="rune-pill" id="btnResetTree" style="height:34px;justify-content:center;border-radius:9px;">重置</button>
+          </div>
+        </div>
+
+        <button class="jade-btn reveal d4" data-jade="jade-s7" data-no-swipe="true">
+          <span class="jade-btn-left">
+            <span class="jade-glyph">简</span>
+            <span>玉简 · 量子存储百万倍差、魔兽1666倍类比与引力帧率</span>
+          </span>
+          <span class="jade-arrow">展开 ↗</span>
+        </button>
+      </section>
+
+      <!-- ==================== SLIDE 08: 跨文明共识、科学巨匠与两次觉醒 ==================== -->
+      <section class="slide" data-index="7" data-title="跨文明共识与两次觉醒">
+        <div class="eyebrow reveal">
+          <span>08 · CONVERGENCE &amp; AWAKENING</span>
+          <span class="eyebrow-tag">盲人摸象 · 殊途同归</span>
+        </div>
+        <h2 class="slide-h2 reveal d1">实相共识、巨匠与两次觉醒</h2>
+        <p class="slide-lead reveal d2">
+          宗教、哲学与前沿物理殊途同归。人类经<span class="hl-gold">第一次觉醒</span>（自我意识剥离），终将走向带意识印记主动回归的<span class="hl-cyan">第二次觉醒</span>。
+        </p>
+
+        <div class="seg-bar reveal d2" data-no-swipe="true">
+          <button class="seg-btn active" data-s8tab="systems">七大实相体系</button>
+          <button class="seg-btn" data-s8tab="giants">六位科学巨匠</button>
+          <button class="seg-btn" data-s8tab="awake">两次觉醒回归</button>
+        </div>
+
+        <!-- Tab 1: 7 Reality Systems (Fig 2-4) -->
+        <div id="s8SystemsPanel" class="tech-card reveal d3" style="flex:1;display:flex;flex-direction:column;" data-no-swipe="true">
+          <div class="rune-chip-grid" id="s8SysChips"></div>
+          <div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:6px;">
+            <div style="padding:8px 10px;border-radius:9px;background:rgba(0,184,217,0.1);border:1px solid rgba(56,232,255,0.3);">
+              <div style="font-family:var(--font-mono);font-size:9.5px;color:var(--cyan);">代码层对应（高维本源）</div>
+              <div id="s8SysCode" style="font-size:11.5px;line-height:1.5;margin-top:2px;color:var(--ink);"></div>
+            </div>
+            <div style="padding:8px 10px;border-radius:9px;background:rgba(226,183,110,0.08);border:1px solid rgba(226,183,110,0.3);">
+              <div style="font-family:var(--font-mono);font-size:9.5px;color:var(--gold);">渲染层对应（物质显现）</div>
+              <div id="s8SysRender" style="font-size:11.5px;line-height:1.5;margin-top:2px;color:var(--ink-dim);"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 2: 6 Scientific Giants -->
+        <div id="s8GiantsPanel" class="tech-card" style="display:none;flex:1;flex-direction:column;" data-no-swipe="true">
+          <div class="rune-chip-grid" id="s8GiantChips"></div>
+          <div style="flex:1;display:flex;flex-direction:column;justify-content:center;padding:10px 12px;border-radius:10px;background:rgba(5,12,20,0.85);border-left:3px solid var(--gold);">
+            <div id="s8GiantName" style="font-family:var(--font-serif);font-size:14px;color:var(--gold);font-weight:700;"></div>
+            <div id="s8GiantRole" style="font-size:10px;color:var(--cyan);margin-bottom:6px;"></div>
+            <p id="s8GiantQuote" style="font-family:var(--font-serif);font-size:12.5px;line-height:1.65;color:#F4F8FB;"></p>
+          </div>
+        </div>
+
+        <!-- Tab 3: Two Awakenings & Metacognition Ladder -->
+        <div id="s8AwakePanel" class="tech-card" style="display:none;flex:1;flex-direction:column;justify-content:space-between;" data-no-swipe="true">
+          <div style="font-size:11px;display:flex;flex-direction:column;gap:5px;">
+            <div style="display:grid;grid-template-columns:68px 1fr 56px;gap:6px;padding:5px 7px;border-radius:7px;background:rgba(255,255,255,0.04);">
+              <strong style="color:var(--ink-dim);">本能行为</strong><span>人：吃饭 · 狗：吃饭</span><span style="color:var(--ink-muted);text-align:right;">被动执行</span>
+            </div>
+            <div style="display:grid;grid-template-columns:68px 1fr 56px;gap:6px;padding:5px 7px;border-radius:7px;background:rgba(255,255,255,0.05);">
+              <strong style="color:var(--gold);">基础意识</strong><span>知道“自己在吃饭”</span><span style="color:var(--gold);text-align:right;">高等动物</span>
+            </div>
+            <div style="display:grid;grid-template-columns:68px 1fr 56px;gap:6px;padding:5px 7px;border-radius:7px;background:rgba(0,184,217,0.14);border:1px solid rgba(56,232,255,0.4);">
+              <strong style="color:var(--cyan);">元认知</strong><span>知道“知道自己在吃饭”</span><span style="color:var(--cyan);text-align:right;">人类独有</span>
+            </div>
+          </div>
+          <div style="margin-top:6px;padding:7px 9px;border-radius:9px;background:rgba(217,56,44,0.1);border:1px solid rgba(226,183,110,0.34);font-size:11px;line-height:1.5;">
+            <strong style="color:var(--gold);">第二次觉醒 · 回归态五大特质（如电影《Lucy 超体》）：</strong><br/>
+            <span class="hl-cyan">全知 · 全能 · 遍在 · 永恒 · 自在</span> —— 保留个体意识印记，主动回归代码层重连整体。
+          </div>
+        </div>
+
+        <button class="jade-btn reveal d4" data-jade="jade-s8" data-no-swipe="true">
+          <span class="jade-btn-left">
+            <span class="jade-glyph">简</span>
+            <span>玉简 · 十二文明回归总表、前世缓存与灵魂思考题</span>
+          </span>
+          <span class="jade-arrow">展开 ↗</span>
+        </button>
+      </section>
+
+      <!-- ==================== SLIDE 09: 梅花易数：时空采样与游戏修改器 ==================== -->
+      <section class="slide" data-index="8" data-title="梅花易数与时空采样">
+        <div class="eyebrow reveal">
+          <span>09 · SPACETIME SAMPLING</span>
+          <span class="eyebrow-tag">不动不占 · 轨迹锁定</span>
+        </div>
+        <h2 class="slide-h2 reveal d1">梅花易数与游戏修改器</h2>
+        <p class="slide-lead reveal d2">
+          无论卦象（大衍/梅花）或干支式盘（八字/六壬/奇门），本质都在模拟时空场。梅花心易正是<span class="hl-cyan">时空两点采样</span>——如用修改器锁定金币源码！
+        </p>
+
+        <!-- Interactive: Cheat Engine 3-Step Spacetime Sampling Simulator -->
+        <div class="tech-card reveal d2" style="margin-top:7px;flex:1;display:flex;flex-direction:column;justify-content:space-between;" data-no-swipe="true">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span style="font-family:var(--font-serif);font-size:12px;color:var(--cyan);">时空两点采样模拟仪</span>
+            <span id="s9MatchCount" style="font-family:var(--font-mono);font-size:10px;color:var(--gold);">待采样 · 混沌场</span>
+          </div>
+
+          <!-- Memory Variable Matrix -->
+          <div class="mem-grid" id="s9MemGrid"></div>
+
+          <!-- Trajectory Plot SVG (Fig 2-9) -->
+          <svg id="s9TrajSvg" viewBox="0 0 320 76" style="width:100%;height:74px;background:rgba(4,10,17,0.88);border-radius:9px;border:1px solid rgba(56,232,255,0.2);"></svg>
+
+          <!-- 3-Step Interactive Buttons -->
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-top:5px;">
+            <button class="rune-pill active-cyan" id="s9Step1" style="height:36px;justify-content:center;border-radius:9px;font-size:10.5px;flex-direction:column;gap:0;line-height:1.15;">
+              <span>① 首次采样</span><span style="font-family:var(--font-mono);font-size:8.5px;opacity:0.85;">金币 500</span>
+            </button>
+            <button class="rune-pill" id="s9Step2" style="height:36px;justify-content:center;border-radius:9px;font-size:10.5px;flex-direction:column;gap:0;line-height:1.15;">
+              <span>② 触发“动”</span><span style="font-family:var(--font-mono);font-size:8.5px;opacity:0.85;">花50→450</span>
+            </button>
+            <button class="rune-pill" id="s9Step3" style="height:36px;justify-content:center;border-radius:9px;font-size:10.5px;flex-direction:column;gap:0;line-height:1.15;">
+              <span>③ 二次锁定</span><span style="font-family:var(--font-mono);font-size:8.5px;opacity:0.85;">唯一轨迹</span>
+            </button>
+          </div>
+          <p id="s9Desc" style="font-size:11px;color:var(--ink-dim);margin-top:5px;line-height:1.45;">
+            按顺序点击 ①→②→③，直观理解为何必须有“变化”才能定位轨迹——此即占卜“不动不占”的底层原理。
+          </p>
+        </div>
+
+        <button class="jade-btn reveal d3" data-jade="jade-s9" data-no-swipe="true">
+          <span class="jade-btn-left">
+            <span class="jade-glyph">简</span>
+            <span>玉简 · 心易四要素与各学习阶段择法揭秘</span>
+          </span>
+          <span class="jade-arrow">展开 ↗</span>
+        </button>
+      </section>
+
+      <!-- ==================== SLIDE 10: 大衍筮法·四营量子坍缩演易台 ==================== -->
+      <section class="slide" data-index="9" data-title="大衍筮法 · 量子坍缩演易台">
+        <div class="eyebrow reveal">
+          <span>10 · DAYAN QUANTUM COLLAPSE</span>
+          <span class="eyebrow-tag">其用四十有九 · 熵减</span>
+        </div>
+        <h2 class="slide-h2 reveal d1">大衍筮法 · 量子坍缩演易台</h2>
+        <p class="slide-lead reveal d2">
+          天地数55去中5得大衍50，<span class="hl-gold">留一不用其用49</span>（留演化缺口）。分二、挂一、揲四、归奇，三变一爻、十八变成卦——即带意识印记的<span class="hl-cyan">信息熵减坍缩</span>。
+        </p>
+
+        <!-- Interactive: Authentic Probabilistic Dayan Yarrow Divination Console -->
+        <div class="tech-card reveal d2" style="margin-top:6px;flex:1;display:flex;flex-direction:column;justify-content:space-between;" data-no-swipe="true">
+          <div style="display:flex;justify-content:space-between;align-items:center;font-size:10.5px;">
+            <span id="s10StepInfo" style="font-family:var(--font-serif);color:var(--cyan);">初始混沌态：49策待演（左悬太极1策）</span>
+            <span id="s10EntropyLbl" style="font-family:var(--font-mono);color:var(--gold);">信息熵 100%</span>
+          </div>
+
+          <!-- 1 Taiji + 49 Yarrow Stalks Visual Rack -->
+          <div class="stalks-rack" id="s10StalksRack"></div>
+
+          <!-- Entropy Meter -->
+          <div style="height:4px;border-radius:99px;background:rgba(255,255,255,0.1);overflow:hidden;margin:4px 0;">
+            <div id="s10EntropyBar" style="height:100%;width:100%;background:linear-gradient(90deg,var(--cyan),var(--ember));transition:width 0.35s ease;"></div>
+          </div>
+
+          <!-- 6-Yao Live Result List -->
+          <div class="dayan-yao-list" id="s10YaoList"></div>
+
+          <!-- Result Banner + Controls -->
+          <div id="s10ResultBanner" style="font-family:var(--font-serif);font-size:11.5px;color:var(--gold);text-align:center;min-height:18px;">
+            点击下方按钮执行正统四营演算，或一键完成十八变成全卦
+          </div>
+
+          <div style="display:grid;grid-template-columns:1fr 1fr 54px;gap:5px;margin-top:4px;">
+            <button class="rune-pill active-cyan" id="btnDayanStep" style="height:35px;justify-content:center;border-radius:9px;">⚡ 执行一变</button>
+            <button class="rune-pill active-crimson" id="btnDayanFull" style="height:35px;justify-content:center;border-radius:9px;">✦ 十八变成卦</button>
+            <button class="rune-pill" id="btnDayanReset" style="height:35px;justify-content:center;border-radius:9px;">重置</button>
+          </div>
+        </div>
+
+        <button class="jade-btn reveal d3" data-jade="jade-s10" data-no-swipe="true">
+          <span class="jade-btn-left">
+            <span class="jade-glyph">简</span>
+            <span>玉简 · 四营数理、掷钱法与实践总纲</span>
+          </span>
+          <span class="jade-arrow">展开 ↗</span>
+        </button>
+
+        <!-- Finale Footer Seal -->
+        <div class="reveal d4" style="display:flex;align-items:center;justify-content:space-between;margin-top:7px;padding-top:6px;border-top:1px solid rgba(56,232,255,0.16);" data-no-swipe="true">
+          <span style="font-size:9.5px;color:var(--ink-muted);letter-spacing:0.06em;">© 2024 龍鶴堂風水事務所 · CH.02 完</span>
+          <button class="rune-pill" id="rebootBtn" style="height:26px;font-size:10.5px;">↺ 重新启仪</button>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- ======================================================================
+         BOTTOM NAVIGATION BAR
+         ====================================================================== -->
+    <footer class="bottom-nav" data-no-swipe="true">
+      <button class="nav-btn" id="prevBtn" disabled>← 上一页</button>
+      <div class="page-indicator" id="navTitleTrigger" title="点击打开天工目录">
+        <div class="page-ind-title" id="navTitle">启仪 · 占筮的原理</div>
+        <div class="page-ind-num" id="navPageNum">01 / 10 · 左右滑动翻页</div>
+      </div>
+      <button class="nav-btn primary" id="nextBtn">下一页 →</button>
+    </footer>
+
+    <!-- ======================================================================
+         LEFT DIRECTORY DRAWER (天工目录)
+         ====================================================================== -->
+    <div class="toc-backdrop" id="tocBackdrop" data-no-swipe="true"></div>
+    <aside class="toc-drawer" id="tocDrawer" data-no-swipe="true">
+      <div style="display:flex;align-items:center;justify-content:space-between;padding-bottom:10px;border-bottom:1px solid rgba(56,232,255,0.22);">
+        <div>
+          <div style="font-family:var(--font-serif);font-size:15px;color:var(--cyan);letter-spacing:0.12em;">天工目录 · 第二章</div>
+          <div style="font-family:var(--font-mono);font-size:9px;color:var(--gold);letter-spacing:0.14em;">CHAPTER 02 · DIVINATION THEORY</div>
+        </div>
+        <button class="rune-pill icon-pill" id="closeTocBtn">✕</button>
+      </div>
+      <ul class="toc-list" id="tocList"></ul>
+      <div style="padding-top:10px;border-top:1px solid rgba(56,232,255,0.16);font-size:10px;color:var(--ink-muted);line-height:1.5;">
+        龍鶴堂風水事務所 · 主讲：王仙之<br/>
+        每页均配有「天机玉简」全息弹窗，完整收录原典与深解
+      </div>
+    </aside>
+
+    <!-- ======================================================================
+         HOLOGRAPHIC JADE SCROLL MODAL (天机玉简全息扩展框)
+         ====================================================================== -->
+    <div class="jade-overlay" id="jadeOverlay" data-no-swipe="true" role="dialog" aria-modal="true">
+      <div class="jade-modal" id="jadeModal">
+        <div class="jade-laser-line"></div>
+        <div class="jade-head">
+          <div>
+            <div class="jade-title" id="jadeTitle">天机玉简</div>
+            <div class="jade-sub" id="jadeSub">ANCIENT HOLOGRAPHIC ARCHIVE</div>
+          </div>
+          <button class="rune-pill icon-pill" id="closeJadeBtn" aria-label="关闭玉简">✕</button>
+        </div>
+        <div class="jade-body" id="jadeBody"></div>
+      </div>
+    </div>
+
+    <div class="toast" id="toastEl"></div>
+  </div>
+</div>
+
+<!-- ==========================================================================
+     PURE NATIVE JAVASCRIPT — SFX ENGINE + VFX PARTICLES + 10 INTERACTIVE LABS
+     ========================================================================== -->
+<script>
+(function () {
+  'use strict';
+
+  /* ==========================================================================
+     1. ANCIENT-TECH SFX ENGINE (STRICTLY ZERO BGM / ZERO DRONE HUM)
+        Pure Web Audio API Real-Time Synthesized Tactile Sheikah-Tech SFX
+     ========================================================================== */
+  class AncientTechSFX {
+    constructor() {
+      this.ctx = null;
+      this.enabled = true;
+      this.barsEl = document.getElementById('sfxBars');
+    }
+
+    ensureCtx() {
+      if (!this.enabled) return null;
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return null;
+        if (!this.ctx) this.ctx = new AC();
+        if (this.ctx.state === 'suspended') this.ctx.resume();
+        this._pulseBars();
+        return this.ctx;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    _pulseBars() {
+      if (!this.barsEl) return;
+      this.barsEl.classList.remove('pulse');
+      void this.barsEl.offsetWidth;
+      this.barsEl.classList.add('pulse');
+    }
+
+    // 1. 启仪启动音（青铜共鸣 + 希卡风格清脆上升水晶泛音）
+    playBoot() {
+      const ctx = this.ensureCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+
+      // Bronze resonant base
+      [146.83, 220.00].forEach((f, idx) => {
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(f, now);
+        g.gain.setValueAtTime(0.0001, now);
+        g.gain.linearRampToValueAtTime(idx === 0 ? 0.16 : 0.09, now + 0.03);
+        g.gain.exponentialRampToValueAtTime(0.0005, now + 1.35);
+        osc.connect(g); g.connect(ctx.destination);
+        osc.start(now); osc.stop(now + 1.4);
+      });
+
+      // Ascending Sheikah crystal arpeggio
+      [587.33, 880.00, 1174.66, 1567.98].forEach((f, i) => {
+        const t = now + 0.04 + i * 0.065;
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(f, t);
+        osc.frequency.exponentialRampToValueAtTime(f * 1.02, t + 0.12);
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.linearRampToValueAtTime(0.09 - i * 0.012, t + 0.01);
+        g.gain.exponentialRampToValueAtTime(0.0005, t + 0.45);
+        osc.connect(g); g.connect(ctx.destination);
+        osc.start(t); osc.stop(t + 0.48);
+      });
+    }
+
+    // 2. 左右翻页音（全息流光轻扫 + 玉石轻鸣）
+    playPageTurn() {
+      const ctx = this.ensureCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+
+      // Filtered holographic air sweep
+      const len = Math.floor(ctx.sampleRate * 0.16);
+      const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+      const d = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.sin((i / len) * Math.PI);
+      const src = ctx.createBufferSource();
+      src.buffer = buf;
+      const bp = ctx.createBiquadFilter();
+      bp.type = 'bandpass';
+      bp.frequency.setValueAtTime(750, now);
+      bp.frequency.exponentialRampToValueAtTime(2400, now + 0.14);
+      bp.Q.value = 2.0;
+      const ng = ctx.createGain();
+      ng.gain.setValueAtTime(0.075, now);
+      ng.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+      src.connect(bp); bp.connect(ng); ng.connect(ctx.destination);
+      src.start(now);
+
+      // Crisp jade chime
+      const o = ctx.createOscillator();
+      const g = ctx.createGain();
+      o.type = 'sine';
+      o.frequency.setValueAtTime(987.77, now + 0.02);
+      o.frequency.exponentialRampToValueAtTime(1174.66, now + 0.09);
+      g.gain.setValueAtTime(0.0001, now + 0.02);
+      g.gain.linearRampToValueAtTime(0.065, now + 0.03);
+      g.gain.exponentialRampToValueAtTime(0.0005, now + 0.28);
+      o.connect(g); g.connect(ctx.destination);
+      o.start(now + 0.02); o.stop(now + 0.3);
+    }
+
+    // 3. 符文按钮/节点点击音（清澈希卡水滴/青玉谐振音）
+    playRuneClick(pitchMult = 1.0) {
+      const ctx = this.ensureCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const base = 780 * pitchMult;
+
+      const o = ctx.createOscillator();
+      const g = ctx.createGain();
+      o.type = 'sine';
+      o.frequency.setValueAtTime(base * 0.88, now);
+      o.frequency.exponentialRampToValueAtTime(base * 1.24, now + 0.045);
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.linearRampToValueAtTime(0.11, now + 0.006);
+      g.gain.exponentialRampToValueAtTime(0.0005, now + 0.22);
+      o.connect(g); g.connect(ctx.destination);
+      o.start(now); o.stop(now + 0.24);
+
+      // Harmonic crystal sparkle
+      const o2 = ctx.createOscillator();
+      const g2 = ctx.createGain();
+      o2.type = 'triangle';
+      o2.frequency.setValueAtTime(base * 2.0, now + 0.015);
+      g2.gain.setValueAtTime(0.035, now + 0.015);
+      g2.gain.exponentialRampToValueAtTime(0.0004, now + 0.16);
+      o2.connect(g2); g2.connect(ctx.destination);
+      o2.start(now + 0.015); o2.stop(now + 0.18);
+    }
+
+    // 4a. 天机玉简展开音（全息激光扫开 + 双重晶体和弦）
+    playScrollOpen() {
+      const ctx = this.ensureCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+
+      // Laser horizontal sweep
+      const sweep = ctx.createOscillator();
+      const sg = ctx.createGain();
+      sweep.type = 'sawtooth';
+      const lp = ctx.createBiquadFilter();
+      lp.type = 'lowpass';
+      lp.frequency.setValueAtTime(1400, now);
+      sweep.frequency.setValueAtTime(220, now);
+      sweep.frequency.exponentialRampToValueAtTime(1320, now + 0.16);
+      sg.gain.setValueAtTime(0.0001, now);
+      sg.gain.linearRampToValueAtTime(0.055, now + 0.03);
+      sg.gain.exponentialRampToValueAtTime(0.0005, now + 0.19);
+      sweep.connect(lp); lp.connect(sg); sg.connect(ctx.destination);
+      sweep.start(now); sweep.stop(now + 0.21);
+
+      // Dual crystal chord (D5 + A5 + E6)
+      [587.33, 880.00, 1318.51].forEach((f, i) => {
+        const t = now + 0.06 + i * 0.035;
+        const o = ctx.createOscillator();
+        const g = ctx.createGain();
+        o.type = 'sine';
+        o.frequency.setValueAtTime(f, t);
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.linearRampToValueAtTime(0.075, t + 0.01);
+        g.gain.exponentialRampToValueAtTime(0.0005, t + 0.42);
+        o.connect(g); g.connect(ctx.destination);
+        o.start(t); o.stop(t + 0.45);
+      });
+    }
+
+    // 4b. 天机玉简收阖音（柔和下行锁闭）
+    playScrollClose() {
+      const ctx = this.ensureCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      [880.00, 523.25].forEach((f, i) => {
+        const t = now + i * 0.055;
+        const o = ctx.createOscillator();
+        const g = ctx.createGain();
+        o.type = 'sine';
+        o.frequency.setValueAtTime(f, t);
+        o.frequency.exponentialRampToValueAtTime(f * 0.82, t + 0.14);
+        g.gain.setValueAtTime(0.07, t);
+        g.gain.exponentialRampToValueAtTime(0.0005, t + 0.18);
+        o.connect(g); g.connect(ctx.destination);
+        o.start(t); o.stop(t + 0.2);
+      });
+    }
+
+    // 5. 坍缩/演卦/采样锁合特效音（能量聚拢 + 精准机械玉印咔哒声）
+    playCollapseLock() {
+      const ctx = this.ensureCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+
+      // Energy gather whoosh inward
+      const gather = ctx.createOscillator();
+      const gg = ctx.createGain();
+      gather.type = 'triangle';
+      gather.frequency.setValueAtTime(240, now);
+      gather.frequency.exponentialRampToValueAtTime(640, now + 0.09);
+      gg.gain.setValueAtTime(0.0001, now);
+      gg.gain.linearRampToValueAtTime(0.09, now + 0.07);
+      gg.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+      gather.connect(gg); gg.connect(ctx.destination);
+      gather.start(now); gather.stop(now + 0.12);
+
+      // Mechanical jade seal click
+      const clickT = now + 0.09;
+      const thud = ctx.createOscillator();
+      const tg = ctx.createGain();
+      thud.type = 'square';
+      thud.frequency.setValueAtTime(210, clickT);
+      thud.frequency.exponentialRampToValueAtTime(68, clickT + 0.045);
+      tg.gain.setValueAtTime(0.14, clickT);
+      tg.gain.exponentialRampToValueAtTime(0.0008, clickT + 0.055);
+      thud.connect(tg); tg.connect(ctx.destination);
+      thud.start(clickT); thud.stop(clickT + 0.065);
+
+      // Resonant fifth lock ring
+      [587.33, 880.00].forEach((f, idx) => {
+        const o = ctx.createOscillator();
+        const g = ctx.createGain();
+        o.type = 'sine';
+        o.frequency.setValueAtTime(f, clickT + 0.02);
+        g.gain.setValueAtTime(idx === 0 ? 0.09 : 0.06, clickT + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.0004, clickT + 0.55);
+        o.connect(g); g.connect(ctx.destination);
+        o.start(clickT + 0.02); o.stop(clickT + 0.58);
+      });
+    }
+  }
+
+  const sfx = new AncientTechSFX();
+
+  /* ==========================================================================
+     2. FULLSCREEN SHEIKAH CLICK VFX CANVAS (波纹圆环 + 上升光尘粒子)
+     ========================================================================== */
+  const deckShell = document.getElementById('deckShell');
+  const fxCanvas = document.getElementById('fxCanvas');
+  const fxCtx = fxCanvas.getContext('2d');
+  const ripples = [];
+  const dust = [];
+
+  function resizeFx() {
+    const r = deckShell.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    fxCanvas.width = r.width * dpr;
+    fxCanvas.height = r.height * dpr;
+    fxCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  function spawnRuneBurst(clientX, clientY, warm = false) {
+    const rect = deckShell.getBoundingClientRect();
+    const x = clientX - rect.left;
+    const y = clientY - rect.top;
+    const color = warm ? '#FF6B35' : '#38E8FF';
+    const subColor = warm ? '#E2B76E' : '#E2B76E';
+
+    ripples.push({ x, y, r: 6, maxR: 46, alpha: 0.95, color, rot: Math.random() * Math.PI });
+    ripples.push({ x, y, r: 2, maxR: 28, alpha: 0.85, color: subColor, rot: -Math.random() * Math.PI });
+
+    for (let i = 0; i < 10; i++) {
+      const ang = (Math.PI * 2 * i) / 10 + (Math.random() - 0.5) * 0.4;
+      const spd = 0.7 + Math.random() * 1.6;
+      dust.push({
+        x, y,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd - 0.9,
+        size: 1.4 + Math.random() * 1.8,
+        alpha: 1,
+        color: i % 3 === 0 ? '#E2B76E' : color
+      });
+    }
+  }
+
+  function renderFx() {
+    requestAnimationFrame(renderFx);
+    if (!ripples.length && !dust.length) return;
+    const r = deckShell.getBoundingClientRect();
+    fxCtx.clearRect(0, 0, r.width, r.height);
+
+    for (let i = ripples.length - 1; i >= 0; i--) {
+      const rp = ripples[i];
+      rp.r += (rp.maxR - rp.r) * 0.14 + 0.6;
+      rp.alpha -= 0.042;
+      rp.rot += 0.04;
+      if (rp.alpha <= 0) { ripples.splice(i, 1); continue; }
+
+      fxCtx.save();
+      fxCtx.translate(rp.x, rp.y);
+      fxCtx.rotate(rp.rot);
+      fxCtx.globalAlpha = rp.alpha;
+      fxCtx.strokeStyle = rp.color;
+      fxCtx.lineWidth = 1.4;
+      fxCtx.beginPath();
+      fxCtx.arc(0, 0, rp.r, 0, Math.PI * 2);
+      fxCtx.stroke();
+
+      // 4 micro Sheikah cardinal ticks on the expanding ring
+      for (let k = 0; k < 4; k++) {
+        const a = (Math.PI / 2) * k;
+        fxCtx.beginPath();
+        fxCtx.moveTo(Math.cos(a) * (rp.r - 3), Math.sin(a) * (rp.r - 3));
+        fxCtx.lineTo(Math.cos(a) * (rp.r + 4), Math.sin(a) * (rp.r + 4));
+        fxCtx.stroke();
+      }
+      fxCtx.restore();
+    }
+
+    for (let i = dust.length - 1; i >= 0; i--) {
+      const p = dust[i];
+      p.x += p.vx;
+      p.y += p.vy;
+      p.vy -= 0.03; // gentle upward float
+      p.alpha -= 0.032;
+      if (p.alpha <= 0) { dust.splice(i, 1); continue; }
+      fxCtx.globalAlpha = p.alpha;
+      fxCtx.fillStyle = p.color;
+      fxCtx.beginPath();
+      fxCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+      fxCtx.fill();
+    }
+    fxCtx.globalAlpha = 1;
+  }
+
+  // Trigger burst on interactive controls globally
+  deckShell.addEventListener('pointerdown', (e) => {
+    const target = e.target.closest('button, .arch-layer, .s4-node, .s7-ring, .story-seg, .toc-item');
+    if (target) {
+      const isWarm = target.classList.contains('active-crimson') || target.classList.contains('warn') || target.id === 'btnTriggerCollapse' || target.id === 'btnDayanFull';
+      spawnRuneBurst(e.clientX, e.clientY, isWarm);
+    }
+  }, { passive: true });
+
+  /* ==========================================================================
+     3. JADE SCROLL ARCHIVE DATA (天机玉简 — 完整保留第二章 P21-P49 全部核心内容)
+     ========================================================================== */
+  const JADE_CONTENT = {
+    'jade-s2': {
+      title: '玉简 · 系辞原典、母语类比与玄学边界',
+      sub: 'SLIDE 02 · BINARY COSMOS & METAPHYSICS',
+      html: `
+        <h4>《系辞传下》原典：唯变所适</h4>
+        <blockquote>
+          “《易》之为书也，不可远，为道也屡迁，变动不居，周流六虚，上下无常，刚柔相易，不可为典要，唯变所适。”
+        </blockquote>
+        <h4>算力悖论：为何越“知识化”反而越不准？</h4>
+        <p>周易的卦爻系统是一套精妙的二进制符号语言，如同<strong>细胞自动机</strong>，具备<strong>图灵完备性</strong>，理论上能模拟宇宙未来一切可能。但若按现代科学逻辑去精确推算复杂系统的未来，所需算力与初始条件是人类望尘莫及的天文数字。</p>
+        <p>然而占筮的精准性却客观存在——这说明它底层<strong>并不依赖暴力穷举算力</strong>，而是与人的特殊感知体验有关：</p>
+        <ul>
+          <li><strong>知识化与变化相悖</strong>：知识化、格式化、理论化的目的是提炼固定规则；但当研究对象本身的规律就是“无时无刻不在变化”时，固化成死知识就脱离了《易》的根本原则。</li>
+          <li><strong>瞬息万变的占筮现场</strong>：一丝气息、一丝念头的交错都是追踪变化方向的道标。理性经验只能构建易经的人文哲学，在实际占筮的高速变化中反而会成为累赘。</li>
+          <li><strong>母语者 vs 翻译软件</strong>：母语者说话自然流畅，绝不会先想语法结构、再套词汇、再判断场景；后者正是理性知识驱动的模式，效率有天壤之别。</li>
+        </ul>
+        <h4>科学与玄学的边界</h4>
+        <p>这种依托直觉与瞬息感知、超越固定格式化检验的现象已超出传统实证科学的边界，因此它不属于科学，而属于<strong>玄学</strong>。</p>
+      `
+    },
+    'jade-s3': {
+      title: '玉简 · 三教原典、知见坍塌与究竟和谐',
+      sub: 'SLIDE 03 · THREE TRADITIONS & PURE HARMONY',
+      html: `
+        <h4>三教圣贤对“知见遮蔽本心”的共同洞察</h4>
+        <blockquote>
+          <strong>《华严经》：</strong>“一切众生，皆具如来智慧德相，但因妄想执着，不能证得，若离妄想，一切智，自然智，即得现前。”
+        </blockquote>
+        <blockquote>
+          <strong>《道德经》：</strong>“为学日益，为道日损，损之又损，以至于无为。无为而无不为……”
+        </blockquote>
+        <blockquote>
+          <strong>《创世记》：</strong>“Of every tree of the garden you may freely eat; but of the tree of the knowledge of good and evil you shall not eat, for in the day that you eat of it you shall surely die.”<br/>
+          （园中各样树上的果子你可以随意吃，唯独“分别善恶树”上的果子不可吃，吃了它就注定走向死亡。）
+        </blockquote>
+        <h4>“无有知见”与量子叠加态</h4>
+        <p>在知见产生之前，心灵如量子叠加态般流动开放，同时容纳无数可能；一旦生起固定知见与评判，就如同测量导致波函数坍塌，原本无限的可能被收缩为单一局限的结果。</p>
+        <ul>
+          <li><strong>禅宗</strong>：“物来则应，过去不留” / “无相真实”。</li>
+          <li><strong>道家</strong>：“用心若镜，应而不藏” / 庄子“天地与我并生，万物与我为一”。镜子不带成见与主观评判，如实映照万物而成为完美接收器。</li>
+        </ul>
+        <h4>为何“究竟和谐”不可言说？</h4>
+        <p>语言依赖概念、逻辑与二元结构。一旦用言语描述那种超越二元对立的纯粹体验，就会把开放态再度“坍塌”进狭窄概念中。就像<strong>无法单靠说话教会别人开车或写字</strong>，唯有亲身证得、身心协调共振时，才能在一瞬间豁然开朗。</p>
+      `
+    },
+    'jade-s4': {
+      title: '玉简 · 易学六大高效训练心法与“无秘诀”真相',
+      sub: 'SLIDE 04 · SIX NEURAL TRAINING METHODS',
+      html: `
+        <h4>为何潜意识远胜理性？</h4>
+        <p>人类是天生的神经网络学习机器。面对飞来的棒球，大脑后台瞬间综合身体重量、移速、风速与球速完成接球动作，却无法用数学公式写出来。潜意识如同内置后台程序，类似“书读百遍其义自见”与宗教“读经开智”。</p>
+        <h4>像交朋友一样学易：六大高效训练技巧（讲义 P25–26）</h4>
+        <ol>
+          <li><strong>持续观察基础部分</strong>：无论当下是否完全读懂，长期坚持观察卦爻变化规律，给大脑神经网络提供足够训练素材与破解时间。</li>
+          <li><strong>保证接触周易的频率</strong>：高频接触能不断巩固大脑神经突触与记忆联结。</li>
+          <li><strong>多情景、多环境下运用</strong>：在变化的不同场景中反复调用同一技能，大脑会判定这是一项关键的“生存技能”，从而分配更多算力资源并加以强化。</li>
+          <li><strong>把所学讲给别人听</strong>：强化学习效率最高的方式就是分享与教授他人，输出倒逼神经网络整合。</li>
+          <li><strong>持续的自我暗示</strong>：常告诉自己“周易是快乐且重要的好朋友”。自我暗示等同于给潜意识留下一张字条与路标，让潜意识明白方向，从而调动全身潜能与理性同向而行。</li>
+          <li><strong>适当运动、冥想与反思</strong>：传统医学讲“身病治心，心病治身”。呆坐思考为聚气之刚，运动冥想为放松之柔；一动一静、身心协调，理性与潜意识的表里配合才更顺畅。</li>
+        </ol>
+        <h4>为什么不存在“门派秘诀”？</h4>
+        <p>易学大家的宝贵经验，本质是其大脑神经网络长期训练出的内部权重数据，<strong>无法在人脑之间直接拷贝传输</strong>，每个新人必须亲自训练。所谓“秘诀”，不过是合理有效的基础训练素材罢了。</p>
+      `
+    },
+    'jade-s5': {
+      title: '玉简 · 代码级量子振荡与“剃刀锋刻字”',
+      sub: 'SLIDE 05 · CODE-LEVEL OSCILLATION',
+      html: `
+        <h4>极低能耗之谜：字符“Y” vs 高清视频动画</h4>
+        <p>深度入定者（处于 δ 或 ε 超慢波状态）身体几乎进入冬眠/假死般的极端节能状态，却依然能保持清醒觉知甚至感知外界。为什么极低耗能能实现与清醒态相同的信息功能？</p>
+        <blockquote>
+          同样传递“是的”这一信息：发送单个文本字符 <strong>“Y”</strong>，与发送一段“人在说‘是的’”的视频动画，二者消耗的能量与带宽有着天壤之别！
+        </blockquote>
+        <p>在超低频脑波下，大脑关闭了高耗能的宏观神经网络代谢，转而进入<strong>微观“代码级”量子振荡模式</strong>，直接以极简原始代码单元与非物质区间建立共振信道，实现跨维度跃迁。</p>
+        <h4>跨文化的超慢波实践</h4>
+        <ul>
+          <li>佛教的<strong>禅定</strong>、印度教的<strong>净观三昧</strong>、道教的<strong>内丹修炼</strong>；</li>
+          <li>伊斯兰教苏菲派的<strong>旋转舞</strong>、天主教加尔默罗隐修会的<strong>静默沉思</strong>。</li>
+          <li>濒死者与冬眠者是被动偶然进入，而修行者是通过长期训练主动抵达（NREM 第三阶段“神机”开启）。</li>
+        </ul>
+        <h4>微观感知的极致难度</h4>
+        <blockquote>
+          “就像在剃刀片的刀锋上雕刻字一样，连心跳和呼吸都会成为严重的干扰。”
+        </blockquote>
+        <p>因为微观量子振荡极其细腻，不仅外在感官刺激会打断它，连“起心动念”都会造成巨大噪音，因此必须依赖极高的身心协调与长期定力训练。</p>
+      `
+    },
+    'jade-s6': {
+      title: '玉简 · 《度亡经》“开源BUG式”密法与净土本质',
+      sub: 'SLIDE 06 · BARDO OPEN-SOURCE PROTOCOL',
+      html: `
+        <h4>《度亡经》：不拘信仰的“开源”技术手册</h4>
+        <p>不同于其他大谈教理哲理的宗教经典，《度亡经》直指可操作的方法——它甚至不要求当事者有佛教信仰或深厚背景，普通素人亦可依之而行：</p>
+        <blockquote>
+          这很像我们在系统中发现了一条合法合规的捷径、一个漏洞（BUG）并把它完全“开源”分享：不谈教义身份，只告诉你世界维度的结构，以及在哪个关键节点“用力”能直接达成同步。
+        </blockquote>
+        <h4>临终中有为何是最佳窗口？</h4>
+        <ul>
+          <li>临终时身体机能自然瓦解，日常感官噪音大幅消退，意识反获短暂增强，脑波从高频一路稳步滑向超低频并持续一段时间（不像日常梦境随时中断）。</li>
+          <li><strong>核心叮嘱</strong>：面对崩解过程中显现的各种恐怖或温柔幻象，切忌因恐惧而逃离或被柔光诱惑——因为任何强烈的起心动念都会立刻干扰“母光明”信道的识别与同步。</li>
+          <li><strong>生前训练的意义</strong>：如同建立条件反射与预设程序，让“子光明”频段不断逼近“母光明”，以便在仅有一次机会的临终瞬间自动启动同步。</li>
+        </ul>
+        <h4>净土宗的科学视角与根本目标</h4>
+        <p>佛教修行的根本目的并非单纯行善积德（行善仍属造“善业”，难出轮回），而是<strong>出三界六道、证得法身（高维全息区）</strong>。净土宗指出高维振动场（弥陀愿力）、提供调频法（念佛）、说明同步条件（信愿行）并指明最佳时机（临终往生），与密宗描绘的是同一套实相机制。</p>
+      `
+    },
+    'jade-s7': {
+      title: '玉简 · 百万倍性能差、魔兽类比与引力帧率假说',
+      sub: 'SLIDE 07 · CODE VS RENDER METAPHORS',
+      html: `
+        <h4>神经电化学（机械硬盘） vs 量子态信息处理（量子存储）</h4>
+        <table>
+          <thead><tr><th>性能指标</th><th>机械硬盘</th><th>量子存储</th><th>差距</th></tr></thead>
+          <tbody>
+            <tr><td>顺序读取速度</td><td>200 MB/s</td><td>大于 TB/s</td><td>数万倍以上</td></tr>
+            <tr><td>随机读取速度</td><td>0.1–1 MB/s</td><td>无差别</td><td>百万倍以上</td></tr>
+            <tr><td>延迟</td><td>约 10 ms</td><td>皮秒级</td><td>百万倍以上</td></tr>
+          </tbody>
+        </table>
+        <h4>《魔兽世界》客户端类比（1666倍差距）</h4>
+        <p>玩网络游戏需先安装本地客户端（预装音视频与物理规则），运行时客户端与服务器之间<strong>只传输极轻量的指令代码</strong>，而非高清画面：</p>
+        <ul>
+          <li>执行代码（如玩1小时《魔兽世界》）：仅约 <strong>30 MB / 小时</strong>；</li>
+          <li>传输音视频（如看1小时 8K 高清电影）：约 <strong>35 GB / 小时</strong>，二者相差 <strong>1666 倍</strong>！</li>
+          <li>按下战斗确认键的瞬间，服务器代码层已瞬间算出胜负，但身处渲染层的玩家必须等整段战斗动画播完才能看到结果——正如《黑客帝国（The Matrix）》与双缝干涉观察者效应。</li>
+        </ul>
+        <h4>概率波“随波而来”与强引力时间膨胀</h4>
+        <p>渲染层按普朗克时间刷新率逐帧显现“时空切片”，连续过渡构成线性时间感知。<strong>动态负载均衡假说</strong>：在强引力场中，空间被拉伸导致“像素密度”变小，每帧刷新需覆盖更大区域，因而帧率降低、事件呈现变慢——这正对应相对论中的<strong>时间膨胀与空间收缩</strong>！</p>
+      `
+    },
+    'jade-s8': {
+      title: '玉简 · 十二文明回归总表、前世缓存与灵魂思考题',
+      sub: 'SLIDE 08 · UNIVERSAL RETURN & REFLECTIONS',
+      html: `
+        <h4>不同历史与文明下的“回归”总表（图 2-7）</h4>
+        <table>
+          <thead><tr><th>领域</th><th>来源 / 代表</th><th>“回归”核心表达</th></tr></thead>
+          <tbody>
+            <tr><td>古文明</td><td>苏美尔《吉尔伽美什史诗》</td><td>由向外求肉体永生，转向回归内在意识与精神。</td></tr>
+            <tr><td>古文明</td><td>古埃及《亡灵书》</td><td>净化审判重成“阿赫”，回归宇宙永恒秩序与平衡。</td></tr>
+            <tr><td>古文明</td><td>印度教《吠陀》《奥义书》</td><td>减少业力破除分离幻象，与宇宙本体“梵我合一”。</td></tr>
+            <tr><td>古文明</td><td>中国《周易》</td><td>洞悉元运动本质，万物从无极来、借阴阳循环回归无极。</td></tr>
+            <tr><td>宗教</td><td>佛教《大般涅槃经》</td><td>破除无明（看清“我”是因缘渲染的虚拟角色），缘起性空回归法界涅槃。</td></tr>
+            <tr><td>宗教</td><td>天主教《圣经》</td><td>借信仰忏悔与救赎修复原罪割裂，灵魂回归上帝永恒国度。</td></tr>
+            <tr><td>哲学</td><td>先秦道家《道德经》</td><td>超越自我执念，万物归根复命，天地与我并生。</td></tr>
+            <tr><td>哲学</td><td>柏拉图《理想国》《斐多篇》</td><td>灵魂超越物质表象影子，回归永恒理型世界。</td></tr>
+            <tr><td>哲学</td><td>黑格尔《精神现象学》</td><td>自我意识成长终识“绝对精神”，由分离回归整体真理。</td></tr>
+            <tr><td>科学</td><td>量子物理 · 全息原理</td><td>局部包含整体信息（如曼德博罗分形），打破分离假象。</td></tr>
+            <tr><td>科学</td><td>大爆炸论 · 热寂说</td><td>始于奇点分化万物，终归奇点或无差别整体热寂。</td></tr>
+            <tr><td>科学</td><td>神经科学 · 信息论</td><td>个体意识是宇宙信息场的局部投影，回归整体乃必然走向。</td></tr>
+          </tbody>
+        </table>
+        <h4>全息神通、前世缓存与“天上一天地上一年”</h4>
+        <ul>
+          <li><strong>一念三千（图2-8）</strong>：代码层信息密度无穷大且无时间概念，一瞬接触携带的信息量在物质层展开渲染即为漫长剧集，故有庄周梦蝶、黄粱一梦。</li>
+          <li><strong>前世记忆</strong>：幼年意识尚未被当前运行状态完全固化，宛如新开的程序仍保有“流动性”，借强烈情感锚点偶然访问到代码层历史缓存。</li>
+          <li><strong>意识道标 · 借假修真</strong>：如同自动巡航的船，心中所想即连续发送的“渲染请求”，引导待渲染帧一帧帧坍塌为我们所见的现实。</li>
+        </ul>
+        <h4>原书 P44 两道灵魂小节思考题</h4>
+        <div class="jade-question">
+          <strong>思考 1：</strong>是否当“大爆炸”开始的瞬间，这个宇宙从开始到结束的代码就已经在后台“跑完了”，而我们正在进行和经历的一切只是代码渲染出来的画面，我们只是在经历这场“延迟的动画”而已？
+        </div>
+        <div class="jade-question">
+          <strong>思考 2：</strong>我们正在路边聊天，这一瞬间我们在 A001 帧的时空相遇了，当我下一个瞬间进入 A002 帧时，那里的你又是从哪一帧时空来的呢？
+        </div>
+      `
+    },
+    'jade-s9': {
+      title: '玉简 · 梅花心易四要素与各阶段择法揭秘',
+      sub: 'SLIDE 09 · MEIHUA XINYI & STAGE GUIDE',
+      html: `
+        <h4>梅花易数“意识与时空”交互四要素（图 2-9）</h4>
+        <ol>
+          <li><strong>意识印记</strong>：起卦时专注问题、平和气息，在时空场中留下的初始特征标记（携带问题初始信息）。</li>
+          <li><strong>信息场</strong>：承载时空演化信息的基础场域。</li>
+          <li><strong>意识道标</strong>：经过一定时间间隔发生“动”变后，演化定位出的第二个时空节点。</li>
+          <li><strong>意识交互</strong>：贯穿整个采样、连线、解读趋势过程的意识深度参与。</li>
+        </ol>
+        <h4>为何不同学习阶段对梅花易数的体感截然不同？</h4>
+        <ul>
+          <li><strong>纯新手 &amp; 有成者极友好</strong>：新手理性知识少、想象力开放；有成者已将符号规律内化进潜意识，皆能顺畅驾驭“心易”。</li>
+          <li><strong>半懂不懂的中间阶段反而最痛苦</strong>：梅花易数发挥空间极大，若未理解潜意识机制，学的知识越多、想得越细，理性思维越成为累赘，反而感到“无法可依、无迹可寻”。</li>
+          <li><strong>进阶建议</strong>：处于成长期的学员，更适合先使用规则清晰、模式化更强的<strong>六爻纳支法</strong>或<strong>式盘之学（奇门/六壬）</strong>，有迹可循，成长体验更稳健。</li>
+        </ul>
+        <blockquote>
+          无论哪一门占卜方式，都不是冰冷死板的公式计算，其中皆有意识参与——善用潜意识的超级算力才是核心关键。
+        </blockquote>
+      `
+    },
+    'jade-s10': {
+      title: '玉简 · 大衍数理全解、掷钱法与实践总纲',
+      sub: 'SLIDE 10 · DAYAN MATH & PRACTICE GUIDE',
+      html: `
+        <h4>为何大衍之数 50，其用 49？</h4>
+        <p>河洛天地之数总和为 55，中宫之 5 作为生成数枢纽已融于其中，故去 5 得完满的“大衍之数 50”。起卦前先取出 1 根置于一旁不用，象征<strong>太极混沌未分</strong>——<strong>完满无法产生变化，系统必须打破完满、留下缺口与不确定空间，才能启动演化！</strong></p>
+        <h4>“四营而成易”详解</h4>
+        <ul>
+          <li><strong>分二（象两）</strong>：49 策随机分握左右手，象征天（左）与地（右）两仪。</li>
+          <li><strong>挂一（象三）</strong>：从右手取 1 策夹于左手小指与无名指间，象征天地人三才。</li>
+          <li><strong>揲四（象四时）</strong>：左右手分别 4 根一数（整除则余 4），象征春夏秋冬四气。</li>
+          <li><strong>归奇（象闰）</strong>：余数加挂一，首变必为 <strong>5 或 9</strong>，二三变必为 <strong>4 或 8</strong>。</li>
+        </ul>
+        <h4>三变定一爻：六七八九逆顺定动静</h4>
+        <ul>
+          <li>三变余数中：9/8 为多数，4/5 为少数。</li>
+          <li><strong>三少 → 老阳（9，— ○）</strong>：动爻，阳变阴。</li>
+          <li><strong>两多一少 → 少阳（7，—）</strong>：不变阳爻。</li>
+          <li><strong>两少一多 → 少阴（8，--）</strong>：不变阴爻。</li>
+          <li><strong>三多 → 老阴（6，-- ×）</strong>：动爻，阴变阳。</li>
+          <li>未变前为<strong>本卦</strong>，动爻变化后为<strong>之卦</strong>。</li>
+        </ul>
+        <h4>掷钱简法与实践择法原则</h4>
+        <p>孔颖达《仪礼》正义载：抛掷三枚铜钱六次排六爻——两面一背为少阳，两背一面为少阴，三背为老阳，三面为老阴。一个变爻看本卦爻辞，两变爻以上主看卦象。</p>
+        <blockquote>
+          古人虽不懂量子力学与信息论，但<strong>理解与运用是两个层次</strong>——就像开车不必懂发动机原理。时间充裕用大衍筮法，紧迫时用铜钱或梅花；<strong>核心原则：哪种方式最熟悉、最能让你安静进入状态，就用哪一种。</strong>
+        </blockquote>
+      `
+    }
+  };
+
+  /* ==========================================================================
+     4. DECK NAVIGATION, STORY BAR, DIRECTORY & JADE MODAL ORCHESTRATOR
+     ========================================================================== */
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const TOTAL = slides.length;
+  let currentSlide = 0;
+  let cinemaMode = false;
+  let cinemaTimer = null;
+  let cinemaProgTimer = null;
+  let cinemaSubTimers = [];
+  const CINEMA_MS = 8200;
+
+  const storyBars = document.getElementById('storyBars');
+  const tocList = document.getElementById('tocList');
+  const hudCounter = document.getElementById('hudCounter');
+  const navTitle = document.getElementById('navTitle');
+  const navPageNum = document.getElementById('navPageNum');
+  const prevBtn = document.getElementById('prevBtn');
+  const nextBtn = document.getElementById('nextBtn');
+  const toastEl = document.getElementById('toastEl');
+
+  const storyFills = [];
+  slides.forEach((s, idx) => {
+    const num = String(idx + 1).padStart(2, '0');
+    const title = s.dataset.title || `第 ${num} 页`;
+
+    const seg = document.createElement('div');
+    seg.className = 'story-seg';
+    const fill = document.createElement('div');
+    fill.className = 'story-fill';
+    seg.appendChild(fill);
+    seg.addEventListener('click', () => { stopCinema(true); goToSlide(idx); });
+    storyBars.appendChild(seg);
+    storyFills.push({ seg, fill });
+
+    const li = document.createElement('li');
+    li.className = 'toc-item';
+    li.innerHTML = `<span style="font-family:var(--font-mono);font-size:11px;color:var(--cyan);width:22px;">${num}</span>
+      <span style="font-family:var(--font-serif);font-size:13px;color:var(--ink);flex:1;">${title}</span>
+      <span style="font-size:10px;color:var(--gold);">→</span>`;
+    li.addEventListener('click', () => { closeToc(); stopCinema(true); goToSlide(idx); });
+    tocList.appendChild(li);
+  });
+
+  let toastTimer = null;
+  function showToast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2000);
+  }
+
+  function updateChrome() {
+    const num = String(currentSlide + 1).padStart(2, '0');
+    hudCounter.textContent = `CH.02 · ${num}/${TOTAL}`;
+    navTitle.textContent = slides[currentSlide].dataset.title || '';
+    navPageNum.textContent = `${num} / ${TOTAL} · 左右滑动翻页`;
+    prevBtn.disabled = currentSlide === 0;
+    nextBtn.disabled = currentSlide === TOTAL - 1;
+
+    storyFills.forEach(({ seg, fill }, i) => {
+      seg.classList.toggle('done', i < currentSlide);
+      if (i < currentSlide) fill.style.width = '100%';
+      else if (i === currentSlide) fill.style.width = cinemaMode ? '0%' : '100%';
+      else fill.style.width = '0%';
+    });
+    Array.from(tocList.children).forEach((el, i) => el.classList.toggle('active', i === currentSlide));
+  }
+
+  function goToSlide(idx, fromCinema = false, playTurn = true) {
+    const target = Math.max(0, Math.min(TOTAL - 1, idx));
+    if (target === currentSlide && slides[target].classList.contains('active')) {
+      updateChrome(); return;
+    }
+    slides.forEach((s, i) => {
+      s.classList.remove('active', 'prev');
+      if (i === target) s.classList.add('active');
+      else if (i < target) s.classList.add('prev');
+    });
+    currentSlide = target;
+    slides[currentSlide].scrollTop = 0;
+
+    if (playTurn) sfx.playPageTurn();
+    if (currentSlide === 2) requestAnimationFrame(resizeS3Canvas);
+    if (currentSlide === 4) requestAnimationFrame(resizeS5Canvas);
+    if (currentSlide === 5) requestAnimationFrame(resizeS6Canvas);
+
+    updateChrome();
+    if (cinemaMode && fromCinema) scheduleCinema();
+  }
+
+  // SFX Toggle Button
+  const sfxBtn = document.getElementById('sfxBtn');
+  const sfxBars = document.getElementById('sfxBars');
+  const sfxLabel = document.getElementById('sfxLabel');
+  sfxBtn.addEventListener('click', () => {
+    sfx.enabled = !sfx.enabled;
+    sfxBtn.classList.toggle('active-cyan', sfx.enabled);
+    sfxBars.classList.toggle('on', sfx.enabled);
+    sfxBars.classList.toggle('off', !sfx.enabled);
+    sfxLabel.textContent = sfx.enabled ? '音效' : '静音';
+    if (sfx.enabled) { sfx.playRuneClick(1.1); showToast('上古科技音效已开启'); }
+    else showToast('已切换为静音模式');
+  });
+
+  // TOC Drawer
+  const tocDrawer = document.getElementById('tocDrawer');
+  const tocBackdrop = document.getElementById('tocBackdrop');
+  function openToc() { sfx.playRuneClick(0.95); tocDrawer.classList.add('open'); tocBackdrop.classList.add('open'); }
+  function closeToc() { tocDrawer.classList.remove('open'); tocBackdrop.classList.remove('open'); }
+  document.getElementById('openTocBtn').addEventListener('click', openToc);
+  document.getElementById('tocIconBtn').addEventListener('click', openToc);
+  document.getElementById('navTitleTrigger').addEventListener('click', openToc);
+  document.getElementById('closeTocBtn').addEventListener('click', () => { sfx.playScrollClose(); closeToc(); });
+  tocBackdrop.addEventListener('click', closeToc);
+
+  // Desktop Expand
+  document.getElementById('expandBtn').addEventListener('click', () => {
+    sfx.playRuneClick(1.15);
+    deckShell.classList.toggle('expanded');
+    setTimeout(() => { resizeFx(); resizeS3Canvas(); resizeS5Canvas(); resizeS6Canvas(); }, 460);
+  });
+
+  // Jade Modal (天机玉简)
+  const jadeOverlay = document.getElementById('jadeOverlay');
+  const jadeTitle = document.getElementById('jadeTitle');
+  const jadeSub = document.getElementById('jadeSub');
+  const jadeBody = document.getElementById('jadeBody');
+
+  function openJade(key) {
+    const data = JADE_CONTENT[key];
+    if (!data) return;
+    stopCinema(true);
+    jadeTitle.textContent = data.title;
+    jadeSub.textContent = data.sub;
+    jadeBody.innerHTML = data.html;
+    jadeBody.scrollTop = 0;
+    jadeOverlay.classList.add('open');
+    sfx.playScrollOpen();
+  }
+  function closeJade() {
+    if (!jadeOverlay.classList.contains('open')) return;
+    jadeOverlay.classList.remove('open');
+    sfx.playScrollClose();
+  }
+
+  document.querySelectorAll('[data-jade]').forEach(btn => {
+    btn.addEventListener('click', () => openJade(btn.dataset.jade));
+  });
+  document.getElementById('closeJadeBtn').addEventListener('click', closeJade);
+  jadeOverlay.addEventListener('click', (e) => { if (e.target === jadeOverlay) closeJade(); });
+
+  // Cover & Footer Navigation
+  document.getElementById('bootInstrumentBtn').addEventListener('click', () => {
+    sfx.playBoot();
+    goToSlide(1, false, false);
+  });
+  document.getElementById('rebootBtn').addEventListener('click', () => {
+    stopCinema(true);
+    sfx.playBoot();
+    goToSlide(0, false, false);
+  });
+  prevBtn.addEventListener('click', () => { stopCinema(true); goToSlide(currentSlide - 1); });
+  nextBtn.addEventListener('click', () => { stopCinema(true); goToSlide(currentSlide + 1); });
+
+  // Keyboard & Swipe
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') { closeJade(); closeToc(); return; }
+    if (jadeOverlay.classList.contains('open')) return;
+    if (e.key === 'ArrowRight' || e.key === 'PageDown') {
+      if (document.activeElement.tagName !== 'INPUT') { e.preventDefault(); stopCinema(true); goToSlide(currentSlide + 1); }
+    } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+      if (document.activeElement.tagName !== 'INPUT') { e.preventDefault(); stopCinema(true); goToSlide(currentSlide - 1); }
+    }
+  });
+
+  let tsX = 0, tsY = 0, blockSwipe = false;
+  const vp = document.getElementById('slidesViewport');
+  vp.addEventListener('touchstart', (e) => {
+    if (e.target.tagName === 'INPUT' || e.target.closest('input[type="range"]')) { blockSwipe = true; return; }
+    blockSwipe = false;
+    tsX = e.touches[0].clientX;
+    tsY = e.touches[0].clientY;
+  }, { passive: true });
+  vp.addEventListener('touchend', (e) => {
+    if (blockSwipe || !e.changedTouches.length) return;
+    const dx = e.changedTouches[0].clientX - tsX;
+    const dy = e.changedTouches[0].clientY - tsY;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.45) {
+      stopCinema(true);
+      if (dx < 0) goToSlide(currentSlide + 1);
+      else goToSlide(currentSlide - 1);
+    }
+  }, { passive: true });
+
+  /* ==========================================================================
+     5. SLIDE 02 — BINARY COSMOS WAVEFORM RESONATOR
+     ========================================================================== */
+  const s2Slider = document.getElementById('s2Slider');
+  const s2WaveSvg = document.getElementById('s2WaveSvg');
+  const s2StatusPill = document.getElementById('s2StatusPill');
+  const s2ModeDesc = document.getElementById('s2ModeDesc');
+  let s2Val = 84, s2Phase = 0;
+
+  function updateS2UI(val, withSound = false) {
+    s2Val = Number(val);
+    s2Slider.value = s2Val;
+    const accuracy = Math.round(18 + (s2Val / 100) * 78);
+    if (s2Val < 38) {
+      s2StatusPill.textContent = `格式化理性过载 · 准验 ${accuracy}%`;
+      s2StatusPill.style.background = 'rgba(217,56,44,0.22)';
+      s2StatusPill.style.borderColor = 'rgba(255,107,53,0.6)';
+      s2StatusPill.style.color = '#FF8A65';
+      s2ModeDesc.textContent = '僵化报错：强行套用固定公式与死经验去算瞬息万变之局，宛如用翻译软件拼语法，算力卡顿失真。';
+    } else if (s2Val > 66) {
+      s2StatusPill.textContent = `母语直觉共振 · 准验 ${accuracy}%`;
+      s2StatusPill.style.background = 'rgba(56,232,255,0.18)';
+      s2StatusPill.style.borderColor = 'rgba(56,232,255,0.5)';
+      s2StatusPill.style.color = '#38E8FF';
+      s2ModeDesc.textContent = '开放感性态：如同母语者自然流畅开口，瞬时捕捉变化中的一丝气息与念头道标。';
+    } else {
+      s2StatusPill.textContent = `理感交界态 · 准验 ${accuracy}%`;
+      s2StatusPill.style.background = 'rgba(226,183,110,0.16)';
+      s2StatusPill.style.borderColor = 'rgba(226,183,110,0.45)';
+      s2StatusPill.style.color = '#E2B76E';
+      s2ModeDesc.textContent = '过渡状态：理性逻辑正在逐步退居幕后，符号系统开始向潜意识直觉模式切换。';
+    }
+    if (withSound) sfx.playRuneClick(0.75 + (s2Val / 100) * 0.5);
+  }
+
+  function animateS2Wave() {
+    requestAnimationFrame(animateS2Wave);
+    if (currentSlide !== 1) return;
+    s2Phase += s2Val < 38 ? 0.025 : 0.065;
+    const t = s2Val / 100;
+    const isRigid = t < 0.38;
+    const strokeCol = isRigid ? '#FF5538' : (t > 0.66 ? '#38E8FF' : '#E2B76E');
+
+    let path = '';
+    let bars = '';
+    for (let x = 8; x <= 312; x += 8) {
+      let y;
+      if (isRigid) {
+        // Stiff square-wave stuttering glitches
+        const step = Math.sin(x * 0.07 + s2Phase) > 0 ? 1 : -1;
+        const glitch = (Math.sin(x * 0.9 + s2Phase * 4) > 0.75) ? 14 : 0;
+        y = 58 + step * 26 + glitch;
+      } else {
+        // Flowing harmonic wave
+        const amp = 18 + t * 18;
+        y = 58 + Math.sin(x * 0.036 - s2Phase) * amp * Math.cos(x * 0.012 + s2Phase * 0.4);
+      }
+      path += (x === 8 ? `M ${x} ${y.toFixed(1)}` : ` L ${x} ${y.toFixed(1)}`);
+
+      // Binary hexagram micro bars every 32px
+      if (x % 32 === 8) {
+        const bit = Math.sin(x * 0.1 + s2Phase) > 0 ? 1 : 0;
+        const by = y < 58 ? y + 12 : y - 16;
+        if (bit === 1) {
+          bars += `<rect x="${x - 7}" y="${by.toFixed(1)}" width="14" height="2.4" rx="1" fill="${strokeCol}" opacity="0.72"/>`;
+        } else {
+          bars += `<rect x="${x - 7}" y="${by.toFixed(1)}" width="5.5" height="2.4" rx="1" fill="#E2B76E" opacity="0.68"/>
+                   <rect x="${x + 1.5}" y="${by.toFixed(1)}" width="5.5" height="2.4" rx="1" fill="#E2B76E" opacity="0.68"/>`;
+        }
+      }
+    }
+
+    s2WaveSvg.innerHTML = `
+      <line x1="8" y1="58" x2="312" y2="58" stroke="rgba(56,232,255,0.16)" stroke-dasharray="3 4"/>
+      ${bars}
+      <path d="${path}" fill="none" stroke="${strokeCol}" stroke-width="2.2" stroke-linecap="round"/>
+      ${isRigid ? '<text x="160" y="18" text-anchor="middle" fill="#FF6B35" font-family="monospace" font-size="9.5">ERR: BRUTE_FORCE_OVERFLOW (算力溢出)</text>' : '<text x="160" y="18" text-anchor="middle" fill="#38E8FF" font-family="monospace" font-size="9.5">SYNC: INTUITIVE_STREAM_LOCKED</text>'}
+    `;
+  }
+  s2Slider.addEventListener('input', (e) => { stopCinema(true); updateS2UI(e.target.value, false); });
+  s2Slider.addEventListener('change', (e) => sfx.playRuneClick(0.75 + (e.target.value / 100) * 0.5));
+  updateS2UI(84, false);
+  animateS2Wave();
+
+  /* ==========================================================================
+     6. SLIDE 03 — HARDWARE/OS DIAGNOSIS & QUANTUM COLLAPSE CANVAS
+     ========================================================================== */
+  const s3ArchPanel = document.getElementById('s3ArchPanel');
+  const s3CollapsePanel = document.getElementById('s3CollapsePanel');
+  const s3DiagReadout = document.getElementById('s3DiagReadout');
+  const s3DiagTexts = {
+    hw: '<strong>① 顶级硬件（人体小宇宙）：</strong>人体作为自然造化之杰作，结构精密堪比宇宙；日常“生理枷锁”为节能防损伤而限流，极端应激可暂解潜能。',
+    sw: '<strong>② 模拟宇宙软件（周易）：</strong>以极简阴阳二进制编码万事万物演化轨迹，本身具有图灵完备性，等待相匹配的驱动方式唤醒。',
+    os: '<strong>③ 落后系统（经验知识）：</strong>顶配主机跑 Win95！医学至今仍难彻底搞清自己身体的秘密便是明证——虽效率低下，但胜在可记录、可普及传承。'
+  };
+
+  document.querySelectorAll('[data-s3mode]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      stopCinema(true);
+      document.querySelectorAll('[data-s3mode]').forEach(b => b.classList.toggle('active', b === btn));
+      const isArch = btn.dataset.s3mode === 'arch';
+      s3ArchPanel.style.display = isArch ? 'flex' : 'none';
+      s3CollapsePanel.style.display = isArch ? 'none' : 'flex';
+      sfx.playRuneClick(isArch ? 0.95 : 1.15);
+      if (!isArch) requestAnimationFrame(resizeS3Canvas);
+    });
+  });
+
+  document.querySelectorAll('#s3ArchStack .arch-layer').forEach(el => {
+    el.addEventListener('click', () => {
+      stopCinema(true);
+      document.querySelectorAll('#s3ArchStack .arch-layer').forEach(x => x.classList.toggle('selected', x === el));
+      s3DiagReadout.innerHTML = s3DiagTexts[el.dataset.layer];
+      sfx.playRuneClick(el.dataset.layer === 'os' ? 0.72 : 1.08);
+    });
+  });
+
+  // Quantum Superposition -> Knowledge Collapse Canvas
+  const s3QCanvas = document.getElementById('s3QCanvas');
+  const s3QCtx = s3QCanvas.getContext('2d');
+  let s3W = 300, s3H = 158, s3Collapsed = false, s3CollapseAmt = 0;
+  const s3Pts = Array.from({ length: 72 }, (_, i) => ({
+    a: (i / 72) * Math.PI * 2,
+    r: 16 + Math.random() * 68,
+    spd: 0.012 + Math.random() * 0.02,
+    sz: 1.5 + Math.random() * 2.1
+  }));
+
+  function resizeS3Canvas() {
+    const rect = s3QCanvas.parentElement.getBoundingClientRect();
+    if (!rect.width) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    s3W = rect.width; s3H = rect.height;
+    s3QCanvas.width = s3W * dpr; s3QCanvas.height = s3H * dpr;
+    s3QCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  function setS3Collapse(collapsed, withSound = true) {
+    s3Collapsed = collapsed;
+    const badge = document.getElementById('s3QBadge');
+    const ent = document.getElementById('s3QEntropy');
+    const desc = document.getElementById('s3QDesc');
+    if (collapsed) {
+      badge.textContent = '知见坍塌 · 固化单一结论';
+      badge.style.borderColor = '#FF6B35'; badge.style.color = '#FF6B35';
+      ent.textContent = '可能性: 1 (锁定)';
+      desc.textContent = '一旦起心动念产生固执“知见”，量子叠加态瞬间坍塌为一个僵硬方框，其余无限可能皆被排除在外。';
+      if (withSound) sfx.playCollapseLock();
+    } else {
+      badge.textContent = '无有知见 · 量子叠加态';
+      badge.style.borderColor = '#38E8FF'; badge.style.color = '#38E8FF';
+      ent.textContent = '可能性: ∞';
+      desc.textContent = '“用心若镜，应而不藏”：放下主观评判，心灵重回开放流动的叠加态，如实接收全域信息。';
+      if (withSound) sfx.playRuneClick(1.22);
+    }
+  }
+
+  document.getElementById('btnTriggerCollapse').addEventListener('click', () => { stopCinema(true); setS3Collapse(true, true); });
+  document.getElementById('btnRestoreMirror').addEventListener('click', () => { stopCinema(true); setS3Collapse(false, true); });
+
+  function animateS3Q() {
+    requestAnimationFrame(animateS3Q);
+    if (currentSlide !== 2 || s3CollapsePanel.style.display === 'none') return;
+    s3CollapseAmt += ((s3Collapsed ? 1 : 0) - s3CollapseAmt) * 0.12;
+
+    s3QCtx.fillStyle = 'rgba(5, 9, 15, 0.28)';
+    s3QCtx.fillRect(0, 0, s3W, s3H);
+    const cx = s3W / 2, cy = s3H / 2;
+
+    if (s3CollapseAmt > 0.35) {
+      const boxS = 44 - (s3CollapseAmt - 0.35) * 14;
+      s3QCtx.strokeStyle = `rgba(255, 107, 53, ${s3CollapseAmt})`;
+      s3QCtx.fillStyle = `rgba(217, 56, 44, ${s3CollapseAmt * 0.22})`;
+      s3QCtx.lineWidth = 2;
+      s3QCtx.fillRect(cx - boxS / 2, cy - boxS / 2, boxS, boxS);
+      s3QCtx.strokeRect(cx - boxS / 2, cy - boxS / 2, boxS, boxS);
+    }
+
+    s3Pts.forEach((p, idx) => {
+      p.a += p.spd * (1.2 - s3CollapseAmt * 0.9);
+      const rad = p.r * (1 - s3CollapseAmt * 0.84);
+      const x = cx + Math.cos(p.a) * rad * 1.45;
+      const y = cy + Math.sin(p.a) * rad * 0.82;
+      s3QCtx.fillStyle = s3CollapseAmt > 0.5 ? (idx % 2 === 0 ? '#FF6B35' : '#E2B76E') : (idx % 4 === 0 ? '#E2B76E' : '#38E8FF');
+      s3QCtx.beginPath();
+      s3QCtx.arc(x, y, p.sz, 0, Math.PI * 2);
+      s3QCtx.fill();
+    });
+  }
+  animateS3Q();
+
+  /* ==========================================================================
+     7. SLIDE 04 — COUNTER-INTUITIVE LEARNING CURVE
+     ========================================================================== */
+  const S4_STAGES = [
+    {
+      tag: 'STAGE 01 · 新手红利',
+      bg: 'rgba(0,184,217,0.12)', bd: 'rgba(56,232,255,0.45)',
+      html: '<strong style="color:var(--cyan);">① 初学入门（直觉极准）：</strong>易学知识积累尚少，理性意识参与度低，好奇心与想象力占主导，潜意识直觉不受干扰，反倒常有惊人灵感。'
+    },
+    {
+      tag: 'STAGE 02 · 反常识瓶颈',
+      bg: 'rgba(217,56,44,0.14)', bd: 'rgba(255,107,53,0.48)',
+      html: '<strong style="color:var(--ember);">② 中期瓶颈（越学越卡顿）：</strong>掌握较多理论与案例后，理性意识抢占主导；面对浩瀚二进制卦象理性算力崩溃，且不同知识互相打架，压制潜意识结果浮出。'
+    },
+    {
+      tag: 'STAGE 03 · 破茧融通',
+      bg: 'rgba(226,183,110,0.12)', bd: 'rgba(226,183,110,0.5)',
+      html: '<strong style="color:var(--gold);">③ 突破融通（母语级内化）：</strong>长期高频接触后，潜意识完成神经网络模式识别；放开想象、减少理性刻意控制，直觉与灵感便源源不断浮现！'
+    }
+  ];
+
+  function selectS4Stage(idx, withSound = true) {
+    const st = S4_STAGES[idx];
+    document.getElementById('s4PhaseTag').textContent = st.tag;
+    const box = document.getElementById('s4StageBox');
+    box.style.background = st.bg;
+    box.style.borderColor = st.bd;
+    box.innerHTML = st.html;
+
+    document.querySelectorAll('.s4-node').forEach((n, i) => {
+      const ring = n.querySelector('.s4-ring');
+      ring.setAttribute('r', i === idx ? '10' : '7');
+      ring.setAttribute('fill', i === idx ? (i === 1 ? '#3A110E' : '#0B2838') : '#06121C');
+    });
+    if (withSound) sfx.playRuneClick(0.85 + idx * 0.2);
+  }
+  document.querySelectorAll('.s4-node').forEach(n => {
+    n.addEventListener('click', () => { stopCinema(true); selectS4Stage(Number(n.dataset.stage), true); });
+  });
+
+  /* ==========================================================================
+     8. SLIDE 05 — 6 BRAINWAVES LIVE OSCILLOSCOPE CANVAS
+     ========================================================================== */
+  const WAVES_CFG = {
+    gamma:   { title: 'γ 波 (>30 Hz) · 高度认知活动', freq: 0.22, spd: 0.22, energy: 96, badge: '超高能耗 · 宏观电化学', col: '#FF5538', pitch: 1.55, desc: '大脑高速振荡处理复杂逻辑与认知任务，神经代谢消耗极大，妄念与噪音水平最高。' },
+    beta:    { title: 'β 波 (13–30 Hz) · 清醒活动状态', freq: 0.14, spd: 0.15, energy: 78, badge: '日常清醒 · 理性主导', col: '#FF8A65', pitch: 1.32, desc: '日常工作、交谈与逻辑思考时的主导频段，外部感官与理性意识高度活跃。' },
+    alpha:   { title: 'α 波 (8–13 Hz) · 放松清醒状态', freq: 0.085, spd: 0.095, energy: 45, badge: '身心放松 · 灵感之门', col: '#38E8FF', pitch: 1.1, desc: '静坐放松、闭目养神时的平稳波段，理性干扰减弱，直觉与想象力开始活跃。' },
+    theta:   { title: 'θ 波 (4–8 Hz) · 冥想与浅睡眠', freq: 0.052, spd: 0.06, energy: 26, badge: '潜意识浮现 · 禅修区间', col: '#00D4FF', pitch: 0.92, desc: '冥想与浅睡常见频段，理性意识大幅退场，容易涌现预知梦与深层潜意识信息。' },
+    delta:   { title: 'δ 波 (0.5–4 Hz) · 深度睡眠 / 入定', freq: 0.028, spd: 0.036, energy: 12, badge: '罕见深度入定 · 极低耗', col: '#E2B76E', pitch: 0.76, desc: '深度无梦睡眠或高阶修行者“入定”状态，宏观脑活动沉静，身体进入深度自愈。' },
+    epsilon: { title: 'ε 超慢波 (<0.5 Hz) · 身心沉寂 / 神机开启', freq: 0.012, spd: 0.018, energy: 3, badge: '✦ 代码级量子振荡信道', col: '#FFD57E', pitch: 0.62, desc: '极端沉寂（深度入定/冬眠假死/NREM第三阶段神机开启）：能耗降至极限，切换为微观代码级量子振荡，可跨维度跃迁！' }
+  };
+
+  let curWave = 'alpha', s5Phase = 0, s5W = 300, s5H = 96;
+  const s5Canvas = document.getElementById('s5OscCanvas');
+  const s5Ctx = s5Canvas.getContext('2d');
+
+  function resizeS5Canvas() {
+    const r = s5Canvas.parentElement.getBoundingClientRect();
+    if (!r.width) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    s5W = r.width; s5H = r.height;
+    s5Canvas.width = s5W * dpr; s5Canvas.height = s5H * dpr;
+    s5Ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  function selectWave(key, withSound = true) {
+    curWave = key;
+    const c = WAVES_CFG[key];
+    document.querySelectorAll('#s5WaveGrid .wave-chip').forEach(b => b.classList.toggle('active', b.dataset.wave === key));
+    document.getElementById('s5WaveTitle').textContent = c.title;
+    document.getElementById('s5WaveTitle').style.color = c.col;
+    const badge = document.getElementById('s5CodeBadge');
+    badge.textContent = c.badge;
+    badge.style.color = c.col;
+    badge.style.border = `1px solid ${c.col}`;
+    document.getElementById('s5EnergyPct').textContent = `${c.energy}%`;
+    document.getElementById('s5EnergyBar').style.width = `${c.energy}%`;
+    document.getElementById('s5WaveDesc').textContent = c.desc;
+    if (withSound) {
+      if (key === 'epsilon') sfx.playCollapseLock();
+      else sfx.playRuneClick(c.pitch);
+    }
+  }
+
+  document.querySelectorAll('#s5WaveGrid .wave-chip').forEach(b => {
+    b.addEventListener('click', () => { stopCinema(true); selectWave(b.dataset.wave, true); });
+  });
+
+  function animateS5Osc() {
+    requestAnimationFrame(animateS5Osc);
+    if (currentSlide !== 4) return;
+    const c = WAVES_CFG[curWave];
+    s5Phase += c.spd;
+
+    s5Ctx.fillStyle = 'rgba(4, 10, 17, 0.34)';
+    s5Ctx.fillRect(0, 0, s5W, s5H);
+
+    // Center axis & Planck grid
+    s5Ctx.strokeStyle = 'rgba(56,232,255,0.12)';
+    s5Ctx.lineWidth = 1;
+    s5Ctx.beginPath(); s5Ctx.moveTo(0, s5H / 2); s5Ctx.lineTo(s5W, s5H / 2); s5Ctx.stroke();
+
+    // Main waveform
+    s5Ctx.strokeStyle = c.col;
+    s5Ctx.lineWidth = curWave === 'epsilon' ? 2.6 : 1.9;
+    s5Ctx.beginPath();
+    for (let x = 0; x <= s5W; x += 2) {
+      const amp = curWave === 'epsilon' ? 26 : 24;
+      const noise = curWave === 'gamma' ? (Math.sin(x * 0.7 + s5Phase * 3) * 5) : 0;
+      const y = s5H / 2 + Math.sin(x * c.freq - s5Phase) * amp + noise;
+      if (x === 0) s5Ctx.moveTo(x, y); else s5Ctx.lineTo(x, y);
+    }
+    s5Ctx.stroke();
+
+    // Extra quantum code dots in epsilon mode
+    if (curWave === 'epsilon') {
+      s5Ctx.fillStyle = '#38E8FF';
+      for (let x = 16; x < s5W; x += 36) {
+        const y = s5H / 2 + Math.sin(x * c.freq - s5Phase) * 26;
+        s5Ctx.beginPath(); s5Ctx.arc(x, y, 2.8, 0, Math.PI * 2); s5Ctx.fill();
+      }
+    }
+  }
+  animateS5Osc();
+
+  /* ==========================================================================
+     9. SLIDE 06 — THREE BARDO NOISE FILTER + PURE LAND / ZEN SWITCH
+     ========================================================================== */
+  const BARDO_CFG = {
+    living: { noise: 0.88, phaseErr: 1.8, sync: '妄念噪音 88% · 极难同步', col: '#FF6B35', desc: '生处中有即“上一念过、下一念未起”的普朗克时间间隙；日常感官与妄念干扰极大，普通人极难捕获母光明信号。' },
+    dream:  { noise: 0.42, phaseErr: 0.75, sync: '噪音降至 42% · 梦境易断', col: '#E2B76E', desc: '梦境中有时外界干扰减少、噪音下降，可接近深度冥想效果，但睡梦意识不够清明且随时可能醒来中断。' },
+    dying:  { noise: 0.05, phaseErr: 0.02, sync: '✦ 噪音 5% · 母子光明锁合', col: '#38E8FF', desc: '临终中有：身体机能崩解噪音大降，脑波自然滑入超低频且稳定持续——生前修习的子光明可在此唯一窗口与母光明共振同步！' }
+  };
+  let curBardo = 'living', s6Phase = 0, s6W = 300, s6H = 88;
+  const s6Canvas = document.getElementById('s6BardoCanvas');
+  const s6Ctx = s6Canvas.getContext('2d');
+
+  function resizeS6Canvas() {
+    const r = s6Canvas.parentElement.getBoundingClientRect();
+    if (!r.width) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    s6W = r.width; s6H = r.height;
+    s6Canvas.width = s6W * dpr; s6Canvas.height = s6H * dpr;
+    s6Ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  function selectBardo(key, withSound = true) {
+    curBardo = key;
+    const b = BARDO_CFG[key];
+    document.querySelectorAll('#s6BardoTabs .bardo-btn').forEach(el => el.classList.toggle('active', el.dataset.bardo === key));
+    const lbl = document.getElementById('s6SyncLabel');
+    lbl.textContent = b.sync; lbl.style.color = b.col;
+    document.getElementById('s6BardoDesc').textContent = b.desc;
+    if (withSound) {
+      if (key === 'dying') sfx.playCollapseLock();
+      else sfx.playRuneClick(key === 'dream' ? 1.05 : 0.85);
+    }
+  }
+  document.querySelectorAll('#s6BardoTabs .bardo-btn').forEach(b => {
+    b.addEventListener('click', () => { stopCinema(true); selectBardo(b.dataset.bardo, true); });
+  });
+
+  function animateS6Bardo() {
+    requestAnimationFrame(animateS6Bardo);
+    if (currentSlide !== 5) return;
+    const b = BARDO_CFG[curBardo];
+    s6Phase += 0.06;
+    s6Ctx.fillStyle = 'rgba(4, 10, 18, 0.35)';
+    s6Ctx.fillRect(0, 0, s6W, s6H);
+
+    // Mother Light Wave (Pure Gold Sine)
+    s6Ctx.strokeStyle = 'rgba(226, 183, 110, 0.85)';
+    s6Ctx.lineWidth = 1.8;
+    s6Ctx.beginPath();
+    for (let x = 0; x <= s6W; x += 3) {
+      const y = s6H / 2 + Math.sin(x * 0.032 - s6Phase) * 20;
+      if (x === 0) s6Ctx.moveTo(x, y); else s6Ctx.lineTo(x, y);
+    }
+    s6Ctx.stroke();
+
+    // Child Consciousness Wave (With Noise -> Locks onto Mother Wave)
+    s6Ctx.strokeStyle = b.col;
+    s6Ctx.lineWidth = 1.7;
+    s6Ctx.beginPath();
+    for (let x = 0; x <= s6W; x += 3) {
+      const jitter = (Math.random() - 0.5) * 34 * b.noise;
+      const y = s6H / 2 + Math.sin(x * 0.032 - s6Phase + b.phaseErr) * 20 + jitter;
+      if (x === 0) s6Ctx.moveTo(x, y); else s6Ctx.lineTo(x, y);
+    }
+    s6Ctx.stroke();
+  }
+  animateS6Bardo();
+
+  document.querySelectorAll('[data-s6prac]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      stopCinema(true);
+      document.querySelectorAll('[data-s6prac]').forEach(b => b.classList.toggle('active', b === btn));
+      const body = document.getElementById('s6PracBody');
+      if (btn.dataset.s6prac === 'pureland') {
+        body.innerHTML = '<strong style="color:var(--gold);">信·愿·行 = 调频三步：</strong><span class="hl-cyan">信</span>（暗示激发潜能）→ <span class="hl-cyan">愿</span>（锁定意识频段）→ <span class="hl-cyan">行</span>（借行为思维微调脑波，达成“同声相应”往生过渡净土）。';
+      } else {
+        body.innerHTML = '<strong style="color:var(--cyan);">行住坐卧皆在道：</strong>逛超市亦可修禅定，对感官刺激“不起心动念”，交由潜意识本能自动反应——如同碰开水瞬间缩手，省力、宁静且极速！';
+      }
+      sfx.playRuneClick(1.08);
+    });
+  });
+
+  /* ==========================================================================
+     10. SLIDE 07 — 3-LAYER REALITY RINGS & QUANTUM TRAJECTORY TREE
+     ========================================================================== */
+  const s7RingsPanel = document.getElementById('s7RingsPanel');
+  const s7TreePanel = document.getElementById('s7TreePanel');
+
+  document.querySelectorAll('[data-s7view]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      stopCinema(true);
+      document.querySelectorAll('[data-s7view]').forEach(b => b.classList.toggle('active', b === btn));
+      const isR = btn.dataset.s7view === 'rings';
+      s7RingsPanel.style.display = isR ? 'flex' : 'none';
+      s7TreePanel.style.display = isR ? 'none' : 'flex';
+      sfx.playRuneClick(isR ? 0.95 : 1.15);
+    });
+  });
+
+  const S7_RING_TXT = {
+    code: '<strong style="color:var(--cyan);">外层 · 高维信息场（代码层）：</strong>信息密度无穷大、全息全域多元，过去现在未来同时共存，无空间阻隔与线性时间。',
+    mid: '<strong style="color:var(--gold);">中层 · 中间维度（叠加态信道）：</strong>能量-信息转换缓存区（如电脑内存与总线），所有待渲染的平行轨迹代码在此以概率波渗透。',
+    render: '<strong style="color:var(--ember);">内层 · 物质世界（渲染层）：</strong>受普朗克常数（基础像素）限制，按元运动节拍逐帧刷新，形成因果与线性时间感知。'
+  };
+  document.querySelectorAll('.s7-ring').forEach(el => {
+    el.addEventListener('click', () => {
+      stopCinema(true);
+      document.getElementById('s7RingReadout').innerHTML = S7_RING_TXT[el.dataset.ring];
+      sfx.playRuneClick(el.dataset.ring === 'code' ? 1.25 : el.dataset.ring === 'mid' ? 1.0 : 0.8);
+    });
+  });
+
+  // Quantum Trajectory Tree Branching Simulator
+  let treePath = []; // array of 'A' or 'B', max depth 4
+  const s7TreeSvg = document.getElementById('s7TreeSvg');
+  const s7FrameCounter = document.getElementById('s7FrameCounter');
+
+  function renderTree() {
+    let nodes = [{ x: 34, y: 66, label: 'T₀', active: true }];
+    let lines = '';
+    let curX = 34, curY = 66;
+    let labelPrefix = '';
+
+    for (let d = 0; d < 4; d++) {
+      const nextX = 34 + (d + 1) * 68;
+      const spread = 40 / Math.pow(1.45, d);
+      const yA = curY - spread;
+      const yB = curY + spread;
+
+      if (d < treePath.length) {
+        const chosen = treePath[d];
+        const ghostY = chosen === 'A' ? yB : yA;
+        const chosenY = chosen === 'A' ? yA : yB;
+        labelPrefix += chosen;
+
+        // Ghost unchosen parallel branch
+        lines += `<line x1="${curX}" y1="${curY}" x2="${nextX}" y2="${ghostY.toFixed(1)}" stroke="rgba(143,168,184,0.22)" stroke-dasharray="3 3" stroke-width="1.2"/>`;
+        nodes.push({ x: nextX, y: ghostY, label: '平行帧', active: false });
+
+        // Chosen collapsed branch
+        const col = chosen === 'A' ? '#38E8FF' : '#FF6B35';
+        lines += `<line x1="${curX}" y1="${curY}" x2="${nextX}" y2="${chosenY.toFixed(1)}" stroke="${col}" stroke-width="2.4"/>`;
+        nodes.push({ x: nextX, y: chosenY, label: `${chosen}${d + 1}`, active: true, col });
+
+        curX = nextX; curY = chosenY;
+      } else if (d === treePath.length) {
+        // Preview superposition possibilities
+        lines += `<line x1="${curX}" y1="${curY}" x2="${nextX}" y2="${yA.toFixed(1)}" stroke="rgba(56,232,255,0.4)" stroke-dasharray="4 3" stroke-width="1.3"/>`;
+        lines += `<line x1="${curX}" y1="${curY}" x2="${nextX}" y2="${yB.toFixed(1)}" stroke="rgba(255,107,53,0.4)" stroke-dasharray="4 3" stroke-width="1.3"/>`;
+        nodes.push({ x: nextX, y: yA, label: 'A?', active: false, preview: true });
+        nodes.push({ x: nextX, y: yB, label: 'B?', active: false, preview: true });
+        break;
+      }
+    }
+
+    let circles = nodes.map(n => `
+      <circle cx="${n.x}" cy="${n.y.toFixed(1)}" r="${n.active ? 7 : 4.5}" fill="${n.active ? (n.col || '#E2B76E') : (n.preview ? 'rgba(56,232,255,0.25)' : 'rgba(143,168,184,0.2)')}" stroke="${n.active ? '#fff' : 'rgba(255,255,255,0.25)'}" stroke-width="${n.active ? 1.5 : 1}"/>
+      <text x="${n.x}" y="${(n.y - 10).toFixed(1)}" text-anchor="middle" fill="${n.active ? '#EBF2F6' : '#587082'}" font-family="monospace" font-size="8.5">${n.label}</text>
+    `).join('');
+
+    s7TreeSvg.innerHTML = lines + circles;
+    s7FrameCounter.textContent = `当前帧: T${treePath.length} (${labelPrefix || '待坍塌'})`;
+  }
+
+  function pushBranch(side) {
+    if (treePath.length >= 4) treePath = [];
+    treePath.push(side);
+    sfx.playCollapseLock();
+    renderTree();
+  }
+  document.getElementById('btnBranchA').addEventListener('click', () => { stopCinema(true); pushBranch('A'); });
+  document.getElementById('btnBranchB').addEventListener('click', () => { stopCinema(true); pushBranch('B'); });
+  document.getElementById('btnResetTree').addEventListener('click', () => { stopCinema(true); treePath = []; sfx.playRuneClick(0.9); renderTree(); });
+  renderTree();
+
+  /* ==========================================================================
+     11. SLIDE 08 — 7 REALITY SYSTEMS + 6 SCIENTIFIC GIANTS + AWAKENING
+     ========================================================================== */
+  const SYSTEMS_7 = [
+    { name: '柏拉图理型', code: '永恒完美的“理型世界”是一切事物的本质源头（如永恒之“马”）。', render: '物质世界仅是理型的不完美“影子”，具体之马会衰老死亡。' },
+    { name: '阿卡西记录', code: '超越时空的宇宙数据库，全息存储过去、现在与未来的一切事件与思想。', render: '日常感知只是高维记录降维投影的局部，故呈现线性时间。' },
+    { name: '阿赖耶识', code: '藏识：一切众生业力与经验种子的根本存储库，超越个体普遍存在。', render: '种子遇缘显现为个体行为与感知，未显部分仍藏于根本识。' },
+    { name: '卡巴拉生命树', code: '最高层“无限光”代表无限创造潜力与纯粹本源信息。', render: '无限光经“10个层次”逐级向下投影，最终具体化为物质界。' },
+    { name: '苏菲光之本源', code: '宇宙本质是无限纯粹的“神之光”。', render: '物质界是神光多次反射后的粗糙显现，修行可净化返源。' },
+    { name: '莱布尼茨单子论', code: '不可分割的“单子”是基本单元，每个单子皆反映全宇宙全息信息。', render: '多单子协调运作过滤显现为现象界（如具体花朵）。' },
+    { name: '全息宇宙论', code: '高维全息信息场，每个碎片都蕴含宇宙整体结构。', render: '三维时空只是高维信息的局部全息投影，具局限与碎片感。' }
+  ];
+
+  const GIANTS_6 = [
+    { name: '艾萨克·牛顿', role: '万有引力发现者 · 经典物理学奠基人', quote: '“世人指责我研究神秘学和炼金术，但我所追寻的，并非世俗眼中的黄金，而是更深层的真理。科学的方法并非抵达真理的唯一道路。”' },
+    { name: '阿尔伯特·爱因斯坦', role: '相对论创立者 · 现代物理学革命人', quote: '“我的科学生涯让我意识到现有的科学方法就像是在黑暗中摸索的火柴，可以照亮眼前的道路，但要看清整个宇宙的图景，我们需要寻找另一种光。”' },
+    { name: '尼古拉·特斯拉', role: '交流电系统发明者 · 电磁学先驱', quote: '“当你想要了解宇宙的奥秘时，就要从能量、频率和振动的角度去思考。大脑只是一个接收器，在宇宙中有一个核心，我们从那里获得知识、力量和灵感。”' },
+    { name: '马克斯·普朗克', role: '量子论创立者', quote: '“作为一个终生研究物质的人，我可以告诉你物质本身是不存在的。所有的物质都起源并存在于一种力量之中。我们必须假设在这种力量的背后存在着一个有意识和智慧的精神。”' },
+    { name: '维尔纳·海森堡', role: '测不准原理发现者 · 量子力学创始人之一', quote: '“第一口饮自科学之杯的人必是无神论者，但在杯底等待他的是神。量子理论告诉我们，实相的最终本质不是物质，而是信息。”' },
+    { name: '埃尔温·薛定谔', role: '波函数创立者 · 量子力学奠基人', quote: '“我越是追寻物质的本质，就越发现宇宙的真相或许不在我们的实验室里，而在于对意识本身的探索。真正的发现不在于寻找新大陆，而在于以新的眼光看待。”' }
+  ];
+
+  const s8SysChips = document.getElementById('s8SysChips');
+  SYSTEMS_7.forEach((item, idx) => {
+    const b = document.createElement('button');
+    b.className = 'rune-chip' + (idx === 0 ? ' active' : '');
+    b.textContent = item.name;
+    b.addEventListener('click', () => { stopCinema(true); selectSys(idx, true); });
+    s8SysChips.appendChild(b);
+  });
+  function selectSys(idx, withSound = false) {
+    Array.from(s8SysChips.children).forEach((el, i) => el.classList.toggle('active', i === idx));
+    document.getElementById('s8SysCode').textContent = SYSTEMS_7[idx].code;
+    document.getElementById('s8SysRender').textContent = SYSTEMS_7[idx].render;
+    if (withSound) sfx.playRuneClick(0.9 + idx * 0.06);
+  }
+  selectSys(0, false);
+
+  const s8GiantChips = document.getElementById('s8GiantChips');
+  GIANTS_6.forEach((item, idx) => {
+    const b = document.createElement('button');
+    b.className = 'rune-chip' + (idx === 0 ? ' active' : '');
+    b.textContent = item.name.split('·')[1] || item.name;
+    b.addEventListener('click', () => { stopCinema(true); selectGiant(idx, true); });
+    s8GiantChips.appendChild(b);
+  });
+  function selectGiant(idx, withSound = false) {
+    Array.from(s8GiantChips.children).forEach((el, i) => el.classList.toggle('active', i === idx));
+    document.getElementById('s8GiantName').textContent = GIANTS_6[idx].name;
+    document.getElementById('s8GiantRole').textContent = GIANTS_6[idx].role;
+    document.getElementById('s8GiantQuote').textContent = GIANTS_6[idx].quote;
+    if (withSound) sfx.playRuneClick(0.92 + idx * 0.07);
+  }
+  selectGiant(0, false);
+
+  document.querySelectorAll('[data-s8tab]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      stopCinema(true);
+      document.querySelectorAll('[data-s8tab]').forEach(b => b.classList.toggle('active', b === btn));
+      const t = btn.dataset.s8tab;
+      document.getElementById('s8SystemsPanel').style.display = t === 'systems' ? 'flex' : 'none';
+      document.getElementById('s8GiantsPanel').style.display = t === 'giants' ? 'flex' : 'none';
+      document.getElementById('s8AwakePanel').style.display = t === 'awake' ? 'flex' : 'none';
+      sfx.playRuneClick(1.05);
+    });
+  });
+
+  /* ==========================================================================
+     12. SLIDE 09 — MEIHUA CHEAT ENGINE SPACETIME SAMPLING SIMULATOR
+     ========================================================================== */
+  const MEM_SLOTS = [
+    { addr: '0x0A1F', v1: 500, v2: 500 }, { addr: '0x14C0', v1: 500, v2: 500 },
+    { addr: '0x2B9E', v1: 500, v2: 500 }, { addr: '0x3F04', v1: 500, v2: 500 },
+    { addr: '0x4E88', v1: 500, v2: 500 }, { addr: '0x7C2A', v1: 500, v2: 450, target: true },
+    { addr: '0x8D11', v1: 500, v2: 500 }, { addr: '0x9A73', v1: 500, v2: 500 }
+  ];
+  const s9MemGrid = document.getElementById('s9MemGrid');
+  const s9TrajSvg = document.getElementById('s9TrajSvg');
+  const s9MatchCount = document.getElementById('s9MatchCount');
+  const s9Desc = document.getElementById('s9Desc');
+
+  function runS9Step(step, withSound = true) {
+    ['s9Step1', 's9Step2', 's9Step3'].forEach((id, i) => {
+      const el = document.getElementById(id);
+      el.classList.toggle('active-cyan', i + 1 === step && step !== 2);
+      el.classList.toggle('active-crimson', i + 1 === step && step === 2);
+    });
+
+    s9MemGrid.innerHTML = MEM_SLOTS.map(m => {
+      let cls = 'mem-cell';
+      let valTxt = step === 0 ? '???' : (step === 1 ? m.v1 : m.v2);
+      if (step === 3) cls += m.target ? ' locked' : ' dim';
+      if (step === 2 && m.target) cls += ' locked';
+      return `<div class="${cls}"><div style="font-size:8px;opacity:0.65;">${m.addr}</div><div>${valTxt}</div></div>`;
+    }).join('');
+
+    if (step === 1) {
+      s9MatchCount.textContent = '匹配: 12,840 混沌变量';
+      s9Desc.textContent = '① 首次采样（金币=500）：仅定位了时空起始点，此时存在无数个发展方向与变量，无法确定趋势。';
+      s9TrajSvg.innerHTML = `
+        <line x1="20" y1="62" x2="300" y2="62" stroke="rgba(56,232,255,0.2)"/>
+        <circle cx="54" cy="54" r="6" fill="#38E8FF"/>
+        <circle cx="54" cy="54" r="12" fill="none" stroke="#38E8FF" stroke-dasharray="3 2"/>
+        <line x1="54" y1="54" x2="140" y2="16" stroke="rgba(56,232,255,0.3)" stroke-dasharray="3 3"/>
+        <line x1="54" y1="54" x2="150" y2="38" stroke="rgba(56,232,255,0.3)" stroke-dasharray="3 3"/>
+        <line x1="54" y1="54" x2="145" y2="58" stroke="rgba(56,232,255,0.3)" stroke-dasharray="3 3"/>
+        <text x="54" y="34" text-anchor="middle" fill="#38E8FF" font-size="9.5" font-family="serif">初始卦象(点1)</text>
+        <text x="215" y="42" text-anchor="middle" fill="#8FA8B8" font-size="9.5" font-family="serif">无数可能方向（待变）</text>
+      `;
+      if (withSound) sfx.playRuneClick(0.95);
+    } else if (step === 2) {
+      s9MatchCount.textContent = '触发“动”变：500 → 450';
+      s9Desc.textContent = '② 经历时空间隔（买药水花去 50）：目标数值产生变化！事件或心中念头之“动”打破静止。';
+      s9TrajSvg.innerHTML = `
+        <line x1="20" y1="62" x2="300" y2="62" stroke="rgba(56,232,255,0.2)"/>
+        <circle cx="54" cy="54" r="5.5" fill="#38E8FF"/>
+        <path d="M 54 54 Q 130 46, 192 26" fill="none" stroke="#FF6B35" stroke-width="2" stroke-dasharray="4 3"/>
+        <circle cx="192" cy="26" r="6" fill="#FF6B35"/>
+        <text x="122" y="55" text-anchor="middle" fill="#E2B76E" font-size="9" font-family="serif">时空间隔 · 意识交互</text>
+        <text x="192" y="14" text-anchor="middle" fill="#FF6B35" font-size="9.5" font-family="serif">演化卦象(点2)</text>
+      `;
+      if (withSound) sfx.playRuneClick(1.18);
+    } else {
+      s9MatchCount.textContent = '✦ 锁定唯一地址: 0x7C2A';
+      s9Desc.textContent = '③ 二次采样锁定唯一变量！两点一线显露演化方向——故占卜铁律“不动不占”，无变化则无轨迹可寻。';
+      s9TrajSvg.innerHTML = `
+        <line x1="20" y1="62" x2="300" y2="62" stroke="rgba(56,232,255,0.2)"/>
+        <circle cx="54" cy="54" r="6" fill="#38E8FF"/>
+        <path d="M 54 54 Q 132 45, 196 26" fill="none" stroke="#38E8FF" stroke-width="2.4"/>
+        <circle cx="196" cy="26" r="6" fill="#FF6B35"/>
+        <line x1="196" y1="26" x2="284" y2="14" stroke="#E2B76E" stroke-width="2.2" stroke-dasharray="4 3"/>
+        <polygon points="290,13 280,10 282,19" fill="#E2B76E"/>
+        <text x="54" y="38" text-anchor="middle" fill="#38E8FF" font-size="9" font-family="serif">意识印记</text>
+        <text x="196" y="44" text-anchor="middle" fill="#FF6B35" font-size="9" font-family="serif">意识道标</text>
+        <text x="272" y="34" text-anchor="middle" fill="#E2B76E" font-size="9.5" font-family="serif" font-weight="700">发展趋势</text>
+      `;
+      if (withSound) sfx.playCollapseLock();
+    }
+  }
+  document.getElementById('s9Step1').addEventListener('click', () => { stopCinema(true); runS9Step(1, true); });
+  document.getElementById('s9Step2').addEventListener('click', () => { stopCinema(true); runS9Step(2, true); });
+  document.getElementById('s9Step3').addEventListener('click', () => { stopCinema(true); runS9Step(3, true); });
+  runS9Step(1, false);
+
+  /* ==========================================================================
+     13. SLIDE 10 — AUTHENTIC DAYAN YARROW QUANTUM COLLAPSE SIMULATOR
+     ========================================================================== */
+  const TRIGRAM_MAP = {
+    '000':'坤','100':'震','010':'坎','110':'兑','001':'艮','101':'离','011':'巽','111':'乾'
+  };
+  const HEX64_TABLE = {
+    '乾乾':'乾为天','乾坤':'天地否','乾震':'天雷无妄','乾巽':'天风姤','乾坎':'天水讼','乾离':'天火同人','乾艮':'天山遁','乾兑':'天泽履',
+    '坤乾':'地天泰','坤坤':'坤为地','坤震':'地雷复','坤巽':'地风升','坤坎':'地水师','坤离':'地火明夷','坤艮':'地山谦','坤兑':'地泽临',
+    '震乾':'雷天大壮','震坤':'雷地豫','震震':'震为雷','震巽':'雷风恒','震坎':'雷水解','震离':'雷火丰','震艮':'雷山小过','震兑':'雷泽归妹',
+    '巽乾':'风天小畜','巽坤':'风地观','巽震':'风雷益','巽巽':'巽为风','巽坎':'风水涣','巽离':'风火家人','巽艮':'风山渐','巽兑':'风泽中孚',
+    '坎乾':'水天需','坎坤':'水地比','坎震':'水雷屯','坎巽':'水风井','坎坎':'坎为水','坎离':'水火既济','坎艮':'水山蹇','坎兑':'水泽节',
+    '离乾':'火天大有','离坤':'火地晋','离震':'火雷噬嗑','离巽':'火风鼎','离坎':'火水未济','离离':'离为火','离艮':'火山旅','离兑':'火泽睽',
+    '艮乾':'山天大畜','艮坤':'山地剥','艮震':'山雷颐','艮巽':'山风蛊','艮坎':'山水蒙','艮离':'山火贲','艮艮':'艮为山','艮兑':'山泽损',
+    '兑乾':'泽天夬','兑坤':'泽地萃','兑震':'泽雷随','兑巽':'泽风大过','兑坎':'泽水困','兑离':'泽火革','兑艮':'泽山咸','兑兑':'兑为泽'
+  };
+  const YAO_POS_NAMES = ['初爻', '二爻', '三爻', '四爻', '五爻', '上爻'];
+
+  let dayanStalks = 49;
+  let dayanChangeInLine = 0; // 0, 1, 2
+  let dayanTotalChanges = 0; // 0..18
+  let dayanYaos = []; // array of { num: 6|7|8|9 }
+
+  const s10Rack = document.getElementById('s10StalksRack');
+  const s10YaoList = document.getElementById('s10YaoList');
+  const s10StepInfo = document.getElementById('s10StepInfo');
+  const s10EntropyLbl = document.getElementById('s10EntropyLbl');
+  const s10EntropyBar = document.getElementById('s10EntropyBar');
+  const s10ResultBanner = document.getElementById('s10ResultBanner');
+
+  function renderDayanUI() {
+    // 1 Taiji stalk + 49 working stalks
+    let rackHtml = `<div class="stalk-bar taiji" title="留一不用·太极"></div>`;
+    for (let i = 0; i < 49; i++) {
+      rackHtml += `<div class="stalk-bar ${i >= dayanStalks ? 'used' : ''}"></div>`;
+    }
+    s10Rack.innerHTML = rackHtml;
+
+    const entropy = Math.max(0, Math.round(((18 - dayanTotalChanges) / 18) * 100));
+    s10EntropyLbl.textContent = `信息熵 ${entropy}%`;
+    s10EntropyBar.style.width = `${entropy}%`;
+
+    // Render 6 Yao rows (bottom 初爻 -> top 上爻 via flex-direction: column-reverse)
+    let yaoHtml = '';
+    for (let i = 0; i < 6; i++) {
+      const y = dayanYaos[i];
+      if (!y) {
+        yaoHtml += `<div class="dayan-yao-row">
+          <span style="font-family:var(--font-serif);font-size:10.5px;color:var(--ink-muted);">${YAO_POS_NAMES[i]}</span>
+          <div style="height:2px;background:rgba(56,232,255,0.12);border-radius:2px;"></div>
+          <span style="font-family:var(--font-mono);font-size:9px;color:var(--ink-muted);text-align:right;">待坍缩</span>
+        </div>`;
+      } else {
+        const isYang = (y.num === 7 || y.num === 9);
+        const isMoving = (y.num === 6 || y.num === 9);
+        const label = y.num === 9 ? '老阳 9 ○' : y.num === 7 ? '少阳 7' : y.num === 8 ? '少阴 8' : '老阴 6 ×';
+        const bar = isYang
+          ? `<div style="height:8px;width:100%;border-radius:2px;background:${isMoving ? 'linear-gradient(90deg,#D9382C,#FF6B35,#E2B76E)' : 'linear-gradient(90deg,#00B8D9,#38E8FF)'};box-shadow:0 0 8px ${isMoving ? 'rgba(255,107,53,0.55)' : 'rgba(56,232,255,0.45)'};"></div>`
+          : `<div style="display:flex;justify-content:space-between;width:100%;"><div style="height:8px;width:44%;border-radius:2px;background:${isMoving ? '#E2B76E' : '#B7D4E3'};"></div><div style="height:8px;width:44%;border-radius:2px;background:${isMoving ? '#E2B76E' : '#B7D4E3'};"></div></div>`;
+        yaoHtml += `<div class="dayan-yao-row filled ${isMoving ? 'moving' : ''}">
+          <span style="font-family:var(--font-serif);font-size:10.5px;color:${isMoving ? '#FF6B35' : '#38E8FF'};">${YAO_POS_NAMES[i]}</span>
+          <div>${bar}</div>
+          <span style="font-family:var(--font-mono);font-size:9.5px;color:${isMoving ? '#FFD57E' : '#EBF2F6'};text-align:right;">${label}</span>
+        </div>`;
+      }
+    }
+    s10YaoList.innerHTML = yaoHtml;
+
+    if (dayanYaos.length === 6) {
+      const bits = dayanYaos.map(y => (y.num === 7 || y.num === 9) ? '1' : '0');
+      const lower = TRIGRAM_MAP[bits[0] + bits[1] + bits[2]];
+      const upper = TRIGRAM_MAP[bits[3] + bits[4] + bits[5]];
+      const benGua = HEX64_TABLE[upper + lower] || `${upper}${lower}`;
+
+      const hasMove = dayanYaos.some(y => y.num === 6 || y.num === 9);
+      let zhiStr = '无动爻 · 静卦';
+      if (hasMove) {
+        const zBits = dayanYaos.map(y => (y.num === 9 ? '0' : y.num === 6 ? '1' : (y.num === 7 ? '1' : '0')));
+        const zL = TRIGRAM_MAP[zBits[0] + zBits[1] + zBits[2]];
+        const zU = TRIGRAM_MAP[zBits[3] + zBits[4] + zBits[5]];
+        zhiStr = `之卦：${HEX64_TABLE[zU + zL] || zU + zL}`;
+      }
+      s10StepInfo.textContent = '十八变圆满 · 有序态卦象已坍缩显现';
+      s10ResultBanner.innerHTML = `✦ 本卦：<strong style="color:var(--cyan);font-size:13px;">${benGua}</strong> &nbsp;|&nbsp; <span style="color:var(--ember);">${zhiStr}</span>`;
+    }
+  }
+
+  function execOneDayanChange(withSound = true) {
+    if (dayanYaos.length >= 6) resetDayan(false);
+
+    // Authentic Four Operations (分二、挂一、揲四、归奇)
+    const left = Math.floor(Math.random() * (dayanStalks - 8)) + 4;
+    const right = dayanStalks - left;
+    const rightAfterHang = right - 1;
+    const remL = left % 4 === 0 ? 4 : left % 4;
+    const remR = rightAfterHang % 4 === 0 ? 4 : rightAfterHang % 4;
+    const guoShe = remL + remR + 1; // 5/9 on 1st change, 4/8 on 2nd/3rd change
+
+    dayanStalks -= guoShe;
+    dayanChangeInLine++;
+    dayanTotalChanges++;
+
+    if (dayanChangeInLine < 3) {
+      s10StepInfo.textContent = `第${dayanYaos.length + 1}爻 · 第${dayanChangeInLine}变：归奇 ${guoShe} → 剩 ${dayanStalks} 策`;
+      s10ResultBanner.textContent = `坍缩进度：第 ${dayanTotalChanges}/18 变（左${left} / 右${right}）`;
+      if (withSound) sfx.playRuneClick(0.9 + dayanChangeInLine * 0.16);
+    } else {
+      const yaoNum = Math.round(dayanStalks / 4); // 6, 7, 8, or 9
+      dayanYaos.push({ num: yaoNum });
+      s10StepInfo.textContent = `✦ ${YAO_POS_NAMES[dayanYaos.length - 1]}坍缩完成：过揲剩 ${dayanStalks} ÷ 4 = ${yaoNum}`;
+      dayanStalks = 49;
+      dayanChangeInLine = 0;
+      if (withSound) sfx.playCollapseLock();
+    }
+    renderDayanUI();
+  }
+
+  function runFullDayan() {
+    resetDayan(false);
+    let step = 0;
+    const iv = setInterval(() => {
+      execOneDayanChange(step % 3 === 2);
+      step++;
+      if (step >= 18) clearInterval(iv);
+    }, 65);
+  }
+
+  function resetDayan(withSound = true) {
+    dayanStalks = 49;
+    dayanChangeInLine = 0;
+    dayanTotalChanges = 0;
+    dayanYaos = [];
+    s10StepInfo.textContent = '初始混沌态：49策待演（左悬太极1策）';
+    s10ResultBanner.textContent = '点击下方按钮执行正统四营演算，或一键完成十八变成全卦';
+    if (withSound) sfx.playRuneClick(0.85);
+    renderDayanUI();
+  }
+
+  document.getElementById('btnDayanStep').addEventListener('click', () => { stopCinema(true); execOneDayanChange(true); });
+  document.getElementById('btnDayanFull').addEventListener('click', () => { stopCinema(true); runFullDayan(); });
+  document.getElementById('btnDayanReset').addEventListener('click', () => { stopCinema(true); resetDayan(true); });
+  resetDayan(false);
+
+  /* ==========================================================================
+     14. CINEMA AUTO-PLAY MODE (影片模式：自动推演每页核心实验并丝滑翻页)
+     ========================================================================== */
+  const cinemaBtn = document.getElementById('cinemaBtn');
+  const cinemaLabel = document.getElementById('cinemaLabel');
+
+  function clearCinemaTimers() {
+    clearTimeout(cinemaTimer);
+    clearInterval(cinemaProgTimer);
+    cinemaSubTimers.forEach(t => clearTimeout(t));
+    cinemaSubTimers = [];
+  }
+
+  function runAutoDemo(idx) {
+    if (idx === 1) {
+      cinemaSubTimers.push(setTimeout(() => updateS2UI(18, true), 1100));
+      cinemaSubTimers.push(setTimeout(() => updateS2UI(88, true), 4200));
+    } else if (idx === 2) {
+      cinemaSubTimers.push(setTimeout(() => document.querySelector('[data-s3mode="collapse"]').click(), 1600));
+      cinemaSubTimers.push(setTimeout(() => setS3Collapse(true, true), 3600));
+      cinemaSubTimers.push(setTimeout(() => setS3Collapse(false, true), 5900));
+    } else if (idx === 3) {
+      [0, 1, 2].forEach((s, i) => cinemaSubTimers.push(setTimeout(() => selectS4Stage(s, true), 1200 + i * 2100)));
+    } else if (idx === 4) {
+      ['gamma', 'alpha', 'theta', 'epsilon'].forEach((w, i) => cinemaSubTimers.push(setTimeout(() => selectWave(w, true), 900 + i * 1700)));
+    } else if (idx === 5) {
+      ['living', 'dream', 'dying'].forEach((b, i) => cinemaSubTimers.push(setTimeout(() => selectBardo(b, true), 900 + i * 2200)));
+    } else if (idx === 6) {
+      cinemaSubTimers.push(setTimeout(() => document.querySelector('[data-s7view="tree"]').click(), 1800));
+      cinemaSubTimers.push(setTimeout(() => pushBranch('A'), 3400));
+      cinemaSubTimers.push(setTimeout(() => pushBranch('B'), 5200));
+    } else if (idx === 7) {
+      cinemaSubTimers.push(setTimeout(() => document.querySelector('[data-s8tab="giants"]').click(), 2200));
+      cinemaSubTimers.push(setTimeout(() => selectGiant(3, true), 4100));
+      cinemaSubTimers.push(setTimeout(() => document.querySelector('[data-s8tab="awake"]').click(), 5800));
+    } else if (idx === 8) {
+      [1, 2, 3].forEach((s, i) => cinemaSubTimers.push(setTimeout(() => runS9Step(s, true), 1000 + i * 2200)));
+    } else if (idx === 9) {
+      cinemaSubTimers.push(setTimeout(() => runFullDayan(), 1200));
+    }
+  }
+
+  function scheduleCinema() {
+    clearCinemaTimers();
+    const start = performance.now();
+    const fill = storyFills[currentSlide].fill;
+    fill.style.width = '0%';
+    runAutoDemo(currentSlide);
+
+    cinemaProgTimer = setInterval(() => {
+      fill.style.width = Math.min(100, ((performance.now() - start) / CINEMA_MS) * 100) + '%';
+    }, 60);
+
+    cinemaTimer = setTimeout(() => {
+      if (!cinemaMode) return;
+      if (currentSlide < TOTAL - 1) goToSlide(currentSlide + 1, true, true);
+      else { stopCinema(true); showToast('第二章影片演示完毕'); }
+    }, CINEMA_MS);
+  }
+
+  function startCinema() {
+    cinemaMode = true;
+    cinemaBtn.classList.add('active-crimson');
+    cinemaLabel.textContent = '放映中';
+    showToast('天工影片模式启动 · 自动演易');
+    if (currentSlide === 0 || currentSlide === TOTAL - 1) {
+      sfx.playBoot();
+      goToSlide(currentSlide === 0 ? 1 : 0, true, false);
+    } else {
+      scheduleCinema();
+    }
+  }
+
+  function stopCinema(silent = false) {
+    if (!cinemaMode) return;
+    cinemaMode = false;
+    clearCinemaTimers();
+    cinemaBtn.classList.remove('active-crimson');
+    cinemaLabel.textContent = '影片';
+    updateChrome();
+    if (!silent) showToast('已切换为手动交互');
+  }
+
+  cinemaBtn.addEventListener('click', () => {
+    if (cinemaMode) stopCinema(false);
+    else startCinema();
+  });
+
+  /* ==========================================================================
+     15. INITIALIZATION
+     ========================================================================== */
+  window.addEventListener('resize', () => { resizeFx(); resizeS3Canvas(); resizeS5Canvas(); resizeS6Canvas(); });
+  window.onload = function () {
+    resizeFx();
+    renderFx();
+    updateChrome();
+  };
+})();
+</script>
+</body>
+</html>
