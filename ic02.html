@@ -792,6 +792,11 @@
     color: #fff;
   }
 
+  /* Slide 7: Interactive 3-Layer Reality Rings */
+  .s7-ring {
+    transition: fill 0.28s ease, stroke-width 0.28s ease, opacity 0.28s ease;
+  }
+
   /* Slide 8: 7 Reality Chips & 6 Scientists */
   .rune-chip-grid {
     display: flex;
@@ -3083,16 +3088,69 @@
      ========================================================================== */
   const s7RingsPanel = document.getElementById('s7RingsPanel');
   const s7TreePanel = document.getElementById('s7TreePanel');
+  const s7RingReadout = document.getElementById('s7RingReadout');
+
+  const S7_RING_INFO = {
+    code: {
+      activeFill: 'rgba(0, 184, 217, 0.20)',
+      idleFill: 'rgba(0, 184, 217, 0.06)',
+      border: 'rgba(56, 232, 255, 0.55)',
+      pitch: 1.18,
+      html: '<strong style="color:var(--cyan);">高维信息场（代码层 · ∞密度）：</strong>全息、全域、多元，同时存储所有过去、现在与未来的可能性；无线性时间与空间阻隔，如同后台服务器核心代码库，借全息波将信息投射至物质渲染层。'
+    },
+    mid: {
+      activeFill: 'rgba(226, 183, 110, 0.24)',
+      idleFill: 'rgba(226, 183, 110, 0.08)',
+      border: 'rgba(226, 183, 110, 0.6)',
+      pitch: 1.0,
+      html: '<strong style="color:var(--gold);">中间维度（能量—信息转换区）：</strong>承载未渲染的叠加态待渲染代码，既是代码层通往现实的“数据总线 / 缓存信道”，向下渗透物质界显现为概率波；意识可通过脑神经微管量子共振接触不同层级。'
+    },
+    render: {
+      activeFill: 'rgba(217, 56, 44, 0.34)',
+      idleFill: 'rgba(217, 56, 44, 0.16)',
+      border: 'rgba(255, 107, 53, 0.65)',
+      pitch: 0.84,
+      html: '<strong style="color:var(--ember);">物质世界（渲染层）：</strong>受普朗克常数限制的线性时间世界，普朗克尺度（10⁻³³cm）即渲染层的“基础像素”；遵循预设物理与生物规则，以普朗克时间刷新率逐帧显现“时空切片”，构成可观测实相。'
+    }
+  };
+
+  function selectS7Ring(ringKey, withSound = true) {
+    const info = S7_RING_INFO[ringKey];
+    if (!info) return;
+    document.querySelectorAll('#s7RingsSvg .s7-ring').forEach(circle => {
+      const k = circle.dataset.ring;
+      const cfg = S7_RING_INFO[k];
+      const isSelected = k === ringKey;
+      circle.setAttribute('fill', isSelected ? cfg.activeFill : cfg.idleFill);
+      circle.setAttribute('stroke-width', isSelected ? '2.6' : '1.4');
+      if (isSelected) circle.setAttribute('filter', 'url(#s7WaveGlow)');
+      else circle.removeAttribute('filter');
+    });
+    s7RingReadout.innerHTML = info.html;
+    s7RingReadout.style.borderColor = info.border;
+    if (withSound) sfx.playRuneClick(info.pitch);
+  }
+
+  document.querySelectorAll('#s7RingsSvg .s7-ring').forEach(circle => {
+    circle.addEventListener('click', (e) => {
+      e.stopPropagation();
+      stopCinema(true);
+      selectS7Ring(circle.dataset.ring, true);
+    });
+  });
+  selectS7Ring('code', false);
+
+  function setS7View(viewName, fromCinema = false) {
+    if (!fromCinema) stopCinema(true);
+    document.querySelectorAll('[data-s7view]').forEach(b => b.classList.toggle('active', b.dataset.s7view === viewName));
+    const isR = viewName === 'rings';
+    s7RingsPanel.style.display = isR ? 'flex' : 'none';
+    s7TreePanel.style.display = isR ? 'none' : 'flex';
+    sfx.playRuneClick(isR ? 0.95 : 1.15);
+  }
 
   document.querySelectorAll('[data-s7view]').forEach(btn => {
-    btn.addEventListener('click', () => {
-      stopCinema(true);
-      document.querySelectorAll('[data-s7view]').forEach(b => b.classList.toggle('active', b === btn));
-      const isR = btn.dataset.s7view === 'rings';
-      s7RingsPanel.style.display = isR ? 'flex' : 'none';
-      s7TreePanel.style.display = isR ? 'none' : 'flex';
-      sfx.playRuneClick(isR ? 0.95 : 1.15);
-    });
+    btn.addEventListener('click', () => setS7View(btn.dataset.s7view, false));
   });
 
   // Quantum Trajectory Tree Branching Simulator (Bottom-to-Top, Full 5-Level Safe Framing)
@@ -3486,9 +3544,11 @@
     } else if (idx === 5) {
       ['living', 'dream', 'dying'].forEach((b, i) => cinemaSubTimers.push(setTimeout(() => selectBardo(b, true), 900 + i * 2200)));
     } else if (idx === 6) {
-      cinemaSubTimers.push(setTimeout(() => document.querySelector('[data-s7view="tree"]').click(), 1800));
-      cinemaSubTimers.push(setTimeout(() => pushBranch('A'), 3400));
-      cinemaSubTimers.push(setTimeout(() => pushBranch('B'), 5200));
+      cinemaSubTimers.push(setTimeout(() => { setS7View('rings', true); selectS7Ring('mid', true); }, 900));
+      cinemaSubTimers.push(setTimeout(() => selectS7Ring('render', true), 2100));
+      cinemaSubTimers.push(setTimeout(() => setS7View('tree', true), 3400));
+      cinemaSubTimers.push(setTimeout(() => pushBranch('A'), 4800));
+      cinemaSubTimers.push(setTimeout(() => pushBranch('B'), 6400));
     } else if (idx === 7) {
       cinemaSubTimers.push(setTimeout(() => document.querySelector('[data-s8tab="giants"]').click(), 2200));
       cinemaSubTimers.push(setTimeout(() => selectGiant(3, true), 4100));
