@@ -1701,11 +1701,11 @@
         </div>
 
         <div class="tech-card reveal d3" style="flex:1;display:flex;flex-direction:column;justify-content:space-between;" data-no-swipe="true">
-          <div style="flex:1;min-height:212px;display:flex;align-items:center;justify-content:center;">
-            <svg id="s5CompassSvg" viewBox="0 0 320 228" style="width:100%;max-width:320px;height:auto;max-height:228px;display:block;overflow:visible;"></svg>
+          <div style="flex:1;min-height:214px;display:flex;align-items:center;justify-content:center;">
+            <svg id="s5CompassSvg" viewBox="0 0 320 232" style="width:100%;max-width:320px;height:auto;max-height:232px;display:block;overflow:visible;"></svg>
           </div>
           <div id="s5Readout" style="padding:7px 10px;border-radius:9px;background:rgba(5,12,20,0.88);border:1px solid rgba(56,232,255,0.28);font-size:11px;line-height:1.48;color:var(--ink);">
-            <strong style="color:var(--cyan);">先天八卦（天时）：</strong>左侧震→离→兑→乾呈“阳长阴消”，右侧巽→坎→艮→坤呈“阴长阳消”，精准对应二至二分。点击任意卦位查看详解。
+            <strong style="color:var(--cyan);">乾卦（先天名：天）：</strong>纯阳至盛，“天地定位”，居夏至阳极，为震→离→兑→乾阳长阴消之顶点。
           </div>
         </div>
 
@@ -2078,8 +2078,7 @@
   };
 
   /* ==========================================================================
-     1. ANCIENT-TECH SFX ENGINE (STRICTLY ZERO BGM / ZERO DRONE HUM)
-        6 Synthesized Tactile Modes Including 12 Pitch-Pipe Resonance
+     1. ANCIENT-TECH SFX ENGINE (ZERO BGM · WITH 12 PITCH PIPES SYNTHESIZER)
      ========================================================================== */
   class AncientTechSFX {
     constructor() {
@@ -2289,37 +2288,39 @@
       });
     }
 
-    // 6. 五音十二律候气共鸣音（青铜律管真实音高）
-    playPitchPipe(freq) {
+    // Authentic Bamboo/Jade Pitch Pipe Resonance for Slide 07
+    playPitchPipe(freq = 261.63) {
       const ctx = this.ensureCtx();
       if (!ctx) return;
       const now = ctx.currentTime;
       const o1 = ctx.createOscillator();
       const o2 = ctx.createOscillator();
-      const g = ctx.createGain();
+      const g1 = ctx.createGain();
+      const g2 = ctx.createGain();
       o1.type = 'sine';
       o2.type = 'triangle';
       o1.frequency.setValueAtTime(freq, now);
       o2.frequency.setValueAtTime(freq * 2, now);
-      const g2 = ctx.createGain();
-      g2.gain.setValueAtTime(0.22, now);
 
-      g.gain.setValueAtTime(0.0001, now);
-      g.gain.linearRampToValueAtTime(0.14, now + 0.025);
-      g.gain.exponentialRampToValueAtTime(0.0006, now + 0.92);
+      g1.gain.setValueAtTime(0.0001, now);
+      g1.gain.linearRampToValueAtTime(0.14, now + 0.05);
+      g1.gain.exponentialRampToValueAtTime(0.0006, now + 0.95);
 
-      o1.connect(g);
-      o2.connect(g2); g2.connect(g);
-      g.connect(ctx.destination);
-      o1.start(now); o2.start(now);
-      o1.stop(now + 0.96); o2.stop(now + 0.96);
+      g2.gain.setValueAtTime(0.0001, now);
+      g2.gain.linearRampToValueAtTime(0.032, now + 0.04);
+      g2.gain.exponentialRampToValueAtTime(0.0004, now + 0.55);
+
+      o1.connect(g1); g1.connect(ctx.destination);
+      o2.connect(g2); g2.connect(ctx.destination);
+      o1.start(now); o1.stop(now + 1.0);
+      o2.start(now); o2.stop(now + 0.6);
     }
   }
 
   const sfx = new AncientTechSFX();
 
   /* ==========================================================================
-     2. FULLSCREEN SHEIKAH CLICK VFX CANVAS (波纹圆环 + 上升光尘粒子)
+     2. FULLSCREEN SHEIKAH CLICK VFX CANVAS
      ========================================================================== */
   const deckShell = document.getElementById('deckShell');
   const fxCanvas = document.getElementById('fxCanvas');
@@ -2402,7 +2403,7 @@
   }
 
   deckShell.addEventListener('pointerdown', (e) => {
-    const target = e.target.closest('button, .law-card, .pipe-col, .story-seg, .toc-item, [data-interactive]');
+    const target = e.target.closest('button, .law-card, .yao-row-btn, .wx-pillar-col, .pipe-col, [data-interactive="true"], .story-seg, .toc-item');
     if (target) {
       const isWarm = target.classList.contains('active-crimson') || target.id === 'btnAutoMerge';
       spawnRuneBurst(e.clientX, e.clientY, isWarm);
@@ -2410,149 +2411,131 @@
   }, { passive: true });
 
   /* ==========================================================================
-     3. JADE SCROLL ARCHIVE DATA (天机玉简 — 第一章完整知识体系精解)
+     3. HOLOGRAPHIC ARCHIVE DATA (第一章全息原典精解)
      ========================================================================== */
   const JADE_CONTENT = {
     'jade-s2': {
-      title: '观象授时、“经”与“十翼”全览',
-      sub: 'SLIDE 02 · ORIGIN & STRUCTURE OF I CHING',
+      title: '观象授时逻辑、“经”与“十翼”结构全览',
+      sub: 'SLIDE 02 · ORIGIN & TEN WINGS',
       html: `
-        <h4>农耕文明为何必须先懂天文？</h4>
-        <p>当先民从渔猎迈向农耕，季节分明的温带地区留给播种与收割的窗口期极短，有时仅在数日之间。唯有通过观测日月星辰的周天运行来校准历法与物候，才能保障丰收。因此，“仰观天文、俯察地理”本质上就是<strong>建立时空坐标系</strong>，这也是上古部落领袖“观象授时”的核心职责。</p>
-        <h4>《易经》的结构：“经”与“十翼”</h4>
-        <table>
-          <thead><tr><th>部分</th><th>主创</th><th>核心内容</th></tr></thead>
-          <tbody>
-            <tr><td><strong>易经（经）</strong></td><td>伏羲 · 周文王</td><td>伏羲画原始六十四卦符号；周文王为每卦系上卦辞与爻辞。</td></tr>
-            <tr><td><strong>易传（十翼）</strong></td><td>孔子及后学</td><td>共十篇注解：彖传(上下)、象传(上下)、系辞传(上下)、文言传、说卦传、序卦传、杂卦传。</td></tr>
-          </tbody>
-        </table>
-        <h4>十二消息卦的客观根基</h4>
-        <blockquote>“易与天地准，故能弥纶天地之道。” ——《系辞传上》</blockquote>
-        <p>十二消息卦以六爻阴阳的消长循环，严密对应一个回归年中太阳南北往返、日影长短与气温冷暖的交替规律。正因为卦爻架构源于客观物候，它才具备模拟万物时空演化轨迹的能力。</p>
+        <h4>《周易》的“经”与“传（十翼）”</h4>
+        <p>《易经》是伏羲氏、周文王、孔子三位古代圣人跨越时代“合作”的结晶：</p>
+        <ul>
+          <li><strong>经部</strong>：伏羲创制六十四卦符号，周文王系以卦辞与爻辞。</li>
+          <li><strong>传部（十翼）</strong>：孔子及其后学所作十篇注解——<strong>彖传（上下）、象传（上下）、系辞传（上下）、文言传、说卦传、序卦传、杂卦传</strong>，宛如辅佐本经腾飞的十只羽翼。</li>
+        </ul>
+        <h4>为何上古先民把“观象授时”放在首位？</h4>
+        <blockquote>“古者包牺氏之王天下也，仰则观象于天，俯则观法于地……于是始作八卦，以通神明之德，以类万物之情。” ——《系辞传下》</blockquote>
+        <p>原始农耕诞生于四季分明的地域，适合播种与收获的窗口有时仅短短数日。唯有持续观测日月星辰与日影长短，将天象与物候建立稳定对应，人类才能安身立命。<strong>十二消息卦</strong>正是回归年寒暑交替、阳长阴消的精密时空模型。</p>
       `
     },
     'jade-s3': {
-      title: '万物阴阳属性表与人体气机深解',
-      sub: 'SLIDE 03 · YIN-YANG ATTRIBUTES & QI',
+      title: '万物阴阳属性速查表与人体气机调节深解',
+      sub: 'SLIDE 03 · YIN-YANG ATTRIBUTES & ONE QI',
       html: `
-        <h4>阴阳万物属性对照表（阳清升 · 阴浊沉）</h4>
+        <h4>万物阴阳普遍性对照表</h4>
         <table>
-          <thead><tr><th>维度</th><th>阳（清升外发）</th><th>阴（浊沉内收）</th></tr></thead>
+          <thead><tr><th>维度</th><th>阳（清升）</th><th>阴（浊沉）</th></tr></thead>
           <tbody>
-            <tr><td>动静与形态</td><td>运动、上升、生发、无形、圆形</td><td>静止、下降、收藏、有形、方形</td></tr>
-            <tr><td>寒热与明暗</td><td>温热、明亮、兴奋、主动、刚性</td><td>寒冷、晦暗、抑制、被动、柔性</td></tr>
-            <tr><td>人体部位</td><td>背、手心、手臂外侧</td><td>腹、手背、手臂内侧</td></tr>
-            <tr><td>五脏六腑</td><td>六腑（胃胆大小肠膀胱三焦，传导动态）</td><td>五脏（心肝脾肺肾，密实储精）</td></tr>
+            <tr><td>运动与方向</td><td>运动、上升、外向、外延、主动</td><td>静止、下降、内向、内收、被动</td></tr>
+            <tr><td>温度与光形</td><td>温热、明亮、无形、兴奋、刚性、圆</td><td>寒冷、晦暗、有形、抑制、柔性、方</td></tr>
+            <tr><td>人体部位</td><td>背、手心、手臂外侧、六腑（传导中空）</td><td>腹、手背、手臂内侧、五脏（密实藏精）</td></tr>
           </tbody>
         </table>
-        <h4>破除误区：阴阳二气是一气之两态</h4>
-        <p>许多人误以为“阴气”和“阳气”是人体内两股截然不同的气体。其实如同驾驶汽车：疾驰与缓行所依赖的都是同一份燃料能量，只是通过电门与刹车调节输出强弱。人体的一身之气亦复如是，通过调节气的升降出入，便呈现出动静快慢的阴阳两态。</p>
+        <h4>破除常见误区：“阴阳二气”实为一气两态</h4>
+        <blockquote>就像汽车加速与缓行靠的都是同一股燃料能量，而非一股“快能量”和一股“慢能量”；人体也是通过调控一身之气的升降出入，才呈现出动静快慢、寒热表里的不同外在状态。</blockquote>
       `
     },
     'jade-s4': {
-      title: '爻的起源、太极内涵与八卦口诀',
-      sub: 'SLIDE 04 · YAO ORIGINS & BAGUA MNEMONICS',
+      title: '爻的起源、东夷结绳文明与八卦取象口诀',
+      sub: 'SLIDE 04 · YAO ORIGINS & TRIGRAM MNEMONICS',
       html: `
-        <h4>“爻”的四大起源假说</h4>
-        <ul>
-          <li><strong>结绳记事说</strong>：上古东夷部族（伏羲、少昊、帝舜等）尚无文字，以绳结记录事件与变化，与《系辞》“效天下之动”最为契合。</li>
-          <li><strong>圭表日影说</strong>：源自古代立杆测日影的刻画记录符号。</li>
-          <li><strong>生殖象形说</strong>：源自先民对男女生殖繁衍的直观象征。</li>
-          <li><strong>龟卜兆纹说</strong>：源自灼烧龟甲裂纹的抽象提炼。</li>
-        </ul>
-        <h4>太极与“易”的哲学本质</h4>
-        <p>太极是超越简单二元对立的更高统一体，特点是<strong>“其大无外，其小无内”</strong>——大到宇宙星海，小到微观粒子，皆具阴阳和合之太极本质。日为阳、月为阴，日月合而为“易”，阳往阴来如环无端。</p>
-        <h4>八卦取象记忆口诀</h4>
-        <blockquote>乾三连（☰天），坤六断（☷地）；震仰盂（☳雷），艮覆碗（☶山）；<br/>离中虚（☲火），坎中满（☵水）；兑上缺（☱泽），巽下断（☴风）。</blockquote>
+        <h4>爻的起源与东夷结绳记事</h4>
+        <p>关于“爻”的起源，学界有结绳记事、圭表日影、生殖象形与龟卜纹路诸说。伏羲作为早于黄帝时代的东夷部族领袖（同属东夷者尚有蚩尤、少昊、帝舜、后羿），所处正是无文字而“结绳而治”的远古时代，《系辞传》言“爻也者，效天下之动者也”，与结绳记事模拟万事演化的逻辑高度吻合。</p>
+        <h4>八卦取象经典口诀</h4>
+        <blockquote>乾三连（☰） · 坤六断（☷） · 震仰盂（☳） · 艮覆碗（☶）<br/>离中虚（☲） · 坎中满（☵） · 兑上缺（☱） · 巽下断（☴）</blockquote>
+        <h4>兼三才而两之：六爻阶段义涵</h4>
+        <p>初爻萌芽宜谦慎，二爻下卦之中主平和，三爻居交接处多变决，四爻近尊位能进退，五爻上卦之尊强调中正合德，上爻象征一阶段大环境之终结。</p>
       `
     },
     'jade-s5': {
-      title: '哲学之“帝”、面南而治与履霜前瞻',
-      sub: 'SLIDE 05 · COSMIC LAW & ORIENTATION',
+      title: '哲学之“帝”、面南而治与履霜前瞻精神',
+      sub: 'SLIDE 05 · EARLY & LATER HEAVEN PHILOSOPHY',
       html: `
-        <h4>《说卦传》里的“帝”并非宗教人格神</h4>
-        <p>“帝出乎震”中的“帝”，对应上古天极中央的“太一”或庄子所说的“造物者”、老子所说的“道”。它是宇宙自发运行的终极法则——没有世俗情感与赏罚意志，却无形无相地驱动着万物生灭演化。</p>
-        <h4>为何古图“上南下北”且“面南而治”？</h4>
-        <p>中国古代天文台多位于北纬 36° 附近，观测恒星运行需面向正南方的“南中天”以校准历法。在上古授时时代，唯统治者掌管天文颁布历法，故“背北面南”兼具天文观测与王权统治双重意义，后天八卦亦严格遵循此方位。</p>
-        <h4>日出斜线背后的忧患与前瞻精神</h4>
-        <p>在后天八卦中，从东南（日出）到西北（日落）划一直线，日出之后反而是四阴卦（巽离坤兑），日落之后则是四阳卦（乾坎艮震）。这并非巧合，而是传递“阳极生阴、阴极生阳”的趋势预警——正如坤卦初六<strong>“履霜，坚冰至”</strong>，真正的智慧在于变化尚未显露前便预见其趋势。</p>
+        <h4>“帝出乎震”中的“帝”是什么？</h4>
+        <p>《说卦传》的“帝”并非具象人格神，而是古代哲学层面的自然造化规律——即天极中央的“太一”、老子的“道”、庄子的“造物者”。它无善恶私情，只是推动日月枯荣、自然运行的根本力量。</p>
+        <h4>为何后天八卦是“上南下北”？</h4>
+        <p>中国古代天文观测主域地处北纬 36° 附近，观测夜间星辰需背北面南、以“南中天”最高点校时颁历。能授时者方可治天下，此即“圣人南面而听天下，向明而治”的天文与王权双重根源。</p>
+        <h4>日出斜线与周易前瞻精神</h4>
+        <p>后天八卦从东南（震巽间）至西北（乾兑间）划一斜线，日出之后反布四阴卦、黄昏日落之后反布四阳卦——正如《坤》初六<strong>“履霜，坚冰至”</strong>，教人于光明方盛时预见阴气暗生，做到<strong>知变、应变、适变</strong>。</p>
       `
     },
     'jade-s6': {
-      title: '阴阳数、人手五进制与双起点之谜',
+      title: '阴阳数、人手五进制与东北双起点之谜',
       sub: 'SLIDE 06 · NUMBERS, BASE-5 & DUAL ORIGINS',
       html: `
-        <h4>阴阳数与人手五进制（生成数）</h4>
+        <h4>阴阳数与人手原始五进制（生成数）</h4>
+        <p>奇数为阳（天数）、偶数为阴（地数），奇数 1 象征纯粹不可分的整体（太极），偶数 2 内含两个 1 象征包容。生数 1–5 源自一只手掌的五根手指，6–10 则是以 5 为枢纽进位而成的成数（5+1=6 … 5+5=10），由此确立了五行、五音、五色的传统规划体系。</p>
+        <h4>为何东方与北方同时成为起点？</h4>
         <ul>
-          <li><strong>奇阳偶阴</strong>：奇数 1 不可分割、纯粹整体，对应“清阳”与太极；偶数 2 内含两个 1、具包容性，对应“浊阴”。</li>
-          <li><strong>生数 1–5 与成数 6–10</strong>：源于人类一只手五根手指的本能计数。5 为进位枢纽，6=5+1、7=5+2……10=5+5。由此衍生出五方、五行、五音、五色的传统架构。</li>
+          <li><strong>东方（甲乙木）</strong>：太阳升起之处，象征外在方位与一日之始。</li>
+          <li><strong>北方（冬至数一）</strong>：一年日影最长、一阳初生之刻，同时应合北极星“太一”坐镇之位，象征内在数理与阳气之始。</li>
         </ul>
-        <h4>东方 vs 北方：双起点之谜</h4>
-        <p>在原始时空模型中存在两个起点：<strong>东方</strong>是日出方向，代表外在方位与物候活跃的起点（配甲乙木）；<strong>北方</strong>是冬至日影最长、一阳初生之处，又对应北极星“天帝太一”统御群星之位，故成为内在数序的起点（配阳数 1）。这也解释了为何古代历法曾在“冬至岁首”与“立春岁首”之间几度流转。</p>
+        <p>正因外在方位起点在东（立春）、内在阳气起点在北（冬至），古代岁首历法才曾在冬至与立春之间反复权衡。</p>
       `
     },
     'jade-s7': {
-      title: '天干五合、六十甲子与候气应时',
-      sub: 'SLIDE 07 · STEMS, BRANCHES & RESONANCE',
+      title: '天干五合、六十甲子与地中候气应时原理',
+      sub: 'SLIDE 07 · STEMS, BRANCHES & PITCH PIPES',
       html: `
-        <h4>河图五进制与天干五合</h4>
-        <p>将十天干数序放入五进制生成数模型中（生数配成数），便自然呈现“天干五合”的对应规律：<strong>甲(1)己(6)、乙(2)庚(7)、丙(3)辛(8)、丁(4)壬(9)、戊(5)癸(10)</strong>。</p>
-        <h4>六十甲子与“应时”吉凶观</h4>
-        <p>十天干（源于十日轮班传说，属阳）与十二地支（源于十二月，属阴）按“阳干配阳支、阴干配阴支”组合，构成六十甲子循环。</p>
-        <p>古人又以“地中候气法”将十二根不同长度的律管插入土中，静听地气上浮震动发声：阳月称律、阴月称吕，合称十二律吕。每管经“三分损益”得宫商角徵羽五音，12 × 5 = 60 音，与六十甲子纳音严密契合。一切术数判断吉凶的底层逻辑，归根结底都在考察<strong>时间与空间是否“应时”共振</strong>。</p>
+        <h4>干支源流与天干五合</h4>
+        <p>十天干源自上古“十日轮班”为一旬的太阳崇拜（“甲”字本作“十”，即立表测影之十字）；十二地支源自十二月崇拜。阳干配阳支、阴干配阴支得<strong>六十甲子</strong>；将十干按河图五进制配伍即得甲己（一六）、乙庚（二七）、丙辛（三八）、丁壬（四九）、戊癸（五十）之天干五合。</p>
+        <h4>地中“候气”与六十纳音</h4>
+        <blockquote>古人将十二根长度精确递减的律管插入地中，随节气推移地气上浮，对应律管便会应时震动发声——如同聆听大地的脉搏。每根律管再经“三分损益”生出宫、商、角、徵、羽五音，12 × 5 = 60 音，完美呼应六十甲子纳音，其核心正是检验时空是否“应时相应”。</blockquote>
       `
     },
     'jade-s8': {
-      title: '凌家滩玉版、八角纹考古与式盘之源',
-      sub: 'SLIDE 08 · ARCHAEOLOGY & SHPAN SYSTEM',
+      title: '凌家滩玉版、八角纹考古与飞星式盘之源',
+      sub: 'SLIDE 08 · ARCHAEOLOGY & SHPAN ORIGIN',
       html: `
-        <h4>“五生十成”与“十生五成”的合体真相</h4>
-        <p>从安徽凌家滩出土的新石器时代玉版可知，完整的洛书体系原本包含“四方五位图（五生十成）”与“八方九宫图（十生五成）”两幅变体。汉代以后，四方五位图被误贴上“河图”标签，人为割裂了原本完整的洛书演化模型。</p>
-        <h4>史前八角纹的广泛流传</h4>
-        <p>两幅阴阳十字图重叠并顺旋 45° 后，其交叠核心形成的<strong>八角星纹</strong>，广泛见于大汶口、良渚、崧泽、仰韶、马家浜、大溪等新石器文化陶器与玉器上，至今仍流传于西南彝族传统纹饰中。</p>
-        <h4>对宫合十与式盘之学</h4>
-        <p>洛书九宫对宫相加恒为十（1+9、2+8、3+7、4+6），象征阴阳进退有序。九宫宫位静止为“地盘”，数字游走为“天盘”，中宫 5 统摄八方——这正是后世九宫飞星、奇门遁甲与大六壬等式盘之学的数学鼻祖。</p>
+        <h4>五生十成图与十生五成图</h4>
+        <p>传世“河图”（四方五位图）与“洛书”（八方九宫图）本是一套完整体系的两个阶段（原称“五生十成图”与“十生五成图”），汉代以来被人为割裂命名。安徽凌家滩新石器玉版以及大汶口、良渚、崧泽、仰韶等遗址广泛出土的<strong>八角星纹</strong>，正是两幅阴阳十字图叠加旋转 45° 后的几何核心印记。</p>
+        <h4>从洛书九宫到后世式盘之学</h4>
+        <p>在洛书九宫中，固定不动的宫位象征空间与八节（<strong>地盘</strong>），按“太乙游宫”轨迹循环流转的数字象征天体运行（<strong>天盘</strong>）；对宫合十象征阴阳进退有序，中宫之五统摄八方。这一“静盘配动数”的模型，正是后世九宫飞星、大六壬与奇门遁甲等式盘之学的总源头。</p>
       `
     },
     'jade-s9': {
-      title: '苍龙星象、龙马演变与八卦之母',
-      sub: 'SLIDE 09 · TRUE HETU & DRAGON-HORSE',
+      title: '蚌龙到玉龙演变、乾坤取辞与八卦之母',
+      sub: 'SLIDE 09 · DRAGON-HORSE ASTRONOMY',
       html: `
-        <h4>龙的世俗原型：从巨鳄到天马</h4>
-        <p>上古氏族首领以东方苍龙星象作为授时标准。为便于祭祀具象化，黄河长江流域先民早期以巨鳄为龙的雏形（如河南濮阳西水坡 6500 年前仰韶蚌龙）；后又与游牧熟识的骏马融合，如红山文化马首玉龙。而苍龙第四宿<strong>房宿</strong>位于龙腹，形如奔马、主农祥授时，古称“天驷（天马）”，龙身配马腹，正是“龙马负图”的真实源头。</p>
-        <h4>天河跃龙：真·河图即古太极图</h4>
-        <p>古人观测到天上的银河（天河）起于东方尾宿与箕宿之间，东宫苍龙七宿宛如巨龙跃出天河。因此，“河”指天河，“河图”即描绘苍龙回天运行的“龙图”——黑白回互卷曲之象，也就是宋明儒者所称的古太极图。它与洛书共同孕育了八卦，故合称<strong>“八卦之母”</strong>。</p>
+        <h4>“龙马负图”的天文真相</h4>
+        <p>东宫苍龙星象（角、亢、氐、房、心、尾、箕）自银河（天河）升起、周天运行，是上古先民指导农耕与祭祀的核心星标。早期先民在长江黄河流域常以鳄鱼比附龙形（如距今 6500 年河南濮阳西水坡仰韶蚌塑龙），后在北方草原渐以奔马代之（如红山文化马首玉龙）。</p>
+        <h4>龙腹房宿即“天驷”</h4>
+        <p>苍龙第四宿<strong>房宿</strong>位于龙腹，四星并列如骏马飞奔，古称“天驷”“农祥”。苍龙六体为龙、龙腹房宿为马，二者合称“龙马”；《周易》乾坤两卦（潜龙勿用、见龙在田、飞龙在天、利牝马之贞）正是以苍龙与房宿天驷的见伏周天取辞。因此真正的“河图”就是描绘苍龙跃出天河的古太极“龙图”！</p>
       `
     },
     'jade-s10': {
-      title: '四象数理总表与第一章基石总结',
-      sub: 'SLIDE 10 · SYNTHESIS & NEXT CHAPTER',
+      title: '四象数理总表、象数时位基石与下章导语',
+      sub: 'SLIDE 10 · MOTHER OF BAGUA SYNTHESIS',
       html: `
-        <h4>先天八卦生成数推演总表</h4>
+        <h4>先天八卦配洛书数理总表</h4>
+        <p>生数在内为阴（极数 5），成数在外为阳（极数 10）；四象序数为太阳 1、少阴 2、少阳 3、太阴 4：</p>
         <table>
-          <thead><tr><th>四象（基因）</th><th>阴卦（生极 5 − 象数）</th><th>阳卦（成极 10 − 象数）</th></tr></thead>
+          <thead><tr><th>四象（序数）</th><th>阳卦（10 − 序数）</th><th>阴卦（5 − 序数）</th></tr></thead>
           <tbody>
-            <tr><td><strong>太阳（1）</strong></td><td>兑 = 5 − 1 = <strong>4</strong>（东南）</td><td>乾 = 10 − 1 = <strong>9</strong>（正南）</td></tr>
-            <tr><td><strong>少阴（2）</strong></td><td>离 = 5 − 2 = <strong>3</strong>（正东）</td><td>震 = 10 − 2 = <strong>8</strong>（东北）</td></tr>
-            <tr><td><strong>少阳（3）</strong></td><td>巽 = 5 − 3 = <strong>2</strong>（西南）</td><td>坎 = 10 − 3 = <strong>7</strong>（正西）</td></tr>
-            <tr><td><strong>太阴（4）</strong></td><td>坤 = 5 − 4 = <strong>1</strong>（正北）</td><td>艮 = 10 − 4 = <strong>6</strong>（西北）</td></tr>
+            <tr><td>太阳（1）</td><td>乾 = 10 − 1 = <strong>9</strong>（正南）</td><td>兑 = 5 − 1 = <strong>4</strong>（东南）</td></tr>
+            <tr><td>少阴（2）</td><td>震 = 10 − 2 = <strong>8</strong>（东北）</td><td>离 = 5 − 2 = <strong>3</strong>（正东）</td></tr>
+            <tr><td>少阳（3）</td><td>坎 = 10 − 3 = <strong>7</strong>（正西）</td><td>巽 = 5 − 3 = <strong>2</strong>（西南）</td></tr>
+            <tr><td>太阴（4）</td><td>艮 = 10 − 4 = <strong>6</strong>（西北）</td><td>坤 = 5 − 4 = <strong>1</strong>（正北）</td></tr>
           </tbody>
         </table>
-        <h4>第一章四大基石总结</h4>
-        <ul>
-          <li><strong>象</strong>：阴阳爻、三才六爻、八卦与六十四卦。</li>
-          <li><strong>数</strong>：奇偶阴阳数、人手五进制生成数、洛书合十。</li>
-          <li><strong>时</strong>：观象授时、十二消息卦、先天消长、苍龙星象。</li>
-          <li><strong>位</strong>：立表测影、后天八卦、日廷九宫、五行旺相。</li>
-        </ul>
-        <blockquote>当这套模拟宇宙的时空模型建构完毕后，一个更深邃的问题随之浮现：为何用它来占筮预测未来，竟能展现出不可思议的准验性？——敬请进入<strong>第二章：《占筮的原理》</strong>。</blockquote>
+        <blockquote>至此，象（八卦）、数（河洛）、时（消息节气）、位（九宫方位）四大基石彻底合龙。下一章，我们将深入探索：这套精密的二进制时空模型，在占筮预测中究竟是如何与人类意识产生共振的？</blockquote>
       `
     }
   };
 
   /* ==========================================================================
-     4. DECK NAVIGATION, STORY BAR, DIRECTORY & JADE MODAL ORCHESTRATOR
+     4. DECK NAVIGATION, STORY BAR, DIRECTORY & MODAL ORCHESTRATOR
      ========================================================================== */
   const slides = Array.from(document.querySelectorAll('.slide'));
   const TOTAL = slides.length;
@@ -2731,7 +2714,7 @@
     setTimeout(() => { resizeFx(); resizeS9Canvas(); }, 460);
   });
 
-  // Jade Modal
+  // Modal
   const jadeOverlay = document.getElementById('jadeOverlay');
   const jadeTitle = document.getElementById('jadeTitle');
   const jadeSub = document.getElementById('jadeSub');
@@ -2759,7 +2742,7 @@
   document.getElementById('closeJadeBtn').addEventListener('click', closeJade);
   jadeOverlay.addEventListener('click', (e) => { if (e.target === jadeOverlay) closeJade(); });
 
-  // Navigation Events
+  // Cover & Footer Navigation
   document.getElementById('bootInstrumentBtn').addEventListener('click', () => {
     sfx.playBoot();
     goToSlide(1, false, false);
@@ -2777,6 +2760,16 @@
     stopCinema(true);
     if (currentSlide === TOTAL - 1) navigateTo(NEXT_CHAPTER.url, NEXT_CHAPTER.veil, true);
     else goToSlide(currentSlide + 1);
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') { closeJade(); closeToc(); return; }
+    if (jadeOverlay.classList.contains('open')) return;
+    if (e.key === 'ArrowRight' || e.key === 'PageDown') {
+      if (document.activeElement.tagName !== 'INPUT') { e.preventDefault(); stopCinema(true); goToSlide(currentSlide + 1); }
+    } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+      if (document.activeElement.tagName !== 'INPUT') { e.preventDefault(); stopCinema(true); goToSlide(currentSlide - 1); }
+    }
   });
 
   let tsX = 0, tsY = 0, blockSwipe = false;
@@ -2799,103 +2792,109 @@
   }, { passive: true });
 
   /* ==========================================================================
-     5. SLIDE 01 — THREE SAGES INTERACTION
+     5. SLIDE 01 — THREE SAGES INTERACTIVE TABS
      ========================================================================== */
-  const S1_SAGES = [
+  const SAGE_DESCS = [
     '<strong style="color:var(--cyan);">伏羲氏：</strong>仰观俯察，创制原始八卦与六十四卦符号，奠定模拟宇宙的底层语言。',
-    '<strong style="color:var(--gold);">周文王：</strong>演易羑里，为六十四卦附上卦辞与爻辞，与伏羲卦象共同构成《易经》本“经”。',
-    '<strong style="color:var(--ember);">孔子及后学：</strong>撰《彖》《象》《系辞》《文言》《说卦》《序卦》《杂卦》十篇传文，称“十翼”。'
+    '<strong style="color:var(--gold);">周文王：</strong>演易羑里，为六十四卦系上卦辞与爻辞，与伏羲卦象共同组成《周易》本经。',
+    '<strong style="color:var(--ember);">孔子及后学：</strong>作彖、象、系辞、文言、说卦、序卦、杂卦共十篇“十翼”，升华为哲学经典。'
   ];
   document.querySelectorAll('#s1SageTabs .rune-chip').forEach(btn => {
     btn.addEventListener('click', () => {
+      stopCinema(true);
       document.querySelectorAll('#s1SageTabs .rune-chip').forEach(b => b.classList.toggle('active', b === btn));
-      document.getElementById('s1SageDesc').innerHTML = S1_SAGES[Number(btn.dataset.sage)];
-      sfx.playRuneClick(0.95 + Number(btn.dataset.sage) * 0.12);
+      const idx = Number(btn.dataset.sage);
+      document.getElementById('s1SageDesc').innerHTML = SAGE_DESCS[idx];
+      sfx.playRuneClick(0.92 + idx * 0.12);
     });
   });
 
   /* ==========================================================================
-     6. SLIDE 02 — 12 MESSAGE HEXAGRAMS CELESTIAL WHEEL
+     6. SLIDE 02 — TWELVE MESSAGE HEXAGRAMS CELESTIAL WHEEL
      ========================================================================== */
-  // Order: 0=坤(冬至, bottom) -> 复 -> 临 -> 3=泰(春分, left) -> 大壮 -> 夬 -> 6=乾(夏至, top) -> 姤 -> 遁 -> 9=否(秋分, right) -> 观 -> 剥
-  const MSG_HEX = [
-    { name:'坤', term:'冬至', yang:0,  bits:[0,0,0,0,0,0], shadow:100, sLbl:'影最长 · 纯阴极寒' },
-    { name:'复', term:'小寒', yang:1,  bits:[1,0,0,0,0,0], shadow:86,  sLbl:'一阳来复 · 影渐短' },
-    { name:'临', term:'立春', yang:2,  bits:[1,1,0,0,0,0], shadow:70,  sLbl:'二阳浸长 · 春意动' },
-    { name:'泰', term:'春分', yang:3,  bits:[1,1,1,0,0,0], shadow:52,  sLbl:'昼夜均分 · 地天泰' },
-    { name:'大壮', term:'谷雨', yang:4, bits:[1,1,1,1,0,0], shadow:36,  sLbl:'四阳壮盛 · 影渐短' },
-    { name:'夬', term:'小满', yang:5,  bits:[1,1,1,1,1,0], shadow:20,  sLbl:'五阳决阴 · 暑气升' },
-    { name:'乾', term:'夏至', yang:6,  bits:[1,1,1,1,1,1], shadow:10,  sLbl:'影最短 · 纯阳极盛' },
-    { name:'姤', term:'小暑', yang:5,  bits:[0,1,1,1,1,1], shadow:22,  sLbl:'一阴初生 · 物极转' },
-    { name:'遁', term:'立秋', yang:4,  bits:[0,0,1,1,1,1], shadow:38,  sLbl:'二阴渐长 · 阳气退' },
-    { name:'否', term:'秋分', yang:3,  bits:[0,0,0,1,1,1], shadow:52,  sLbl:'昼夜均分 · 天地否' },
-    { name:'观', term:'霜降', yang:2,  bits:[0,0,0,0,1,1], shadow:72,  sLbl:'四阴观下 · 霜露降' },
-    { name:'剥', term:'小雪', yang:1,  bits:[0,0,0,0,0,1], shadow:88,  sLbl:'五阴剥阳 · 影渐长' }
+  // Clockwise from bottom (冬至 90°) -> left (春分 180°) -> top (夏至 -90°) -> right (秋分 0°)
+  const MSG_HEX_12 = [
+    { name:'坤', term:'冬至', bits:[0,0,0,0,0,0], shadow:100, sLbl:'影最长' },
+    { name:'复', term:'小寒', bits:[1,0,0,0,0,0], shadow:86,  sLbl:'一阳生' },
+    { name:'临', term:'立春', bits:[1,1,0,0,0,0], shadow:68,  sLbl:'影渐短' },
+    { name:'泰', term:'春分', bits:[1,1,1,0,0,0], shadow:50,  sLbl:'昼夜均' },
+    { name:'大壮', term:'谷雨', bits:[1,1,1,1,0,0], shadow:34, sLbl:'阳气壮' },
+    { name:'夬', term:'小满', bits:[1,1,1,1,1,0], shadow:18,  sLbl:'阳将极' },
+    { name:'乾', term:'夏至', bits:[1,1,1,1,1,1], shadow:8,   sLbl:'影最短' },
+    { name:'姤', term:'小暑', bits:[0,1,1,1,1,1], shadow:20,  sLbl:'一阴生' },
+    { name:'遁', term:'立秋', bits:[0,0,1,1,1,1], shadow:36,  sLbl:'影渐长' },
+    { name:'否', term:'秋分', bits:[0,0,0,1,1,1], shadow:50,  sLbl:'昼夜均' },
+    { name:'观', term:'霜降', bits:[0,0,0,0,1,1], shadow:70,  sLbl:'阴气盛' },
+    { name:'剥', term:'小雪', bits:[0,0,0,0,0,1], shadow:88,  sLbl:'阴将极' }
   ];
-  let curS2Idx = 0;
+
   const s2WheelSvg = document.getElementById('s2WheelSvg');
   const s2Slider = document.getElementById('s2Slider');
 
-  function renderS2Wheel(idx, withSound = false) {
-    curS2Idx = idx;
+  function renderS2Wheel(activeIdx = 0, withSound = false) {
+    const idx = ((activeIdx % 12) + 12) % 12;
     s2Slider.value = idx;
-    const item = MSG_HEX[idx];
-    const cx = 160, cy = 113, R = 86;
+    const cur = MSG_HEX_12[idx];
+    const yangCnt = cur.bits.reduce((a, b) => a + b, 0);
+    const yangPct = Math.round((yangCnt / 6) * 100);
 
-    document.getElementById('s2TermBadge').textContent = `${item.term} · ${item.name}卦`;
-    const yPct = Math.round((item.yang / 6) * 100);
-    document.getElementById('s2YangPct').textContent = `${yPct}%`;
-    document.getElementById('s2YangBar').style.width = `${yPct}%`;
-    document.getElementById('s2ShadowLbl').textContent = item.sLbl;
-    document.getElementById('s2ShadowBar').style.width = `${item.shadow}%`;
+    document.getElementById('s2TermBadge').textContent = `${cur.term} · ${cur.name}卦`;
+    document.getElementById('s2YangPct').textContent = `${yangPct}%`;
+    document.getElementById('s2YangBar').style.width = `${yangPct}%`;
+    document.getElementById('s2ShadowLbl').textContent = cur.sLbl;
+    document.getElementById('s2ShadowBar').style.width = `${cur.shadow}%`;
 
     document.querySelectorAll('[data-s2jump]').forEach(b => {
       b.classList.toggle('active', Number(b.dataset.s2jump) === idx);
     });
 
-    // Build SVG wheel
+    const cx = 160, cy = 113, R = 84;
     let svg = `
       <circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="rgba(56,232,255,0.22)" stroke-dasharray="4 5"/>
-      <circle cx="${cx}" cy="${cy}" r="48" fill="rgba(6,15,24,0.92)" stroke="rgba(226,183,110,0.4)" stroke-width="1.2"/>
+      <circle cx="${cx}" cy="${cy}" r="45" fill="rgba(6,14,23,0.92)" stroke="rgba(226,183,110,0.42)" stroke-width="1.2"/>
+      <text x="${cx}" y="${cy - 54}" text-anchor="middle" fill="rgba(255,107,53,0.75)" font-family="serif" font-size="8.5">夏至</text>
+      <text x="${cx}" y="${cy + 61}" text-anchor="middle" fill="rgba(56,232,255,0.75)" font-family="serif" font-size="8.5">冬至</text>
+      <text x="${cx - 56}" y="${cy + 3}" text-anchor="middle" fill="rgba(226,183,110,0.72)" font-family="serif" font-size="8.5">春分</text>
+      <text x="${cx + 56}" y="${cy + 3}" text-anchor="middle" fill="rgba(143,168,184,0.72)" font-family="serif" font-size="8.5">秋分</text>
     `;
 
-    // 12 Nodes clockwise starting from bottom (90 deg =冬至)
-    MSG_HEX.forEach((h, i) => {
-      const deg = 90 + i * 30;
-      const rad = (deg * Math.PI) / 180;
-      const nx = cx + Math.cos(rad) * R;
-      const ny = cy + Math.sin(rad) * R;
-      const isAct = i === idx;
+    // Center enlarged hexagram preview
+    let centerBars = '';
+    for (let b = 0; b < 6; b++) {
+      const by = cy + 16 - b * 6.5;
+      if (cur.bits[b]) {
+        centerBars += `<rect x="${cx - 19}" y="${by.toFixed(1)}" width="38" height="3.6" rx="1.2" fill="#38E8FF"/>`;
+      } else {
+        centerBars += `<rect x="${cx - 19}" y="${by.toFixed(1)}" width="16" height="3.6" rx="1.2" fill="#E2B76E"/>
+                       <rect x="${cx + 3}" y="${by.toFixed(1)}" width="16" height="3.6" rx="1.2" fill="#E2B76E"/>`;
+      }
+    }
+    svg += centerBars + `<text x="${cx}" y="${cy + 34}" text-anchor="middle" fill="#FFF" font-family="serif" font-size="11.5" font-weight="700">${cur.name} · ${cur.term}</text>`;
 
-      svg += `<g class="s2-node" data-idx="${i}" data-interactive="true" style="cursor:pointer;">
-        <circle cx="${nx.toFixed(1)}" cy="${ny.toFixed(1)}" r="${isAct ? 17 : 13.5}" fill="${isAct ? 'rgba(0,184,217,0.28)' : 'rgba(8,16,26,0.92)'}" stroke="${isAct ? '#38E8FF' : 'rgba(56,232,255,0.3)'}" stroke-width="${isAct ? 2 : 1}"/>
-        <text x="${nx.toFixed(1)}" y="${(ny + 3.5).toFixed(1)}" text-anchor="middle" fill="${isAct ? '#FFFFFF' : '#9BB5C5'}" font-family="serif" font-size="${h.name.length > 1 ? 8.5 : 10.5}" font-weight="${isAct ? 700 : 400}">${h.name}</text>
+    // 12 outer nodes
+    MSG_HEX_12.forEach((m, i) => {
+      const ang = (90 + i * 30) * Math.PI / 180;
+      const x = cx + Math.cos(ang) * R;
+      const y = cy + Math.sin(ang) * R;
+      const isAct = i === idx;
+      const fillCol = isAct ? 'rgba(0,184,217,0.34)' : 'rgba(8,16,26,0.92)';
+      const strokeCol = isAct ? '#FFFFFF' : (i === 6 ? '#FF6B35' : (i === 0 ? '#38E8FF' : 'rgba(56,232,255,0.36)'));
+      svg += `<g class="s2-node" data-mi="${i}" data-interactive="true" style="cursor:pointer;">
+        <circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${isAct ? 16 : 13.5}" fill="${fillCol}" stroke="${strokeCol}" stroke-width="${isAct ? 1.9 : 1.1}"/>
+        <text x="${x.toFixed(1)}" y="${(y + 3.5).toFixed(1)}" text-anchor="middle" fill="${isAct ? '#FFF' : '#D4E3EC'}" font-family="serif" font-size="${m.name.length > 1 ? 8.5 : 10}" font-weight="${isAct ? 700 : 400}">${m.name}</text>
       </g>`;
     });
 
-    // Center enlarged 6-Yao glyph (bottom bit[0] to top bit[5])
-    let yaoSvg = '';
-    for (let b = 0; b < 6; b++) {
-      const yPos = cy + 20 - b * 8.2;
-      if (item.bits[b] === 1) {
-        yaoSvg += `<rect x="${cx - 24}" y="${yPos.toFixed(1)}" width="48" height="4.2" rx="1.5" fill="#38E8FF"/>`;
-      } else {
-        yaoSvg += `<rect x="${cx - 24}" y="${yPos.toFixed(1)}" width="20" height="4.2" rx="1.5" fill="#E2B76E"/>
-                   <rect x="${cx + 4}" y="${yPos.toFixed(1)}" width="20" height="4.2" rx="1.5" fill="#E2B76E"/>`;
-      }
-    }
-    svg += yaoSvg + `<text x="${cx}" y="${cy + 36}" text-anchor="middle" fill="#E2B76E" font-family="serif" font-size="10">${item.term} · ${item.name}</text>`;
     s2WheelSvg.innerHTML = svg;
-
     s2WheelSvg.querySelectorAll('.s2-node').forEach(el => {
-      el.addEventListener('click', () => { stopCinema(true); renderS2Wheel(Number(el.dataset.idx), true); });
+      el.addEventListener('click', () => { stopCinema(true); renderS2Wheel(Number(el.dataset.mi), true); });
     });
 
-    if (withSound) sfx.playRuneClick(0.82 + (item.yang / 6) * 0.42);
+    if (withSound) sfx.playRuneClick(0.78 + (yangCnt / 6) * 0.45);
   }
 
   s2Slider.addEventListener('input', (e) => { stopCinema(true); renderS2Wheel(Number(e.target.value), false); });
-  s2Slider.addEventListener('change', (e) => sfx.playRuneClick(0.82 + (MSG_HEX[Number(e.target.value)].yang / 6) * 0.42));
+  s2Slider.addEventListener('change', (e) => sfx.playRuneClick(0.85 + Number(e.target.value) * 0.03));
   document.querySelectorAll('[data-s2jump]').forEach(btn => {
     btn.addEventListener('click', () => { stopCinema(true); renderS2Wheel(Number(btn.dataset.s2jump), true); });
   });
@@ -2906,11 +2905,6 @@
      ========================================================================== */
   const s3QiPanel = document.getElementById('s3QiPanel');
   const s3LawsPanel = document.getElementById('s3LawsPanel');
-  const s3QiSlider = document.getElementById('s3QiSlider');
-  const s3QiSvg = document.getElementById('s3QiSvg');
-  const s3QiBadge = document.getElementById('s3QiBadge');
-  let s3Val = 50, s3Phase = 0;
-
   document.querySelectorAll('[data-s3mode]').forEach(btn => {
     btn.addEventListener('click', () => {
       stopCinema(true);
@@ -2922,86 +2916,100 @@
     });
   });
 
+  const s3QiSlider = document.getElementById('s3QiSlider');
+  const s3QiSvg = document.getElementById('s3QiSvg');
+  const s3QiBadge = document.getElementById('s3QiBadge');
+  let s3QiVal = 50, s3QiPhase = 0;
+
   function updateS3Qi(val, withSound = false) {
-    s3Val = Number(val);
-    s3QiSlider.value = s3Val;
-    if (s3Val < 35) {
-      s3QiBadge.textContent = `阴态收敛 · 输出 ${s3Val}%`;
+    s3QiVal = Number(val);
+    s3QiSlider.value = s3QiVal;
+    if (s3QiVal < 36) {
+      s3QiBadge.textContent = `阴态收敛 · ${s3QiVal}%`;
       s3QiBadge.style.color = '#38E8FF';
       s3QiBadge.style.borderColor = 'rgba(56,232,255,0.5)';
-    } else if (s3Val > 65) {
-      s3QiBadge.textContent = `阳态生发 · 输出 ${s3Val}%`;
-      s3QiBadge.style.color = '#FF6B35';
+      s3QiBadge.style.background = 'rgba(56,232,255,0.16)';
+    } else if (s3QiVal > 64) {
+      s3QiBadge.textContent = `阳态生发 · ${s3QiVal}%`;
+      s3QiBadge.style.color = '#FF8A65';
       s3QiBadge.style.borderColor = 'rgba(255,107,53,0.55)';
+      s3QiBadge.style.background = 'rgba(217,56,44,0.2)';
     } else {
-      s3QiBadge.textContent = `中和平衡 · 输出 ${s3Val}%`;
+      s3QiBadge.textContent = `中和平衡 · ${s3QiVal}%`;
       s3QiBadge.style.color = '#E2B76E';
-      s3QiBadge.style.borderColor = 'rgba(226,183,110,0.5)';
+      s3QiBadge.style.borderColor = 'rgba(226,183,110,0.48)';
+      s3QiBadge.style.background = 'rgba(226,183,110,0.16)';
     }
-    if (withSound) sfx.playRuneClick(0.75 + (s3Val / 100) * 0.55);
+    if (withSound) sfx.playRuneClick(0.75 + (s3QiVal / 100) * 0.5);
   }
-  s3QiSlider.addEventListener('input', (e) => { stopCinema(true); updateS3Qi(e.target.value, false); });
-  s3QiSlider.addEventListener('change', (e) => sfx.playRuneClick(0.75 + (Number(e.target.value) / 100) * 0.55));
 
-  const S3_REL = [
+  function animateS3QiWave() {
+    requestAnimationFrame(animateS3QiWave);
+    if (currentSlide !== 2 || s3QiPanel.style.display === 'none') return;
+    const t = s3QiVal / 100;
+    s3QiPhase += 0.025 + t * 0.14;
+    const freq = 0.02 + t * 0.055;
+    const amp = 10 + t * 24;
+    const col = t < 0.36 ? '#38E8FF' : (t > 0.64 ? '#FF6B35' : '#E2B76E');
+
+    let d = '';
+    for (let x = 10; x <= 310; x += 6) {
+      const y = 48 + Math.sin(x * freq - s3QiPhase) * amp;
+      d += (x === 10 ? `M ${x} ${y.toFixed(1)}` : ` L ${x} ${y.toFixed(1)}`);
+    }
+    const modeTxt = t < 0.36 ? '同一股气：低输出 → 静寒内收（阴）' : (t > 0.64 ? '同一股气：高输出 → 动热外发（阳）' : '同一股气：升降平衡 → 阴阳调和');
+    s3QiSvg.innerHTML = `
+      <line x1="10" y1="48" x2="310" y2="48" stroke="rgba(56,232,255,0.16)" stroke-dasharray="3 4"/>
+      <path d="${d}" fill="none" stroke="${col}" stroke-width="2.4" stroke-linecap="round"/>
+      <text x="160" y="16" text-anchor="middle" fill="${col}" font-family="serif" font-size="10">${modeTxt}</text>
+      <text x="160" y="88" text-anchor="middle" fill="#8FA8B8" font-family="monospace" font-size="8.5">ONE QI OUTPUT · ${Math.round(20 + t * 180)} RPM</text>
+    `;
+  }
+
+  s3QiSlider.addEventListener('input', (e) => { stopCinema(true); updateS3Qi(e.target.value, false); });
+  s3QiSlider.addEventListener('change', (e) => sfx.playRuneClick(0.75 + (e.target.value / 100) * 0.5));
+  updateS3Qi(50, false);
+  animateS3QiWave();
+
+  const REL_DESCS = [
     '<strong style="color:var(--ink);">动静层级：</strong>快跑为阳、慢跑为阴；走路为阳、静坐为阴；清醒为阳、熟睡为阴——皆为同一生命的不同状态。',
-    '<strong style="color:var(--ink);">人体脏腑：</strong>五脏（心肝脾肺肾）密实储精属阴；六腑（胃胆大小肠膀胱三焦）中空传导属阳；背阳腹阴。',
-    '<strong style="color:var(--ink);">刚柔体态：</strong>同为男性，刚猛者为阳中之阳、柔美者为阳中之阴；同为女性，干练者为阴中之阳、温婉者为阴中之阴。'
+    '<strong style="color:var(--cyan);">人体脏腑：</strong>五脏（心肝脾肺肾）密实藏精属阴；六腑（胃大肠小肠膀胱三焦胆）中空传导属阳；背阳腹阴、手心阳手背阴。',
+    '<strong style="color:var(--gold);">刚柔体态：</strong>同为男性，刚猛者为阳中之阳、柔美者为阳中之阴；同为女性，飒爽者为阴中之阳、娇柔者为阴中之阴。'
   ];
   document.querySelectorAll('#s3RelChips .rune-chip').forEach(btn => {
     btn.addEventListener('click', () => {
       stopCinema(true);
       document.querySelectorAll('#s3RelChips .rune-chip').forEach(b => b.classList.toggle('active', b === btn));
-      document.getElementById('s3RelDesc').innerHTML = S3_REL[Number(btn.dataset.rel)];
-      sfx.playRuneClick(0.95 + Number(btn.dataset.rel) * 0.12);
+      const idx = Number(btn.dataset.rel);
+      document.getElementById('s3RelDesc').innerHTML = REL_DESCS[idx];
+      sfx.playRuneClick(0.92 + idx * 0.12);
     });
   });
 
-  document.querySelectorAll('#s3LawStack .law-card').forEach(card => {
-    card.addEventListener('click', () => {
-      stopCinema(true);
-      document.querySelectorAll('#s3LawStack .law-card').forEach(c => c.classList.toggle('active', c === card));
-      sfx.playRuneClick(0.9 + Number(card.dataset.law) * 0.14);
-    });
-  });
-
-  function animateS3() {
-    requestAnimationFrame(animateS3);
-    if (currentSlide !== 2) return;
-    const t = s3Val / 100;
-    s3Phase += 0.025 + t * 0.11;
-
-    if (s3QiPanel.style.display !== 'none') {
-      const col = t < 0.35 ? '#38E8FF' : (t > 0.65 ? '#FF6B35' : '#E2B76E');
-      const amp = 10 + t * 24;
-      const freq = 0.022 + t * 0.036;
-      let d = '';
-      for (let x = 10; x <= 310; x += 6) {
-        const y = 48 + Math.sin(x * freq - s3Phase) * amp;
-        d += (x === 10 ? `M ${x} ${y.toFixed(1)}` : ` L ${x} ${y.toFixed(1)}`);
-      }
-      s3QiSvg.innerHTML = `
-        <line x1="10" y1="48" x2="310" y2="48" stroke="rgba(56,232,255,0.16)" stroke-dasharray="3 4"/>
-        <path d="${d}" fill="none" stroke="${col}" stroke-width="2.4" stroke-linecap="round"/>
-        <text x="160" y="16" text-anchor="middle" fill="${col}" font-family="serif" font-size="10">同一股能量 · 当前呈现：${t < 0.35 ? '阴（缓行收敛）' : (t > 0.65 ? '阳（疾驰外发）' : '阴阳中和')}</text>
-      `;
-    } else {
-      let d1 = '', d2 = '';
-      for (let x = 10; x <= 310; x += 8) {
-        const y1 = 46 + Math.sin(x * 0.03 - s3Phase * 0.7) * 24;
-        const y2 = 46 - Math.sin(x * 0.03 - s3Phase * 0.7) * 24;
-        d1 += (x === 10 ? `M ${x} ${y1.toFixed(1)}` : ` L ${x} ${y1.toFixed(1)}`);
-        d2 += (x === 10 ? `M ${x} ${y2.toFixed(1)}` : ` L ${x} ${y2.toFixed(1)}`);
-      }
-      document.getElementById('s3TaijiSvg').innerHTML = `
-        <line x1="10" y1="46" x2="310" y2="46" stroke="rgba(255,255,255,0.12)"/>
-        <path d="${d1}" fill="none" stroke="#38E8FF" stroke-width="2"/>
-        <path d="${d2}" fill="none" stroke="#E2B76E" stroke-width="2"/>
-      `;
-    }
+  // Mode B: Taiji Visual & 3 Laws
+  function renderS3Taiji(lawIdx = 0) {
+    const labels = ['对立统一 · 应和成体', '相互依存 · 阳中有阴', '动态平衡 · 此消彼长'];
+    document.getElementById('s3TaijiSvg').innerHTML = `
+      <g transform="translate(88, 46)">
+        <circle r="32" fill="#0B1B2A" stroke="#38E8FF" stroke-width="1.5"/>
+        <path d="M 0 -32 A 32 32 0 0 1 0 32 A 16 16 0 0 1 0 0 A 16 16 0 0 0 0 -32 Z" fill="rgba(56,232,255,0.85)"/>
+        <circle cx="0" cy="-16" r="4.5" fill="#06101A"/>
+        <circle cx="0" cy="16" r="4.5" fill="#E2B76E"/>
+      </g>
+      <text x="218" y="40" text-anchor="middle" fill="#38E8FF" font-family="serif" font-size="13" font-weight="700">${labels[lawIdx]}</text>
+      <text x="218" y="60" text-anchor="middle" fill="#E2B76E" font-family="serif" font-size="10">日为阳 · 月为阴 · 日月合为「易」</text>
+    `;
   }
-  updateS3Qi(50, false);
-  animateS3();
+  renderS3Taiji(0);
+  document.querySelectorAll('#s3LawStack .law-card').forEach(el => {
+    el.addEventListener('click', () => {
+      stopCinema(true);
+      document.querySelectorAll('#s3LawStack .law-card').forEach(x => x.classList.toggle('active', x === el));
+      const idx = Number(el.dataset.law);
+      renderS3Taiji(idx);
+      sfx.playRuneClick(0.9 + idx * 0.14);
+    });
+  });
 
   /* ==========================================================================
      8. SLIDE 04 — BAGUA FRACTAL TREE & 6-YAO POSITION CHECKER
@@ -3020,77 +3028,87 @@
   });
 
   const BAGUA_8 = [
-    { name:'乾', num:1, nat:'天', rhyme:'乾三连', yang:'100%', bits:[1,1,1] },
-    { name:'兑', num:2, nat:'泽', rhyme:'兑上缺', yang:'67%',  bits:[1,1,0] },
-    { name:'离', num:3, nat:'火', rhyme:'离中虚', yang:'67%',  bits:[1,0,1] },
-    { name:'震', num:4, nat:'雷', rhyme:'震仰盂', yang:'33%',  bits:[1,0,0] },
-    { name:'巽', num:5, nat:'风', rhyme:'巽下断', yang:'67%',  bits:[0,1,1] },
-    { name:'坎', num:6, nat:'水', rhyme:'坎中满', yang:'33%',  bits:[0,1,0] },
-    { name:'艮', num:7, nat:'山', rhyme:'艮覆碗', yang:'33%',  bits:[0,0,1] },
-    { name:'坤', num:8, nat:'地', rhyme:'坤六断', yang:'0%',   bits:[0,0,0] }
+    { name:'坤', num:8, nat:'地', sym:'☷', mnem:'坤六断 · 纯阴至顺，阳气占比 0%。' },
+    { name:'艮', num:7, nat:'山', sym:'☶', mnem:'艮覆碗 · 一阳在上，止而不妄动。' },
+    { name:'坎', num:6, nat:'水', sym:'☵', mnem:'坎中满 · 外虚内实，险陷伏藏。' },
+    { name:'巽', num:5, nat:'风', sym:'☴', mnem:'巽下断 · 一阴在下，顺入无孔不入。' },
+    { name:'震', num:4, nat:'雷', sym:'☳', mnem:'震仰盂 · 一阳初动于下，生机勃发。' },
+    { name:'离', num:3, nat:'火', sym:'☲', mnem:'离中虚 · 外刚内柔，光明附丽。' },
+    { name:'兑', num:2, nat:'泽', sym:'☱', mnem:'兑上缺 · 一阴在上，和悦喜润。' },
+    { name:'乾', num:1, nat:'天', sym:'☰', mnem:'乾三连 · 纯阳刚健，阳气占比 100%。' }
   ];
-  let s4Level = 4;
 
-  function renderS4Tree(lv, withSound = false) {
-    s4Level = lv;
-    document.querySelectorAll('#s4LevelBtns .rune-chip').forEach(b => b.classList.toggle('active', Number(b.dataset.lv) === lv));
+  let curS4Level = 4, activeS4Gua = 7;
+
+  function renderS4Tree(level = 4, withSound = false) {
+    curS4Level = level;
+    document.querySelectorAll('#s4LevelBtns .rune-chip').forEach(b => {
+      b.classList.toggle('active', Number(b.dataset.lv) === level);
+    });
 
     let svg = '';
     const y1 = 140, y2 = 104, y3 = 66, y4 = 24;
+
     // Level 1: Taiji
-    svg += `<circle cx="160" cy="${y1}" r="11" fill="#0A1B2A" stroke="#38E8FF" stroke-width="1.8"/>
-            <text x="160" y="${y1 + 3.5}" text-anchor="middle" fill="#EBF2F6" font-family="serif" font-size="8.5">太极</text>`;
+    svg += `<circle cx="160" cy="${y1}" r="13" fill="rgba(226,183,110,0.2)" stroke="#E2B76E" stroke-width="1.5"/>
+            <text x="160" y="${y1 + 4}" text-anchor="middle" fill="#FFF" font-family="serif" font-size="10.5" font-weight="700">太极</text>`;
 
-    // Level 2: Two Yi
-    if (lv >= 2) {
-      const xs2 = [84, 236];
-      const lbl2 = ['阳仪', '阴仪'];
-      xs2.forEach((x, i) => {
-        svg += `<line x1="160" y1="${y1 - 11}" x2="${x}" y2="${y2 + 9}" stroke="${i === 0 ? '#38E8FF' : '#E2B76E'}" stroke-width="1.4"/>
-                <rect x="${x - 20}" y="${y2 - 9}" width="40" height="18" rx="6" fill="#071420" stroke="${i === 0 ? '#38E8FF' : '#E2B76E'}"/>
-                <text x="${x}" y="${y2 + 3.5}" text-anchor="middle" fill="${i === 0 ? '#38E8FF' : '#E2B76E'}" font-family="serif" font-size="9.5">${lbl2[i]}</text>`;
-      });
+    // Level 2: Liangyi
+    if (level >= 2) {
+      svg += `<line x1="160" y1="${y1 - 13}" x2="84" y2="${y2 + 12}" stroke="#E2B76E" stroke-width="1.3"/>
+              <line x1="160" y1="${y1 - 13}" x2="236" y2="${y2 + 12}" stroke="#38E8FF" stroke-width="1.3"/>
+              <rect x="64" y="${y2 - 9}" width="40" height="19" rx="6" fill="rgba(226,183,110,0.16)" stroke="#E2B76E"/>
+              <text x="84" y="${y2 + 4}" text-anchor="middle" fill="#E2B76E" font-family="serif" font-size="10">阴仪</text>
+              <rect x="216" y="${y2 - 9}" width="40" height="19" rx="6" fill="rgba(56,232,255,0.16)" stroke="#38E8FF"/>
+              <text x="236" y="${y2 + 4}" text-anchor="middle" fill="#38E8FF" font-family="serif" font-size="10">阳仪</text>`;
     }
 
-    // Level 3: Four Xiang
-    if (lv >= 3) {
-      const xs3 = [44, 122, 198, 276];
-      const lbl3 = ['太阳', '少阴', '少阳', '太阴'];
-      xs3.forEach((x, i) => {
+    // Level 3: Sixiang
+    const sx = [46, 122, 198, 274];
+    const sNames = ['太阴', '少阳', '少阴', '太阳'];
+    if (level >= 3) {
+      sx.forEach((x, i) => {
         const px = i < 2 ? 84 : 236;
-        svg += `<line x1="${px}" y1="${y2 - 9}" x2="${x}" y2="${y3 + 9}" stroke="rgba(56,232,255,0.45)" stroke-width="1.2"/>
-                <rect x="${x - 18}" y="${y3 - 9}" width="36" height="17" rx="5" fill="#071420" stroke="rgba(226,183,110,0.55)"/>
-                <text x="${x}" y="${y3 + 3}" text-anchor="middle" fill="#EBF2F6" font-family="serif" font-size="9">${lbl3[i]}</text>`;
+        const col = i < 2 ? '#E2B76E' : '#38E8FF';
+        svg += `<line x1="${px}" y1="${y2 - 9}" x2="${x}" y2="${y3 + 10}" stroke="${col}" stroke-width="1.1" opacity="0.8"/>
+                <rect x="${x - 18}" y="${y3 - 9}" width="36" height="18" rx="5" fill="rgba(7,16,26,0.92)" stroke="${col}"/>
+                <text x="${x}" y="${y3 + 3.5}" text-anchor="middle" fill="#EBF2F6" font-family="serif" font-size="9.5">${sNames[i]}</text>`;
       });
     }
 
-    // Level 4: Eight Trigrams
-    if (lv >= 4) {
-      const xs4 = [22, 61, 100, 140, 180, 220, 259, 298];
+    // Level 4: Bagua
+    if (level >= 4) {
       BAGUA_8.forEach((g, i) => {
-        const px = [44, 44, 122, 122, 198, 198, 276, 276][i];
-        const x = xs4[i];
-        svg += `<line x1="${px}" y1="${y3 - 9}" x2="${x}" y2="${y4 + 13}" stroke="rgba(56,232,255,0.35)" stroke-width="1"/>
-                <g class="s4-gua-node" data-g="${i}" data-interactive="true" style="cursor:pointer;">
-                  <rect x="${x - 15}" y="${y4 - 14}" width="30" height="27" rx="6" fill="#091928" stroke="${i < 4 ? '#38E8FF' : '#E2B76E'}" stroke-width="1.2"/>
-                  <text x="${x}" y="${y4 - 2}" text-anchor="middle" fill="#FFFFFF" font-family="serif" font-size="10.5" font-weight="700">${g.name}</text>
-                  <text x="${x}" y="${y4 + 9}" text-anchor="middle" fill="#8FA8B8" font-family="monospace" font-size="8">${g.num}·${g.nat}</text>
+        const gx = 24 + i * 38.8;
+        const px = sx[Math.floor(i / 2)];
+        const isAct = i === activeS4Gua;
+        const col = i >= 4 ? '#38E8FF' : '#E2B76E';
+        svg += `<line x1="${px}" y1="${y3 - 9}" x2="${gx.toFixed(1)}" y2="${y4 + 14}" stroke="${col}" stroke-width="1" opacity="0.72"/>
+                <g class="s4-gua" data-gi="${i}" data-interactive="true" style="cursor:pointer;">
+                  <rect x="${(gx - 15).toFixed(1)}" y="${y4 - 14}" width="30" height="28" rx="6" fill="${isAct ? 'rgba(0,184,217,0.34)' : 'rgba(7,16,26,0.92)'}" stroke="${isAct ? '#FFFFFF' : col}" stroke-width="${isAct ? 1.8 : 1.1}"/>
+                  <text x="${gx.toFixed(1)}" y="${y4 - 1}" text-anchor="middle" fill="${col}" font-size="11">${g.sym}</text>
+                  <text x="${gx.toFixed(1)}" y="${y4 + 10.5}" text-anchor="middle" fill="#FFF" font-family="serif" font-size="9.5" font-weight="700">${g.name}</text>
                 </g>`;
       });
     }
 
     const svgEl = document.getElementById('s4TreeSvg');
     svgEl.innerHTML = svg;
-    svgEl.querySelectorAll('.s4-gua-node').forEach(el => {
+    svgEl.querySelectorAll('.s4-gua').forEach(el => {
       el.addEventListener('click', () => {
         stopCinema(true);
-        const g = BAGUA_8[Number(el.dataset.g)];
-        document.getElementById('s4GuaReadout').innerHTML =
-          `<strong style="color:var(--cyan);">${g.name}（先天数 ${g.num} · ${g.nat}）</strong> — 口诀「${g.rhyme}」，阳气占比 ${g.yang}。`;
-        sfx.playRuneClick(0.88 + (7 - Number(el.dataset.g)) * 0.06);
+        activeS4Gua = Number(el.dataset.gi);
+        renderS4Tree(4, true);
       });
     });
-    if (withSound) sfx.playRuneClick(0.85 + lv * 0.12);
+
+    const g = BAGUA_8[activeS4Gua];
+    document.getElementById('s4GuaReadout').innerHTML =
+      level < 4
+        ? `<strong style="color:var(--gold);">生成阶段 ${level}/4：</strong>易有太极，是生两仪，两仪生四象，四象生八卦——万物皆太极、万物皆阴阳。`
+        : `<strong style="color:var(--cyan);">${g.name}（先天序 ${g.num} · ${g.nat}）：</strong>${g.mnem}`;
+
+    if (withSound) sfx.playRuneClick(0.84 + level * 0.08);
   }
 
   document.querySelectorAll('#s4LevelBtns .rune-chip').forEach(btn => {
@@ -3099,139 +3117,337 @@
   renderS4Tree(4, false);
 
   // Mode B: 6-Yao Interactive Position Checker
-  const YAO_META = [
-    { pos:'初爻', odd:true,  cai:'地爻·内', stage:'萌芽起步阶段，宜谦逊谨慎、打牢根基。' },
-    { pos:'二爻', odd:false, cai:'地爻·内中', stage:'居下卦之中，象征中正平和、内守其德。' },
-    { pos:'三爻', odd:true,  cai:'人爻·交界', stage:'处上下卦交接处，多凶险变化，考验决断。' },
-    { pos:'四爻', odd:false, cai:'人爻·外', stage:'接近尊位而未至巅峰，审时度势、能进能退。' },
-    { pos:'五爻', odd:true,  cai:'天爻·尊位', stage:'居上卦之中，象征掌权者，强调中正合德。' },
-    { pos:'上爻', odd:false, cai:'天爻·终', stage:'阶段性大环境之终结，物极必反、宜知进退。' }
+  const YAO_STAGE_META = [
+    { pos:'初爻', role:'地爻·下卦', odd:true,  desc:'初爻（阳位 · 地爻）：代表事物萌芽起步阶段，宜谦逊谨慎、打牢根基。' },
+    { pos:'二爻', role:'地爻·下中', odd:false, desc:'二爻（阴位 · 下卦之中）：象征中正平和、内守本分，多得赞誉。' },
+    { pos:'三爻', role:'人爻·交界', odd:true,  desc:'三爻（阳位 · 人爻下）：居上下卦交接处，暗示转折变化与关键决断。' },
+    { pos:'四爻', role:'人爻·近尊', odd:false, desc:'四爻（阴位 · 人爻上）：接近尊位而未至巅峰，进退有度、审时度势。' },
+    { pos:'五爻', role:'天爻·上中', odd:true,  desc:'五爻（阳位 · 尊位）：居上卦之中，象征掌权主事者，强调中正合德。' },
+    { pos:'上爻', role:'天爻·终结', odd:false, desc:'上爻（阴位 · 极位）：象征阶段性大环境之终结，物极必反、宜知止退。' }
   ];
-  let yaoBits = [1, 0, 1, 0, 1, 0]; // All Zheng initially (Water-Fire Jiji)
+  let s4YaoBits = [1, 0, 1, 0, 1, 0]; // 既济: all 6 proper (当位)
 
-  function renderS4YaoList(activeIdx = 4) {
-    let zheng = 0;
-    const list = document.getElementById('s4YaoList');
-    list.innerHTML = yaoBits.map((bit, i) => {
-      const m = YAO_META[i];
+  function renderS4YaoChecker(focusIdx = 4) {
+    let zhengCnt = 0;
+    const listEl = document.getElementById('s4YaoList');
+    listEl.innerHTML = s4YaoBits.map((bit, i) => {
+      const m = YAO_STAGE_META[i];
       const isZheng = (bit === 1 && m.odd) || (bit === 0 && !m.odd);
-      if (isZheng) zheng++;
+      if (isZheng) zhengCnt++;
       const bar = bit === 1
-        ? `<div style="height:8px;width:100%;border-radius:2px;background:linear-gradient(90deg,#00B8D9,#38E8FF);"></div>`
-        : `<div style="display:flex;justify-content:space-between;width:100%;"><div style="height:8px;width:44%;border-radius:2px;background:#E2B76E;"></div><div style="height:8px;width:44%;border-radius:2px;background:#E2B76E;"></div></div>`;
+        ? `<div style="height:7.5px;width:100%;border-radius:2px;background:linear-gradient(90deg,#00B8D9,#38E8FF);"></div>`
+        : `<div style="display:flex;justify-content:space-between;width:100%;"><div style="height:7.5px;width:44%;border-radius:2px;background:#E2B76E;"></div><div style="height:7.5px;width:44%;border-radius:2px;background:#E2B76E;"></div></div>`;
       return `<button class="yao-row-btn ${isZheng ? 'is-zheng' : 'is-buzheng'}" data-yi="${i}">
-        <div><div style="font-family:var(--font-serif);font-size:11px;color:var(--ink);">${m.pos}</div><div style="font-size:8.5px;color:var(--ink-muted);">${m.cai}</div></div>
+        <span style="font-family:var(--font-serif);font-size:11px;color:#FFF;font-weight:700;">${m.pos}</span>
         <div>${bar}</div>
-        <span style="font-family:var(--font-serif);font-size:10px;text-align:right;color:${isZheng ? '#38E8FF' : '#FF6B35'};">${isZheng ? '当位(正)' : '不当位'}</span>
+        <span style="font-family:var(--font-serif);font-size:10px;text-align:right;color:${isZheng ? '#38E8FF' : '#FF6B35'};">${isZheng ? '✦ 当位' : '⚡ 不正'}</span>
       </button>`;
     }).join('');
 
-    document.getElementById('s4ZhengCount').textContent = `当位 ${zheng}/6`;
-    const am = YAO_META[activeIdx];
-    const aBit = yaoBits[activeIdx];
-    const aOk = (aBit === 1 && am.odd) || (aBit === 0 && !am.odd);
-    document.getElementById('s4YaoDesc').innerHTML =
-      `<strong style="color:var(--gold);">${am.pos}（${am.odd ? '阳位' : '阴位'} · ${aBit ? '阳爻' : '阴爻'} → ${aOk ? '当位' : '不当位'}）：</strong>${am.stage}`;
+    document.getElementById('s4ZhengCount').textContent = `当位 ${zhengCnt}/6`;
+    const fm = YAO_STAGE_META[focusIdx];
+    document.getElementById('s4YaoDesc').innerHTML = `<strong style="color:var(--gold);">${fm.pos}（${fm.role}）：</strong>${fm.desc}`;
 
-    list.querySelectorAll('.yao-row-btn').forEach(btn => {
+    listEl.querySelectorAll('.yao-row-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         stopCinema(true);
         const idx = Number(btn.dataset.yi);
-        yaoBits[idx] = yaoBits[idx] ? 0 : 1;
-        sfx.playRuneClick(yaoBits[idx] ? 1.15 : 0.85);
-        renderS4YaoList(idx);
+        s4YaoBits[idx] = s4YaoBits[idx] ? 0 : 1;
+        sfx.playRuneClick(s4YaoBits[idx] ? 1.12 : 0.86);
+        renderS4YaoChecker(idx);
       });
     });
   }
-  renderS4YaoList(4);
+  renderS4YaoChecker(4);
 
   /* ==========================================================================
-     9. SLIDE 05 — EARLY & LATER HEAVEN COMPASS
+     9. SLIDE 05 — EARLY & LATER HEAVEN COMPASS (WITH DYNAMIC ORBITAL MIGRATION)
      ========================================================================== */
-  // 8 angles (Top=-90 South, Bottom=90 North, Left=180 East, Right=0 West)
+  // 8 compass slots (Top=-90 South, Bottom=90 North, Left=180 East, Right=0 West)
   const COMPASS_DIRS = [
     { dir:'南', ang:-90 }, { dir:'西南', ang:-45 }, { dir:'西', ang:0 }, { dir:'西北', ang:45 },
     { dir:'北', ang:90 },  { dir:'东北', ang:135 }, { dir:'东', ang:180 }, { dir:'东南', ang:-135 }
   ];
-  const XT_DATA = [
-    { name:'乾', info:'正南 · 夏至：纯阳至盛，左侧震→离→兑→乾阳长阴消之顶点。' },
-    { name:'巽', info:'西南：一阴初生，开启右侧巽→坎→艮→坤阴长阳消之序。' },
-    { name:'坎', info:'正西 · 秋分：阴气渐盛，水火不相射，对应秋分节令。' },
-    { name:'艮', info:'西北：二阴在下、一阳居上，阳气渐收。' },
-    { name:'坤', info:'正北 · 冬至：纯阴极寒，阴长阳消之顶点，亦是一阳复始之基。' },
-    { name:'震', info:'东北：一阳初动于下，开启左侧阳气生发之路。' },
-    { name:'离', info:'正东 · 春分：日出东方，光明初显，对应春分节令。' },
-    { name:'兑', info:'东南：二阳在下、一阴在上，阳气充盈将极。' }
-  ];
-  const HT_DATA = [
-    { name:'离', role:'中女·阴', info:'正南 · 正午/夏至：光明最盛，“圣人南面而听天下，向明而治”。' },
-    { name:'坤', role:'老母·阴', info:'西南 · 午后/夏秋：致役乎坤，大地养育万物走向成熟。' },
-    { name:'兑', role:'少女·阴', info:'正西 · 傍晚/正秋：说言乎兑，秋收喜悦，光线渐趋柔和。' },
-    { name:'乾', role:'老父·阳', info:'西北 · 入夜/冬初：战乎乾，阴阳相薄交替转换。' },
-    { name:'坎', role:'中男·阳', info:'正北 · 深夜/冬至：劳乎坎，万物伏藏休养，蓄势待发。' },
-    { name:'艮', role:'少男·阳', info:'东北 · 黎明/冬春：成言乎艮，终结旧周期、孕育新起点。' },
-    { name:'震', role:'长男·阳', info:'正东 · 日出/春分：帝出乎震，万物萌发生机初现。' },
-    { name:'巽', role:'长女·阴', info:'东南 · 上午/春夏：齐乎巽，阳光增强，万物洁齐生长。' }
+
+  // Keyed by trigram so each node smoothly glides between Early & Later Heaven slots
+  const GUA_COMPASS = [
+    {
+      name:'乾', nat:'天', xtSlot:0, htSlot:3, isYang:true, role:'老父', roleFull:'老父·阳',
+      xtInfo:'纯阳至盛，“天地定位”，居夏至阳极，为震→离→兑→乾阳长阴消之顶点。',
+      htInfo:'西北 · 入夜/冬初：战乎乾，天地间阴阳相薄、交替转换。'
+    },
+    {
+      name:'巽', nat:'风', xtSlot:1, htSlot:7, isYang:false, role:'长女', roleFull:'长女·阴',
+      xtInfo:'一阴初生，“雷风相薄”，开启右侧巽→坎→艮→坤阴长阳消之序。',
+      htInfo:'东南 · 上午/春夏：齐乎巽，阳光渐强，万物洁齐茁壮生长。'
+    },
+    {
+      name:'坎', nat:'水', xtSlot:2, htSlot:4, isYang:true, role:'中男', roleFull:'中男·阳',
+      xtInfo:'阴气渐盛，“水火不相射”，对应秋分节令，寒暑平分。',
+      htInfo:'正北 · 深夜/冬至：劳乎坎，万物伏藏休养，蓄势待发。'
+    },
+    {
+      name:'艮', nat:'山', xtSlot:3, htSlot:5, isYang:true, role:'少男', roleFull:'少男·阳',
+      xtInfo:'二阴在下、一阳居上，“山泽通气”，阳气渐趋收敛归藏。',
+      htInfo:'东北 · 黎明/冬春：成言乎艮，终结旧周期、孕育新起点。'
+    },
+    {
+      name:'坤', nat:'地', xtSlot:4, htSlot:1, isYang:false, role:'老母', roleFull:'老母·阴',
+      xtInfo:'纯阴极寒，“天地定位”，居冬至阴极，亦是一阳复始之基。',
+      htInfo:'西南 · 午后/夏秋：致役乎坤，大地养育万物走向成熟。'
+    },
+    {
+      name:'震', nat:'雷', xtSlot:5, htSlot:6, isYang:true, role:'长男', roleFull:'长男·阳',
+      xtInfo:'一阳初动于下，“雷风相薄”，开启左侧阳气生发之路。',
+      htInfo:'正东 · 日出/春分：帝出乎震，万物萌发、生机初现。'
+    },
+    {
+      name:'离', nat:'火', xtSlot:6, htSlot:0, isYang:false, role:'中女', roleFull:'中女·阴',
+      xtInfo:'光明初显，“水火不相射”，对应春分节令，阳气升发。',
+      htInfo:'正南 · 正午/夏至：光明最盛，“圣人南面而听天下，向明而治”。'
+    },
+    {
+      name:'兑', nat:'泽', xtSlot:7, htSlot:2, isYang:false, role:'少女', roleFull:'少女·阴',
+      xtInfo:'二阳在下、一阴在上，“山泽通气”，阳气充盈将极。',
+      htInfo:'正西 · 傍晚/正秋：说言乎兑，秋收喜悦，光线渐趋柔和。'
+    }
   ];
 
+  const S5_CX = 160, S5_CY = 116, S5_R = 80;
   let curS5Mode = 'xiantian';
+  let activeS5Gua = '乾';
+  let s5AnimFrame = null;
+  const s5NodeState = {};
   const s5CompassSvg = document.getElementById('s5CompassSvg');
   const s5Readout = document.getElementById('s5Readout');
 
-  function renderS5Compass(mode, activeIdx = 0, withSound = false) {
-    curS5Mode = mode;
-    document.querySelectorAll('[data-s5mode]').forEach(b => b.classList.toggle('active', b.dataset.s5mode === mode));
-    const cx = 160, cy = 114, R = 80;
-    const arr = mode === 'xiantian' ? XT_DATA : HT_DATA;
-
-    let svg = `
-      <circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="rgba(56,232,255,0.22)" stroke-dasharray="4 5"/>
-      <circle cx="${cx}" cy="${cy}" r="36" fill="rgba(6,14,23,0.9)" stroke="rgba(226,183,110,0.35)"/>
-      <text x="${cx}" y="${cy - 4}" text-anchor="middle" fill="#38E8FF" font-family="serif" font-size="11" font-weight="700">${mode === 'xiantian' ? '先天八卦' : (mode === 'houtian' ? '后天八卦' : '乾坤六子')}</text>
-      <text x="${cx}" y="${cy + 12}" text-anchor="middle" fill="#8FA8B8" font-family="serif" font-size="9">上南下北 · 左东右西</text>
-    `;
-
-    // Mode-specific overlay graphics
-    if (mode === 'xiantian') {
-      // S-curve Yang/Yin flow
-      svg += `<path d="M 108 166 C 72 130, 82 58, 160 34 C 238 58, 248 130, 212 166" fill="none" stroke="rgba(56,232,255,0.45)" stroke-width="1.6" stroke-dasharray="4 3"/>`;
-    } else if (mode === 'liuzi') {
-      // Sunrise-to-Sunset diagonal dividing line (SE to NW)
-      svg += `<line x1="66" y1="78" x2="254" y2="150" stroke="#FF6B35" stroke-width="2" stroke-dasharray="5 3"/>
-              <text x="86" y="72" fill="#E2B76E" font-size="8.5" font-family="serif">日出后·四阴卦</text>
-              <text x="234" y="164" text-anchor="end" fill="#38E8FF" font-size="8.5" font-family="serif">日落后·四阳卦</text>`;
-    }
-
-    COMPASS_DIRS.forEach((d, i) => {
-      const rad = (d.ang * Math.PI) / 180;
-      const nx = cx + Math.cos(rad) * R;
-      const ny = cy + Math.sin(rad) * R;
-      const g = arr[i];
-      const isAct = i === activeIdx;
-      const isYinSide = mode === 'liuzi' && (i === 7 || i === 0 || i === 1 || i === 2);
-      const strokeCol = isAct ? '#FFFFFF' : (mode === 'liuzi' ? (isYinSide ? '#E2B76E' : '#38E8FF') : 'rgba(56,232,255,0.4)');
-
-      svg += `<g class="s5-node" data-i="${i}" data-interactive="true" style="cursor:pointer;">
-        <circle cx="${nx.toFixed(1)}" cy="${ny.toFixed(1)}" r="${isAct ? 20 : 17}" fill="${isAct ? 'rgba(0,184,217,0.3)' : 'rgba(8,16,26,0.94)'}" stroke="${strokeCol}" stroke-width="${isAct ? 2 : 1.2}"/>
-        <text x="${nx.toFixed(1)}" y="${(ny + 1).toFixed(1)}" text-anchor="middle" fill="#FFFFFF" font-family="serif" font-size="11.5" font-weight="700">${g.name}</text>
-        <text x="${nx.toFixed(1)}" y="${(ny + 11.5).toFixed(1)}" text-anchor="middle" fill="#8FA8B8" font-family="serif" font-size="7.5">${mode === 'liuzi' ? g.role.split('·')[0] : d.dir}</text>
-      </g>`;
-    });
-
-    s5CompassSvg.innerHTML = svg;
-    const sel = arr[activeIdx];
-    s5Readout.innerHTML = `<strong style="color:var(--cyan);">${sel.name}卦${mode === 'liuzi' ? '（' + sel.role + '）' : ''}：</strong>${sel.info}`;
-
-    s5CompassSvg.querySelectorAll('.s5-node').forEach(el => {
-      el.addEventListener('click', () => { stopCinema(true); renderS5Compass(curS5Mode, Number(el.dataset.i), true); });
-    });
-    if (withSound) sfx.playRuneClick(0.88 + activeIdx * 0.05);
+  function s5PolarXY(angDeg, rad) {
+    const a = (angDeg * Math.PI) / 180;
+    return { x: S5_CX + Math.cos(a) * rad, y: S5_CY + Math.sin(a) * rad };
   }
 
+  function s5ShortestDelta(fromDeg, toDeg) {
+    return (((toDeg - fromDeg) % 360) + 540) % 360 - 180;
+  }
+
+  function buildS5ArcPath(fromDeg, deltaDeg, rBase, swell) {
+    let d = '';
+    const steps = 18;
+    for (let s = 0; s <= steps; s++) {
+      const t = s / steps;
+      const ang = fromDeg + deltaDeg * t;
+      const r = rBase + Math.sin(t * Math.PI) * swell;
+      const pt = s5PolarXY(ang, r);
+      d += (s === 0 ? `M ${pt.x.toFixed(1)} ${pt.y.toFixed(1)}` : ` L ${pt.x.toFixed(1)} ${pt.y.toFixed(1)}`);
+    }
+    return d;
+  }
+
+  // Initialize persistent SVG layers so trigram nodes glide smoothly across mode switches
+  function initS5Compass() {
+    let nodesHtml = '';
+    GUA_COMPASS.forEach(g => {
+      const ang = COMPASS_DIRS[g.xtSlot].ang;
+      s5NodeState[g.name] = { ang, r: S5_R };
+      const pt = s5PolarXY(ang, S5_R);
+      nodesHtml += `
+        <g class="s5-node" data-gua="${g.name}" data-interactive="true" transform="translate(${pt.x.toFixed(1)}, ${pt.y.toFixed(1)})" style="cursor:pointer;">
+          <circle class="s5-bg" cx="0" cy="0" r="17" fill="rgba(8,16,26,0.94)" stroke="rgba(56,232,255,0.4)" stroke-width="1.2"/>
+          <text class="s5-title" x="0" y="1" text-anchor="middle" fill="#FFFFFF" font-family="serif" font-size="11.5" font-weight="700">${g.name}</text>
+          <text class="s5-sub" x="0" y="11.5" text-anchor="middle" fill="#8FA8B8" font-family="serif" font-size="8">${g.nat}</text>
+        </g>`;
+    });
+
+    s5CompassSvg.innerHTML = `
+      <circle cx="${S5_CX}" cy="${S5_CY}" r="${S5_R}" fill="none" stroke="rgba(56,232,255,0.22)" stroke-dasharray="4 5"/>
+      <g id="s5OverlayXt" style="transition:opacity 0.55s ease;">
+        <path d="M 108 168 C 72 132, 82 60, 160 36 C 238 60, 248 132, 212 168" fill="none" stroke="rgba(56,232,255,0.42)" stroke-width="1.5" stroke-dasharray="4 3"/>
+        <text x="${S5_CX}" y="${S5_CY - 45}" text-anchor="middle" fill="rgba(226,183,110,0.68)" font-family="serif" font-size="8">夏至</text>
+        <text x="${S5_CX}" y="${S5_CY + 51}" text-anchor="middle" fill="rgba(56,232,255,0.68)" font-family="serif" font-size="8">冬至</text>
+        <text x="${S5_CX - 50}" y="${S5_CY + 3}" text-anchor="middle" fill="rgba(226,183,110,0.65)" font-family="serif" font-size="8">春分</text>
+        <text x="${S5_CX + 50}" y="${S5_CY + 3}" text-anchor="middle" fill="rgba(56,232,255,0.65)" font-family="serif" font-size="8">秋分</text>
+      </g>
+      <g id="s5OverlayLz" style="opacity:0;pointer-events:none;transition:opacity 0.55s ease;">
+        <line x1="66" y1="80" x2="254" y2="152" stroke="#FF6B35" stroke-width="2" stroke-dasharray="5 3"/>
+        <text x="86" y="73" fill="#E2B76E" font-size="8.5" font-family="serif">日出后·四阴卦</text>
+        <text x="234" y="166" text-anchor="end" fill="#38E8FF" font-size="8.5" font-family="serif">日落后·四阳卦</text>
+      </g>
+      <g id="s5TrailsLayer" style="pointer-events:none;"></g>
+      <circle cx="${S5_CX}" cy="${S5_CY}" r="37" fill="rgba(6,14,23,0.92)" stroke="rgba(226,183,110,0.38)" stroke-width="1.1"/>
+      <text id="s5CenterTitle" x="${S5_CX}" y="${S5_CY - 3}" text-anchor="middle" fill="#38E8FF" font-family="serif" font-size="11" font-weight="700">先天八卦</text>
+      <text id="s5CenterSub" x="${S5_CX}" y="${S5_CY + 12}" text-anchor="middle" fill="#8FA8B8" font-family="serif" font-size="8.5">先天名 · 天时消息</text>
+      <g id="s5NodesLayer">${nodesHtml}</g>
+    `;
+
+    s5CompassSvg.querySelectorAll('.s5-node').forEach(el => {
+      el.addEventListener('click', () => {
+        stopCinema(true);
+        activeS5Gua = el.dataset.gua;
+        updateS5NodeVisuals(curS5Mode);
+        const idx = GUA_COMPASS.findIndex(x => x.name === activeS5Gua);
+        sfx.playRuneClick(0.88 + Math.max(0, idx) * 0.05);
+      });
+    });
+  }
+
+  function updateS5NodeVisuals(mode, showLabelsForMode = mode) {
+    const isXt = showLabelsForMode === 'xiantian';
+    const isLz = showLabelsForMode === 'liuzi';
+
+    GUA_COMPASS.forEach(g => {
+      const nodeEl = s5CompassSvg.querySelector(`.s5-node[data-gua="${g.name}"]`);
+      if (!nodeEl) return;
+      const isAct = g.name === activeS5Gua;
+      const bg = nodeEl.querySelector('.s5-bg');
+      const sub = nodeEl.querySelector('.s5-sub');
+      const strokeCol = isAct
+        ? '#FFFFFF'
+        : (isLz ? (g.isYang ? '#38E8FF' : '#E2B76E') : (isXt ? (g.isYang ? 'rgba(56,232,255,0.5)' : 'rgba(226,183,110,0.5)') : 'rgba(56,232,255,0.42)'));
+
+      bg.setAttribute('r', isAct ? '19.5' : '17');
+      bg.setAttribute('fill', isAct ? 'rgba(0,184,217,0.32)' : 'rgba(8,16,26,0.94)');
+      bg.setAttribute('stroke', strokeCol);
+      bg.setAttribute('stroke-width', isAct ? '2' : '1.2');
+
+      if (isXt) {
+        sub.textContent = g.nat; // 先天名：天、地、雷、风、山、泽、水、火
+        sub.setAttribute('fill', isAct ? '#38E8FF' : '#E2B76E');
+      } else if (isLz) {
+        sub.textContent = g.role;
+        sub.setAttribute('fill', isAct ? '#FFFFFF' : (g.isYang ? '#38E8FF' : '#E2B76E'));
+      } else {
+        sub.textContent = COMPASS_DIRS[g.htSlot].dir;
+        sub.setAttribute('fill', isAct ? '#38E8FF' : '#8FA8B8');
+      }
+    });
+
+    const sel = GUA_COMPASS.find(x => x.name === activeS5Gua) || GUA_COMPASS[0];
+    if (mode === 'xiantian') {
+      s5Readout.innerHTML = `<strong style="color:var(--cyan);">${sel.name}卦（先天名：${sel.nat}）：</strong>${sel.xtInfo}`;
+    } else if (mode === 'liuzi') {
+      s5Readout.innerHTML = `<strong style="color:var(--gold);">${sel.name}卦（${sel.roleFull} · ${COMPASS_DIRS[sel.htSlot].dir}）：</strong>${sel.htInfo}`;
+    } else {
+      s5Readout.innerHTML = `<strong style="color:var(--cyan);">${sel.name}卦（后天方位：${COMPASS_DIRS[sel.htSlot].dir}）：</strong>${sel.htInfo}`;
+    }
+  }
+
+  function renderS5Compass(mode, targetGua = null, withSound = false, animate = true) {
+    const prevMode = curS5Mode;
+    curS5Mode = mode;
+    if (targetGua !== null) {
+      if (typeof targetGua === 'number') {
+        const match = GUA_COMPASS.find(g => (mode === 'xiantian' ? g.xtSlot : g.htSlot) === targetGua);
+        if (match) activeS5Gua = match.name;
+      } else {
+        activeS5Gua = targetGua;
+      }
+    }
+
+    document.querySelectorAll('[data-s5mode]').forEach(b => b.classList.toggle('active', b.dataset.s5mode === mode));
+
+    const overlayXt = document.getElementById('s5OverlayXt');
+    const overlayLz = document.getElementById('s5OverlayLz');
+    const centerTitle = document.getElementById('s5CenterTitle');
+    const centerSub = document.getElementById('s5CenterSub');
+    const trailsLayer = document.getElementById('s5TrailsLayer');
+
+    overlayXt.style.opacity = mode === 'xiantian' ? '1' : '0';
+    overlayLz.style.opacity = mode === 'liuzi' ? '1' : '0';
+
+    const finalTitle = mode === 'xiantian' ? '先天八卦' : (mode === 'houtian' ? '后天八卦' : '乾坤六子');
+    const finalSub = mode === 'xiantian' ? '先天名 · 天时消息' : (mode === 'houtian' ? '上南下北 · 地利方位' : '日出四阴 · 日落四阳');
+
+    // Check whether actual positional migration is needed (先天 <-> 后天/六子)
+    const needsGlide = animate && ((prevMode === 'xiantian') !== (mode === 'xiantian'));
+
+    if (s5AnimFrame) { cancelAnimationFrame(s5AnimFrame); s5AnimFrame = null; }
+
+    if (!needsGlide) {
+      GUA_COMPASS.forEach(g => {
+        const slot = mode === 'xiantian' ? g.xtSlot : g.htSlot;
+        const ang = COMPASS_DIRS[slot].ang;
+        s5NodeState[g.name] = { ang, r: S5_R };
+        const pt = s5PolarXY(ang, S5_R);
+        const nodeEl = s5CompassSvg.querySelector(`.s5-node[data-gua="${g.name}"]`);
+        if (nodeEl) nodeEl.setAttribute('transform', `translate(${pt.x.toFixed(1)}, ${pt.y.toFixed(1)})`);
+      });
+      trailsLayer.innerHTML = '';
+      centerTitle.textContent = finalTitle;
+      centerSub.textContent = finalSub;
+      updateS5NodeVisuals(mode);
+      if (withSound) sfx.playRuneClick(mode === 'liuzi' ? 1.12 : 0.96);
+      return;
+    }
+
+    // Prepare smooth double-orbit migration (阳卦外轨 +9px, 阴卦内轨 -9px)
+    const plan = GUA_COMPASS.map(g => {
+      const fromAng = s5NodeState[g.name].ang;
+      const toSlot = mode === 'xiantian' ? g.xtSlot : g.htSlot;
+      const toAng = COMPASS_DIRS[toSlot].ang;
+      const delta = s5ShortestDelta(fromAng, toAng);
+      const swell = g.isYang ? 9.5 : -9.5;
+      return { g, fromAng, toAng, delta, swell };
+    });
+
+    // Render migration light-arcs
+    trailsLayer.innerHTML = plan.map(p => {
+      const isAct = p.g.name === activeS5Gua;
+      const col = isAct ? '#FFFFFF' : (p.g.isYang ? '#38E8FF' : '#E2B76E');
+      const d = buildS5ArcPath(p.fromAng, p.delta, S5_R, p.swell);
+      return `<path d="${d}" fill="none" stroke="${col}" stroke-width="${isAct ? 2.1 : 1.1}" stroke-dasharray="${isAct ? 'none' : '3 3'}" opacity="${isAct ? 0.85 : 0.42}"/>`;
+    }).join('');
+
+    centerTitle.textContent = mode === 'xiantian' ? '后天 → 先天' : '先天 → 后天';
+    centerSub.textContent = '八卦动态演进落位中…';
+    if (withSound) sfx.playCollapseLock();
+
+    const duration = 860;
+    const startTs = performance.now();
+    let swappedLabels = false;
+
+    function tickGlide(now) {
+      const raw = Math.min(1, (now - startTs) / duration);
+      // Smooth cubic ease-in-out
+      const p = raw < 0.5 ? 4 * raw * raw * raw : 1 - Math.pow(-2 * raw + 2, 3) / 2;
+
+      trailsLayer.style.opacity = String(Math.sin(raw * Math.PI).toFixed(3));
+
+      plan.forEach(item => {
+        const curAng = item.fromAng + item.delta * p;
+        const curR = S5_R + Math.sin(p * Math.PI) * item.swell;
+        s5NodeState[item.g.name] = { ang: curAng, r: curR };
+        const pt = s5PolarXY(curAng, curR);
+        const nodeEl = s5CompassSvg.querySelector(`.s5-node[data-gua="${item.g.name}"]`);
+        if (nodeEl) nodeEl.setAttribute('transform', `translate(${pt.x.toFixed(1)}, ${pt.y.toFixed(1)})`);
+      });
+
+      if (!swappedLabels && raw >= 0.5) {
+        swappedLabels = true;
+        updateS5NodeVisuals(mode, mode);
+      }
+
+      if (raw < 1) {
+        s5AnimFrame = requestAnimationFrame(tickGlide);
+      } else {
+        s5AnimFrame = null;
+        trailsLayer.innerHTML = '';
+        trailsLayer.style.opacity = '1';
+        centerTitle.textContent = finalTitle;
+        centerSub.textContent = finalSub;
+        updateS5NodeVisuals(mode, mode);
+      }
+    }
+    s5AnimFrame = requestAnimationFrame(tickGlide);
+  }
+
+  initS5Compass();
   document.querySelectorAll('[data-s5mode]').forEach(btn => {
-    btn.addEventListener('click', () => { stopCinema(true); renderS5Compass(btn.dataset.s5mode, btn.dataset.s5mode === 'xiantian' ? 0 : 6, true); });
+    btn.addEventListener('click', () => {
+      stopCinema(true);
+      renderS5Compass(btn.dataset.s5mode, null, true, true);
+    });
   });
-  renderS5Compass('xiantian', 0, false);
+  renderS5Compass('xiantian', '乾', false, false);
 
   /* ==========================================================================
      10. SLIDE 06 — BESPOKE BIDIRECTIONAL FIVE ELEMENTS EQUALIZER & GNOMON
@@ -3447,15 +3663,16 @@
      ========================================================================== */
   const s7JgPanel = document.getElementById('s7JgPanel');
   const s7PipesPanel = document.getElementById('s7PipesPanel');
+  function setS7Mode(mode, fromCinema = false) {
+    if (!fromCinema) stopCinema(true);
+    document.querySelectorAll('[data-s7mode]').forEach(b => b.classList.toggle('active', b.dataset.s7mode === mode));
+    const isJ = mode === 'jiugong';
+    s7JgPanel.style.display = isJ ? 'flex' : 'none';
+    s7PipesPanel.style.display = isJ ? 'none' : 'flex';
+    sfx.playRuneClick(isJ ? 0.95 : 1.15);
+  }
   document.querySelectorAll('[data-s7mode]').forEach(btn => {
-    btn.addEventListener('click', () => {
-      stopCinema(true);
-      document.querySelectorAll('[data-s7mode]').forEach(b => b.classList.toggle('active', b === btn));
-      const isJ = btn.dataset.s7mode === 'jiugong';
-      s7JgPanel.style.display = isJ ? 'flex' : 'none';
-      s7PipesPanel.style.display = isJ ? 'none' : 'flex';
-      sfx.playRuneClick(isJ ? 0.95 : 1.15);
-    });
+    btn.addEventListener('click', () => setS7Mode(btn.dataset.s7mode, false));
   });
 
   const BRANCHES_12 = [
@@ -3668,48 +3885,87 @@
   /* ==========================================================================
      13. SLIDE 09 — BESPOKE FLOWING MILKY WAY CANVAS + AUTHENTIC STAR CHART SVG
      ========================================================================== */
+  // 严格对照《步天歌》与真实星空坐标校准：角2 · 亢4 · 氐4 · 房4 · 心3 · 尾9（共26星）
   const DRAGON_MANSIONS = [
     {
-      name:'角', title:'角宿（龙角 · 室女座）',
-      info:'《国语》“辰角见而雨毕”——明亮蓝白主星角宿一（Spica）初现东南地平线，标志雨季结束、农耕入秋。',
-      stars:[{x:44,y:34,r:4.4,flare:true,col:'#CFEFFF'}, {x:76,y:26,r:2.6,col:'#EBF4FA'}, {x:52,y:62,r:2.4,col:'#B9D8EA'}, {x:74,y:58,r:2.3,col:'#B9D8EA'}],
-      lines:[[0,1],[1,3],[3,2],[2,0]]
+      name:'角', title:'角宿 · 2星（龙角 · 室女座 α/ζ）',
+      info:'《国语》“辰角见而雨毕”——由角宿一（Spica，一等蓝白亮星）与角宿二两星直线相连（南北两星正直悬），如苍龙双角。',
+      labelPos:{ x:24, y:24 },
+      stars:[
+        { x:34, y:42, r:4.4, flare:true, col:'#CFEFFF' }, // 角宿一 α Vir
+        { x:56, y:24, r:2.7, col:'#EBF4FA' }              // 角宿二 ζ Vir
+      ],
+      lines:[[0,1]]
     },
     {
-      name:'亢', title:'亢宿（龙颈 · 室女座）',
-      info:'四星呈弧弓状承接龙首，春分后随苍龙昂首渐升东南夜空。',
-      stars:[{x:88,y:64,r:2.5,col:'#E2ECF4'}, {x:108,y:54,r:2.7,col:'#E2ECF4'}, {x:116,y:76,r:2.4,col:'#C5DCEB'}, {x:98,y:86,r:2.5,col:'#C5DCEB'}],
-      lines:[[0,1],[1,2],[2,3],[3,0]]
-    },
-    {
-      name:'氐', title:'氐宿（龙胸 · 天根 · 天秤座）',
-      info:'《国语》“天根见而水涸”——四星构成倾斜斗形根基，预示秋深水落、寒意渐生。',
-      stars:[{x:126,y:92,r:3.0,col:'#EBF4FA'}, {x:150,y:86,r:2.6,col:'#D7E8F4'}, {x:156,y:112,r:2.5,col:'#D7E8F4'}, {x:132,y:116,r:2.8,col:'#EBF4FA'}],
-      lines:[[0,1],[1,2],[2,3],[3,0]]
-    },
-    {
-      name:'房', title:'房宿（龙腹 · 天驷 / 农祥 · 天蝎座）',
-      info:'四星微弯纵列如飞奔之马，古称“天驷、农祥”，专司授时；苍龙为龙、龙腹房宿为马，此即“龙马负图”天文真相！',
-      stars:[{x:182,y:82,r:3.2,flare:true,col:'#FFE8B8'}, {x:186,y:98,r:3.4,col:'#FFE8B8'}, {x:184,y:114,r:3.1,col:'#FFD89B'}, {x:178,y:128,r:2.7,col:'#FFD89B'}],
+      name:'亢', title:'亢宿 · 4星（龙颈 · 室女座 φ/ι/κ/λ）',
+      info:'《步天歌》“四星如弯弓”——亢宿四星顺次连成微弯弧弓形，承接龙首、宛如咽喉，春分后随苍龙昂首渐升东南夜空。',
+      labelPos:{ x:96, y:61 },
+      stars:[
+        { x:86, y:38, r:2.3, col:'#D6E8F5' }, // 亢宿三 φ Vir
+        { x:78, y:52, r:2.7, col:'#EBF4FA' }, // 亢宿二 ι Vir
+        { x:77, y:67, r:2.7, col:'#EBF4FA' }, // 亢宿一 κ Vir
+        { x:85, y:81, r:2.4, col:'#D6E8F5' }  // 亢宿四 λ Vir
+      ],
       lines:[[0,1],[1,2],[2,3]]
     },
     {
-      name:'心', title:'心宿（龙心 · 大火 / 心宿二 · 天蝎座）',
-      info:'《国语》“火见而清风戒寒”——中央赤红超巨星心宿二（Antares）如龙心跃动，七月流火正是观此星定寒暑！',
-      stars:[{x:206,y:114,r:2.5,col:'#E2ECF4'}, {x:218,y:126,r:4.8,flare:true,red:true,col:'#FF3B2F'}, {x:228,y:139,r:2.5,col:'#E2ECF4'}],
+      name:'氐', title:'氐宿 · 4星（龙胸 · 天根 · 天秤座 α/β/γ/ι）',
+      info:'《国语》“天根见而水涸”、《步天歌》“四星似斗侧量米”——四星构成倾斜斗形梯框，象征龙胸与前足，秋深显现则水落寒生。',
+      labelPos:{ x:129, y:63 },
+      stars:[
+        { x:112, y:88,  r:3.1, col:'#EBF4FA' }, // 氐宿一 α2 Lib
+        { x:132, y:74,  r:3.1, col:'#DDF3FF' }, // 氐宿四 β Lib
+        { x:146, y:95,  r:2.4, col:'#C8DFEE' }, // 氐宿三 γ Lib
+        { x:122, y:112, r:2.4, col:'#C8DFEE' }  // 氐宿二 ι Lib
+      ],
+      lines:[[0,1],[1,2],[2,3],[3,0]]
+    },
+    {
+      name:'房', title:'房宿 · 4星（龙腹 · 天驷 / 农祥 · 天蝎座 β/δ/π/ρ）',
+      info:'四星近似等距排成微弯直线横跨黄道，如四匹并驾天马，古称“天驷、农祥”专司授时；苍龙为龙、龙腹房宿为马，即“龙马负图”天文真相！',
+      labelPos:{ x:178, y:60 },
+      stars:[
+        { x:178, y:74,  r:3.2, flare:true, col:'#FFEAC2' }, // 房宿四 β Sco
+        { x:174, y:90,  r:3.4, flare:true, col:'#FFE8B8' }, // 房宿三 δ Sco
+        { x:172, y:106, r:2.9, col:'#FFD89B' },             // 房宿一 π Sco
+        { x:174, y:122, r:2.4, col:'#FFD08A' }              // 房宿二 ρ Sco
+      ],
+      lines:[[0,1],[1,2],[2,3]]
+    },
+    {
+      name:'心', title:'心宿 · 3星（龙心 · 大火 / 心宿二 · 天蝎座 σ/α/τ）',
+      info:'《国语》“火见而清风戒寒”——三星微弯相连，中央赤红超巨星心宿二（Antares）如龙心跃动，“七月流火”正是观此星定寒暑！',
+      labelPos:{ x:224, y:102 },
+      stars:[
+        { x:196, y:102, r:2.7, col:'#EBF4FA' },                       // 心宿一 σ Sco
+        { x:208, y:112, r:4.8, flare:true, red:true, col:'#FF3B2F' }, // 心宿二 α Sco (大火)
+        { x:215, y:126, r:2.7, col:'#EBF4FA' }                        // 心宿三 τ Sco
+      ],
       lines:[[0,1],[1,2]]
     },
     {
-      name:'尾', title:'尾宿（龙尾 · 九星钩曲 · 天蝎座）',
-      info:'九星如钩直探银河（天河）深处；“河汉起于箕尾之间”，东宫苍龙跃出天河，构成了真·河图的壮阔天象！',
-      stars:[{x:236,y:152,r:2.4,col:'#CFE8FA'}, {x:246,y:166,r:2.5,col:'#CFE8FA'}, {x:258,y:176,r:2.8,col:'#EBF4FA'}, {x:274,y:178,r:3.2,flare:true,col:'#38E8FF'}, {x:286,y:168,r:2.7,col:'#CFE8FA'}, {x:282,y:154,r:2.6,col:'#CFE8FA'}],
-      lines:[[0,1],[1,2],[2,3],[3,4],[4,5]]
+      name:'尾', title:'尾宿 · 9星（龙尾 · 九子钩尾 · 天蝎座 ε/μ/ζ/η/θ/ι/κ/λ/υ）',
+      info:'“尾为九子”，九颗星自上而下蜿蜒折转向上勾回，如苍龙长尾直探银河深处；“河汉起于箕尾之间”，巨龙跃出天河即真·河图之象！',
+      labelPos:{ x:249, y:165 },
+      stars:[
+        { x:222, y:141, r:3.1, col:'#FFE4B5' },              // 尾宿二 ε Sco
+        { x:220, y:156, r:2.8, col:'#D6EEFF' },              // 尾宿一 μ1 Sco (距星)
+        { x:225, y:171, r:2.5, col:'#C8E0F0' },              // 尾宿三 ζ Sco
+        { x:238, y:181, r:2.6, col:'#D6E8F5' },              // 尾宿四 η Sco
+        { x:255, y:182, r:3.5, flare:true, col:'#FFF0C2' },  // 尾宿五 θ Sco
+        { x:270, y:176, r:2.8, col:'#EBF4FA' },              // 尾宿六 ι1 Sco
+        { x:278, y:163, r:3.1, col:'#DDF3FF' },              // 尾宿七 κ Sco
+        { x:274, y:148, r:3.8, flare:true, col:'#38E8FF' },  // 尾宿八 λ Sco (Shaula)
+        { x:263, y:144, r:2.8, col:'#CFEFFF' }               // 尾宿九 υ Sco (Lesath)
+      ],
+      lines:[[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[6,7],[7,8]]
     }
   ];
 
-  // Spine connecting the 6 mansions into the complete Azure Dragon
+  // 以极细虚线串联六宿形成苍龙主脊，与各宿内部实线星官清晰区分
   const SPINE_LINKS = [
-    [74,58, 88,64], [116,76, 126,92], [156,112, 184,114], [184,114, 206,114], [228,139, 236,152]
+    [45,33, 78,52], [85,81, 112,88], [146,95, 174,90], [174,90, 196,102], [215,126, 222,141]
   ];
 
   let isHetuMorph = false;
@@ -3831,22 +4087,23 @@
     });
 
     let svg = `
-      <text x="276" y="20" text-anchor="middle" fill="rgba(124,235,255,0.68)" font-family="serif" font-size="9.5">天河（银河）</text>
-      <text x="292" y="191" text-anchor="middle" fill="rgba(226,183,110,0.58)" font-family="serif" font-size="8.5">箕宿·河汉之源</text>
+      <text x="274" y="20" text-anchor="middle" fill="rgba(124,235,255,0.68)" font-family="serif" font-size="9.5">天河（银河）</text>
+      <text x="12" y="193" text-anchor="start" fill="rgba(143,168,184,0.62)" font-family="monospace" font-size="8">角2·亢4·氐4·房4·心3·尾9 (26星)</text>
+      <text x="308" y="193" text-anchor="end" fill="rgba(226,183,110,0.58)" font-family="serif" font-size="8.5">箕宿·河汉之源</text>
     `;
 
     SPINE_LINKS.forEach(([x1, y1, x2, y2]) => {
-      svg += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="rgba(143,168,184,0.34)" stroke-width="0.9" stroke-dasharray="3 3"/>`;
+      svg += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="rgba(143,168,184,0.28)" stroke-width="0.9" stroke-dasharray="2.5 3.5"/>`;
     });
 
     DRAGON_MANSIONS.forEach((m, mi) => {
       const isAct = mi === activeIdx;
-      const lineCol = isAct ? '#38E8FF' : 'rgba(235, 242, 246, 0.52)';
+      const lineCol = isAct ? '#38E8FF' : 'rgba(235, 242, 246, 0.56)';
       svg += `<g class="s9-mansion" data-mi="${mi}" data-interactive="true" style="cursor:pointer;">`;
 
       m.lines.forEach(([a, b]) => {
         const s1 = m.stars[a], s2 = m.stars[b];
-        svg += `<line x1="${s1.x}" y1="${s1.y}" x2="${s2.x}" y2="${s2.y}" stroke="${lineCol}" stroke-width="${isAct ? 1.5 : 1.0}"/>`;
+        svg += `<line x1="${s1.x}" y1="${s1.y}" x2="${s2.x}" y2="${s2.y}" stroke="${lineCol}" stroke-width="${isAct ? 1.6 : 1.05}"/>`;
       });
 
       m.stars.forEach(st => {
@@ -3858,13 +4115,12 @@
         if (isAct || st.red) {
           svg += `<circle cx="${st.x}" cy="${st.y}" r="${st.r + 3.5}" fill="none" stroke="${st.red ? '#FF6B35' : '#38E8FF'}" stroke-width="0.9" opacity="0.7"/>`;
         }
-        svg += `<circle cx="${st.x}" cy="${st.y}" r="${st.r + 7}" fill="transparent"/>
+        svg += `<circle cx="${st.x}" cy="${st.y}" r="${st.r + 6}" fill="transparent"/>
                 <circle cx="${st.x}" cy="${st.y}" r="${st.r}" fill="${st.col}" stroke="#FFFFFF" stroke-width="0.6"/>`;
       });
 
-      const anchor = m.stars[0];
-      const lx = mi === 3 ? anchor.x - 16 : (mi === 4 ? anchor.x + 16 : anchor.x);
-      const ly = mi === 5 ? anchor.y + 32 : anchor.y - 10;
+      const lx = m.labelPos.x;
+      const ly = m.labelPos.y;
       svg += `<text x="${lx}" y="${ly}" text-anchor="middle" fill="${isAct ? '#FFFFFF' : '#B5CBD8'}" font-family="serif" font-size="${isAct ? 11.5 : 10}" font-weight="${isAct ? 700 : 400}">${m.name}</text></g>`;
     });
 
@@ -4031,12 +4287,13 @@
     } else if (idx === 3) {
       [1, 2, 3, 4].forEach((lv, i) => cinemaSubTimers.push(setTimeout(() => renderS4Tree(lv, true), 900 + i * 1650)));
     } else if (idx === 4) {
-      cinemaSubTimers.push(setTimeout(() => renderS5Compass('houtian', 6, true), 2100));
-      cinemaSubTimers.push(setTimeout(() => renderS5Compass('liuzi', 0, true), 4800));
+      renderS5Compass('xiantian', '乾', false, false);
+      cinemaSubTimers.push(setTimeout(() => renderS5Compass('houtian', '乾', true, true), 2100));
+      cinemaSubTimers.push(setTimeout(() => renderS5Compass('liuzi', '离', true, true), 5000));
     } else if (idx === 5) {
       [0, 1, 3, 4].forEach((s, i) => cinemaSubTimers.push(setTimeout(() => { curS6ElIdx = s; renderS6Wx(s, true); }, 900 + i * 1700)));
     } else if (idx === 6) {
-      cinemaSubTimers.push(setTimeout(() => document.querySelector('[data-s7mode="pipes"]').click(), 1800));
+      cinemaSubTimers.push(setTimeout(() => setS7Mode('pipes', true), 1800));
       [0, 4, 7, 11].forEach((p, i) => cinemaSubTimers.push(setTimeout(() => renderPipes(p, true), 2600 + i * 1150)));
     } else if (idx === 7) {
       [1, 2, 3, 4].forEach((st, i) => cinemaSubTimers.push(setTimeout(() => renderS8Luoshu(st, true), 900 + i * 1750)));
