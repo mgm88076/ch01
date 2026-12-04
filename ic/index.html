@@ -1,0 +1,1607 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<title>周易决策学 · 课程全息总控大厅 | 龍鶴堂風水事務所</title>
+<style>
+  /* ==========================================================================
+     1. DESIGN TOKENS — 中国上古天工科技 × 希卡石板 (SHEIKAH-TECH)
+     ========================================================================== */
+  :root {
+    --abyss: #05080D;
+    --abyss-2: #0A111A;
+    --panel: rgba(11, 20, 31, 0.84);
+    --panel-deep: rgba(6, 12, 19, 0.94);
+    --cyan: #38E8FF;
+    --cyan-mid: #00B8D9;
+    --cyan-dim: rgba(56, 232, 255, 0.24);
+    --cyan-glow: rgba(56, 232, 255, 0.55);
+    --crimson: #D9382C;
+    --ember: #FF6B35;
+    --gold: #E2B76E;
+    --gold-dim: rgba(226, 183, 110, 0.26);
+    --ink: #EBF2F6;
+    --ink-dim: #8FA8B8;
+    --ink-muted: #587082;
+    --border: rgba(56, 232, 255, 0.2);
+    --border-gold: rgba(226, 183, 110, 0.34);
+
+    --font-serif: "Songti SC", "STSong", "Noto Serif SC", "Source Han Serif SC", "SimSun", Georgia, serif;
+    --font-sans: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --font-mono: ui-monospace, "SF Mono", Menlo, Monaco, Consolas, monospace;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    width: 100%;
+    height: 100dvh;
+    overflow: hidden;
+    background: #020407;
+    color: var(--ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  /* ==========================================================================
+     2. THEATER STAGE & ANCIENT BRONZE / STAR-ORBIT TEXTURE
+     ========================================================================== */
+  .theater-bg {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background:
+      radial-gradient(circle at 20% 18%, rgba(0, 184, 217, 0.14) 0%, transparent 45%),
+      radial-gradient(circle at 82% 82%, rgba(217, 56, 44, 0.12) 0%, transparent 48%),
+      linear-gradient(160deg, #020408 0%, #060B12 52%, #020407 100%);
+  }
+
+  .deck-shell {
+    position: relative;
+    width: 100%;
+    height: 100dvh;
+    background: linear-gradient(180deg, var(--abyss) 0%, var(--abyss-2) 55%, #05090F 100%);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+                max-width 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+                height 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+                border-radius 0.45s ease;
+  }
+
+  @media (min-width: 540px) {
+    .deck-shell {
+      width: min(432px, 52dvh);
+      max-width: 446px;
+      height: min(94dvh, 890px);
+      border-radius: 28px;
+      border: 1px solid rgba(56, 232, 255, 0.28);
+      box-shadow:
+        0 32px 96px rgba(0, 0, 0, 0.9),
+        0 0 0 1px rgba(226, 183, 110, 0.12) inset,
+        0 0 60px rgba(0, 184, 217, 0.12);
+    }
+    .deck-shell.expanded {
+      width: min(720px, 94vw);
+      max-width: 720px;
+      height: min(95dvh, 940px);
+      border-radius: 22px;
+    }
+  }
+
+  .ancient-backdrop-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+    pointer-events: none;
+    opacity: 0.45;
+  }
+
+  #starBgCanvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+    pointer-events: none;
+  }
+
+  .scanline-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+    background:
+      repeating-linear-gradient(
+        to bottom,
+        rgba(56, 232, 255, 0.018) 0px,
+        rgba(56, 232, 255, 0.018) 1px,
+        transparent 1px,
+        transparent 4px
+      );
+  }
+
+  #fxCanvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 95;
+    pointer-events: none;
+  }
+
+  /* ==========================================================================
+     3. SEAMLESS ABYSS TRANSITION VEIL (无缝深海黑转场幕布)
+     ========================================================================== */
+  #portalVeil {
+    position: absolute;
+    inset: 0;
+    z-index: 100;
+    background:
+      radial-gradient(circle at center, rgba(0, 184, 217, 0.14) 0%, rgba(5, 8, 13, 0.98) 65%, #020407 100%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    opacity: 1;
+    pointer-events: auto;
+    transition: opacity 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  #portalVeil.hidden {
+    opacity: 0;
+    pointer-events: none;
+  }
+  .veil-ring {
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    border: 1.5px solid rgba(56, 232, 255, 0.25);
+    border-top-color: var(--cyan);
+    border-bottom-color: var(--gold);
+    animation: spinCW 1.4s linear infinite;
+  }
+  .veil-text {
+    font-family: var(--font-serif);
+    font-size: 12px;
+    letter-spacing: 0.18em;
+    color: var(--cyan);
+  }
+
+  /* ==========================================================================
+     4. TOP HUD — COMPACT SHEIKAH BAR
+     ========================================================================== */
+  .top-chrome {
+    position: relative;
+    z-index: 30;
+    padding: max(12px, env(safe-area-inset-top)) 14px 8px;
+    background: linear-gradient(to bottom, rgba(5, 8, 13, 0.96) 72%, rgba(5, 8, 13, 0));
+    flex-shrink: 0;
+  }
+
+  .hud-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+
+  .brand-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .brand-title {
+    font-family: var(--font-serif);
+    font-size: 12.5px;
+    letter-spacing: 0.1em;
+    color: var(--ink);
+    line-height: 1.2;
+  }
+
+  .brand-sub {
+    font-family: var(--font-mono);
+    font-size: 8.8px;
+    letter-spacing: 0.14em;
+    color: var(--cyan);
+    opacity: 0.85;
+  }
+
+  .hud-actions {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .rune-pill {
+    height: 29px;
+    padding: 0 9px;
+    border-radius: 999px;
+    border: 1px solid rgba(56, 232, 255, 0.32);
+    background: rgba(10, 20, 32, 0.82);
+    color: var(--ink);
+    font-size: 11px;
+    font-family: var(--font-serif);
+    letter-spacing: 0.04em;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.22s ease;
+  }
+  .rune-pill:active { transform: scale(0.94); }
+
+  .rune-pill.active-cyan {
+    border-color: var(--cyan);
+    background: rgba(0, 184, 217, 0.22);
+    color: #fff;
+    box-shadow: 0 0 14px rgba(56, 232, 255, 0.35);
+  }
+
+  .rune-pill.active-crimson {
+    border-color: var(--ember);
+    background: rgba(217, 56, 44, 0.28);
+    color: #fff;
+    box-shadow: 0 0 14px rgba(217, 56, 44, 0.45);
+  }
+
+  .rune-pill.active-gold {
+    border-color: var(--gold);
+    background: rgba(226, 183, 110, 0.22);
+    color: #fff;
+    box-shadow: 0 0 12px rgba(226, 183, 110, 0.32);
+  }
+
+  .icon-pill {
+    width: 29px;
+    padding: 0;
+    justify-content: center;
+  }
+
+  .desktop-only { display: none; }
+  @media (min-width: 540px) { .desktop-only { display: inline-flex; } }
+
+  .sfx-bars {
+    display: inline-flex;
+    align-items: flex-end;
+    gap: 2px;
+    height: 11px;
+  }
+  .sfx-bars span {
+    width: 2px;
+    border-radius: 2px;
+    background: var(--cyan);
+    height: 5px;
+    transition: height 0.2s ease, opacity 0.2s ease;
+  }
+  .sfx-bars.on span:nth-child(1) { height: 5px; }
+  .sfx-bars.on span:nth-child(2) { height: 10px; background: var(--gold); }
+  .sfx-bars.on span:nth-child(3) { height: 7px; }
+  .sfx-bars.pulse span:nth-child(1) { animation: sfxWave 0.36s ease; }
+  .sfx-bars.pulse span:nth-child(2) { animation: sfxWave 0.36s ease 0.07s; }
+  .sfx-bars.pulse span:nth-child(3) { animation: sfxWave 0.36s ease 0.14s; }
+  .sfx-bars.off span { height: 2px !important; background: var(--ink-muted); opacity: 0.45; }
+
+  @keyframes sfxWave {
+    0%, 100% { transform: scaleY(0.5); }
+    50% { transform: scaleY(1.35); }
+  }
+
+  /* ==========================================================================
+     5. MAIN SCROLLABLE PORTAL STAGE
+     ========================================================================== */
+  .portal-main {
+    position: relative;
+    z-index: 10;
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding: 2px 15px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .portal-main::-webkit-scrollbar { display: none; }
+
+  /* Hero Section */
+  .hero-block {
+    text-align: center;
+    padding: 2px 0 4px;
+  }
+
+  .hero-emblem-wrap {
+    position: relative;
+    width: 136px;
+    height: 136px;
+    margin: 0 auto 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .orbit-cw { animation: spinCW 34s linear infinite; transform-origin: center; }
+  .orbit-ccw { animation: spinCCW 48s linear infinite; transform-origin: center; }
+  @keyframes spinCW { to { transform: rotate(360deg); } }
+  @keyframes spinCCW { to { transform: rotate(-360deg); } }
+
+  /* LHT Logo Geometric Reassembly */
+  .logo-seg { transition: transform 0.85s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.65s ease; }
+  body:not(.ready) .l-left { transform: translate(-22px, 14px); opacity: 0; }
+  body:not(.ready) .l-right { transform: translate(22px, 14px); opacity: 0; }
+  body:not(.ready) .l-mid { transform: scaleX(0); transform-origin: center; opacity: 0; }
+  body:not(.ready) .l-bot { transform: translateY(18px); opacity: 0; }
+  body:not(.ready) .l-red1 { transform: translate(-16px, -20px) scale(0.4); opacity: 0; }
+  body:not(.ready) .l-red2 { transform: translate(16px, -20px) scale(0.4); opacity: 0; }
+
+  body.ready .l-left { transform: none; opacity: 1; transition-delay: 0.1s; }
+  body.ready .l-right { transform: none; opacity: 1; transition-delay: 0.18s; }
+  body.ready .l-mid { transform: scaleX(1); opacity: 1; transition-delay: 0.3s; }
+  body.ready .l-bot { transform: none; opacity: 1; transition-delay: 0.4s; }
+  body.ready .l-red1 { transform: none; opacity: 1; transition-delay: 0.52s; }
+  body.ready .l-red2 { transform: none; opacity: 1; transition-delay: 0.6s; }
+
+  @keyframes crimsonPulse {
+    0%, 100% { fill: #C82D22; filter: drop-shadow(0 0 4px rgba(217, 56, 44, 0.6)); }
+    50% { fill: #FF5538; filter: drop-shadow(0 0 12px rgba(255, 107, 53, 0.95)); }
+  }
+  body.ready .l-red1, body.ready .l-red2 {
+    animation: crimsonPulse 3s ease-in-out 1.1s infinite;
+  }
+
+  .scanner-beam {
+    position: absolute;
+    left: 16%;
+    right: 16%;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--cyan), #fff, var(--cyan), transparent);
+    box-shadow: 0 0 12px var(--cyan);
+    opacity: 0.85;
+    animation: scanSweep 3.4s ease-in-out infinite;
+    pointer-events: none;
+  }
+  @keyframes scanSweep {
+    0% { top: 20%; opacity: 0; }
+    15% { opacity: 0.9; }
+    85% { opacity: 0.9; }
+    100% { top: 80%; opacity: 0; }
+  }
+
+  .hero-title {
+    font-family: var(--font-serif);
+    font-size: 27px;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    padding-left: 0.18em;
+    background: linear-gradient(180deg, #FFFFFF 0%, #BFEAF5 58%, #E2B76E 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    line-height: 1.25;
+  }
+
+  .hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 4px;
+    padding: 3px 12px;
+    border-radius: 999px;
+    border: 1px solid rgba(56, 232, 255, 0.38);
+    background: rgba(0, 184, 217, 0.12);
+    font-family: var(--font-serif);
+    font-size: 11.5px;
+    letter-spacing: 0.14em;
+    color: var(--cyan);
+  }
+
+  .hero-sub-en {
+    font-family: var(--font-mono);
+    font-size: 8.8px;
+    letter-spacing: 0.12em;
+    color: var(--ink-muted);
+    margin-top: 6px;
+    line-height: 1.4;
+    text-wrap: balance;
+  }
+
+  .hero-sub-author {
+    font-family: var(--font-serif);
+    font-size: 11.5px;
+    letter-spacing: 0.18em;
+    color: var(--gold);
+    margin-top: 3px;
+  }
+
+  /* Smart Resume Banner */
+  .resume-banner {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 11px;
+    border-radius: 12px;
+    border: 1px solid rgba(226, 183, 110, 0.55);
+    background: linear-gradient(90deg, rgba(226, 183, 110, 0.16) 0%, rgba(11, 22, 34, 0.92) 70%, rgba(56, 232, 255, 0.12) 100%);
+    box-shadow: 0 0 18px rgba(226, 183, 110, 0.16);
+    cursor: pointer;
+    transition: transform 0.2s ease, border-color 0.2s ease;
+  }
+  .resume-banner.visible { display: flex; }
+  .resume-banner:active { transform: scale(0.985); }
+  .resume-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+  .resume-icon {
+    width: 24px;
+    height: 24px;
+    border-radius: 7px;
+    background: rgba(226, 183, 110, 0.2);
+    border: 1px solid var(--gold);
+    color: var(--gold);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    flex-shrink: 0;
+  }
+  .resume-text {
+    font-family: var(--font-serif);
+    font-size: 11.5px;
+    color: var(--ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .resume-close {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    background: rgba(5, 10, 16, 0.6);
+    color: var(--ink-dim);
+    font-size: 10px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  /* Precision Corner-Reticle Chapter Cards */
+  .cards-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  @media (min-width: 540px) {
+    .deck-shell.expanded .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 11px;
+    }
+  }
+
+  .tech-card {
+    position: relative;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 11px 13px;
+    box-shadow: inset 0 1px 0 rgba(56, 232, 255, 0.08), 0 10px 26px rgba(0, 0, 0, 0.45);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 8px;
+    transition: border-color 0.25s ease, transform 0.25s ease;
+  }
+  .tech-card::before,
+  .tech-card::after {
+    content: "";
+    position: absolute;
+    width: 11px;
+    height: 11px;
+    pointer-events: none;
+    z-index: 3;
+  }
+  .tech-card::before {
+    top: 4px;
+    left: 4px;
+    border-top: 1.5px solid var(--cyan);
+    border-left: 1.5px solid var(--cyan);
+    border-top-left-radius: 3px;
+  }
+  .tech-card::after {
+    bottom: 4px;
+    right: 4px;
+    border-bottom: 1.5px solid var(--gold);
+    border-right: 1.5px solid var(--gold);
+    border-bottom-right-radius: 3px;
+  }
+
+  .tech-card.locked {
+    border-style: dashed;
+    border-color: rgba(143, 168, 184, 0.24);
+    background: rgba(7, 13, 21, 0.56);
+    opacity: 0.72;
+  }
+  .tech-card.locked::before { border-color: rgba(143, 168, 184, 0.35); }
+  .tech-card.locked::after { border-color: rgba(143, 168, 184, 0.35); }
+
+  .ch-top {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .ch-code {
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    letter-spacing: 0.16em;
+    color: var(--cyan);
+  }
+  .ch-count {
+    font-family: var(--font-mono);
+    font-size: 9px;
+    color: var(--gold);
+    padding: 1px 6px;
+    border-radius: 99px;
+    border: 1px solid rgba(226, 183, 110, 0.34);
+    background: rgba(226, 183, 110, 0.08);
+  }
+
+  .ch-title {
+    font-family: var(--font-serif);
+    font-size: 16.5px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    color: #fff;
+    margin-top: 2px;
+    text-wrap: balance;
+  }
+  .ch-sub {
+    font-family: var(--font-serif);
+    font-size: 11px;
+    color: var(--gold);
+    margin-top: 2px;
+    letter-spacing: 0.04em;
+    text-wrap: balance;
+  }
+
+  .lab-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+  .lab-tag {
+    font-size: 10px;
+    color: var(--ink-dim);
+    padding: 2.5px 7px;
+    border-radius: 6px;
+    background: rgba(4, 10, 17, 0.85);
+    border: 1px solid rgba(56, 232, 255, 0.18);
+    white-space: nowrap;
+  }
+
+  .ch-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 7px;
+    margin-top: 2px;
+  }
+  .ch-btn-outline {
+    height: 32px;
+    border-radius: 9px;
+    border: 1px solid rgba(56, 232, 255, 0.32);
+    background: rgba(7, 17, 28, 0.88);
+    color: var(--ink);
+    font-family: var(--font-serif);
+    font-size: 11.5px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .ch-btn-outline:active { transform: scale(0.96); }
+
+  .ch-btn-enter {
+    height: 32px;
+    border-radius: 9px;
+    border: 1px solid rgba(56, 232, 255, 0.65);
+    background: linear-gradient(135deg, rgba(0, 184, 217, 0.34), rgba(10, 28, 44, 0.92));
+    color: #fff;
+    font-family: var(--font-serif);
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    cursor: pointer;
+    box-shadow: 0 0 14px rgba(56, 232, 255, 0.24);
+    transition: all 0.2s ease;
+  }
+  .ch-btn-enter:active { transform: scale(0.96); }
+
+  /* ==========================================================================
+     6. COMPACT FOOTER
+     ========================================================================== */
+  .portal-footer {
+    position: relative;
+    z-index: 25;
+    padding: 8px 14px max(10px, env(safe-area-inset-bottom));
+    border-top: 1px solid rgba(56, 232, 255, 0.16);
+    background: rgba(5, 10, 16, 0.94);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+  .footer-copy {
+    font-size: 9.8px;
+    color: var(--ink-muted);
+    letter-spacing: 0.05em;
+  }
+
+  /* ==========================================================================
+     7. HOLOGRAPHIC MODAL (10幕大纲 / 演示指南 — 光幕展开动效)
+     ========================================================================== */
+  .holo-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 80;
+    background: rgba(2, 6, 11, 0.8);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px 12px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.28s ease;
+  }
+  .holo-overlay.open {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .holo-modal {
+    position: relative;
+    width: 100%;
+    max-height: 85%;
+    background: linear-gradient(180deg, rgba(9, 19, 30, 0.98) 0%, rgba(5, 11, 18, 0.99) 100%);
+    border: 1px solid var(--cyan);
+    border-radius: 18px;
+    box-shadow: 0 0 42px rgba(56, 232, 255, 0.28), inset 0 0 24px rgba(0, 184, 217, 0.12);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    transform: scaleY(0.06) scaleX(0.92);
+    opacity: 0;
+    transition: transform 0.36s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.26s ease;
+  }
+  .holo-overlay.open .holo-modal {
+    transform: scaleY(1) scaleX(1);
+    opacity: 1;
+  }
+
+  .holo-laser-line {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--cyan), #fff, var(--gold), transparent);
+    box-shadow: 0 0 16px var(--cyan);
+    z-index: 5;
+  }
+
+  .holo-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 13px 15px 10px;
+    border-bottom: 1px solid rgba(56, 232, 255, 0.24);
+    background: rgba(0, 184, 217, 0.08);
+    flex-shrink: 0;
+  }
+  .holo-title {
+    font-family: var(--font-serif);
+    font-size: 14.5px;
+    font-weight: 700;
+    color: var(--cyan);
+    letter-spacing: 0.06em;
+  }
+  .holo-sub {
+    font-family: var(--font-mono);
+    font-size: 8.8px;
+    color: var(--gold);
+    letter-spacing: 0.14em;
+    margin-top: 2px;
+  }
+
+  .holo-body {
+    padding: 12px 14px 16px;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    font-size: 12px;
+    line-height: 1.62;
+    color: var(--ink);
+  }
+
+  .outline-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .outline-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 10px;
+    border-radius: 10px;
+    border: 1px solid rgba(56, 232, 255, 0.18);
+    background: rgba(7, 16, 26, 0.88);
+    color: var(--ink);
+    text-align: left;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .outline-item:active { transform: scale(0.98); }
+  .outline-item:hover {
+    border-color: var(--cyan);
+    background: rgba(0, 184, 217, 0.16);
+  }
+  .outline-num {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--cyan);
+    width: 22px;
+    flex-shrink: 0;
+  }
+  .outline-name {
+    font-family: var(--font-serif);
+    font-size: 12.5px;
+    flex: 1;
+    text-wrap: balance;
+  }
+  .outline-go {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--gold);
+    flex-shrink: 0;
+  }
+
+  .guide-box {
+    padding: 9px 11px;
+    border-radius: 10px;
+    border: 1px solid rgba(56, 232, 255, 0.22);
+    background: rgba(6, 15, 24, 0.85);
+    margin-bottom: 8px;
+  }
+  .guide-box h4 {
+    font-family: var(--font-serif);
+    font-size: 12.5px;
+    color: var(--gold);
+    margin-bottom: 4px;
+  }
+  .guide-box p {
+    font-size: 11.5px;
+    color: var(--ink-dim);
+    text-wrap: pretty;
+  }
+
+  /* Toast */
+  .toast {
+    position: absolute;
+    top: calc(max(12px, env(safe-area-inset-top)) + 44px);
+    left: 50%;
+    transform: translate(-50%, -6px);
+    z-index: 90;
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: rgba(7, 18, 28, 0.94);
+    border: 1px solid var(--cyan);
+    color: var(--cyan);
+    font-family: var(--font-serif);
+    font-size: 11px;
+    white-space: nowrap;
+    box-shadow: 0 0 18px rgba(56, 232, 255, 0.35);
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.28s ease;
+  }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+</style>
+</head>
+<body>
+<div class="theater-bg">
+  <div class="deck-shell" id="deckShell" role="application" aria-label="周易决策学课程全息总控大厅">
+
+    <!-- Seamless Abyss Transition Veil -->
+    <div id="portalVeil" aria-hidden="true">
+      <div class="veil-ring"></div>
+      <div class="veil-text" id="veilText">天工仪启航中…</div>
+    </div>
+
+    <!-- Ancient Bronze Cloud-Thunder & Celestial Orbit Backdrop -->
+    <svg class="ancient-backdrop-svg" viewBox="0 0 430 880" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <defs>
+        <pattern id="yunleiPattern" width="48" height="48" patternUnits="userSpaceOnUse">
+          <path d="M4 4 H44 V44 H12 V16 H34 V34 H22 V24 H28" fill="none" stroke="rgba(226,183,110,0.085)" stroke-width="0.8"/>
+          <circle cx="24" cy="24" r="1.2" fill="rgba(56,232,255,0.12)"/>
+        </pattern>
+        <radialGradient id="sheikahAura" cx="50%" cy="28%" r="58%">
+          <stop offset="0%" stop-color="rgba(0,184,217,0.16)"/>
+          <stop offset="60%" stop-color="rgba(5,11,18,0.02)"/>
+          <stop offset="100%" stop-color="rgba(5,8,13,0)"/>
+        </radialGradient>
+      </defs>
+      <rect width="430" height="880" fill="url(#yunleiPattern)"/>
+      <rect width="430" height="880" fill="url(#sheikahAura)"/>
+      <g transform="translate(215, 340)" opacity="0.5">
+        <circle r="195" fill="none" stroke="rgba(56,232,255,0.14)" stroke-width="0.9" stroke-dasharray="4 8"/>
+        <circle r="142" fill="none" stroke="rgba(226,183,110,0.12)" stroke-width="0.8"/>
+      </g>
+    </svg>
+    <canvas id="starBgCanvas"></canvas>
+    <div class="scanline-overlay"></div>
+    <canvas id="fxCanvas"></canvas>
+
+    <!-- ======================================================================
+         TOP HUD
+         ====================================================================== -->
+    <header class="top-chrome">
+      <div class="hud-row">
+        <div class="brand-head">
+          <!-- Exact LHT Red-Black Block Geometric Logo -->
+          <svg width="26" height="26" viewBox="0 0 100 100" aria-label="龍鶴堂徽标">
+            <rect width="100" height="100" rx="14" fill="#060A10" stroke="rgba(56,232,255,0.45)" stroke-width="3"/>
+            <rect x="13" y="26" width="15" height="62" fill="#FFFFFF"/>
+            <rect x="72" y="26" width="15" height="62" fill="#FFFFFF"/>
+            <rect x="13" y="45" width="74" height="14" fill="#FFFFFF"/>
+            <rect x="13" y="74" width="74" height="14" fill="#FFFFFF"/>
+            <rect x="13" y="11" width="15" height="15" fill="#D9382C"/>
+            <rect x="72" y="11" width="15" height="15" fill="#D9382C"/>
+          </svg>
+          <div>
+            <div class="brand-title">龍鶴堂 · 课程总览</div>
+            <div class="brand-sub">COURSE PORTAL</div>
+          </div>
+        </div>
+
+        <div class="hud-actions">
+          <button class="rune-pill active-cyan" id="sfxBtn" title="切换上古科技交互音效">
+            <span class="sfx-bars on" id="sfxBars"><span></span><span></span><span></span></span>
+            <span id="sfxLabel">音效</span>
+          </button>
+          <button class="rune-pill active-crimson" id="cinemaAllBtn" title="从第一章启动全套自动连播">
+            <span style="width:6px;height:6px;border-radius:50%;background:var(--gold);display:inline-block;"></span>
+            <span>全套连播</span>
+          </button>
+          <button class="rune-pill icon-pill desktop-only" id="expandBtn" title="切换宽屏剧场">⤢</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- ======================================================================
+         MAIN PORTAL STAGE
+         ====================================================================== -->
+    <main class="portal-main">
+
+      <!-- 1. Hero Visual -->
+      <section class="hero-block">
+        <div class="hero-emblem-wrap">
+          <div class="scanner-beam"></div>
+          <svg viewBox="0 0 220 220" width="136" height="136" style="overflow:visible;">
+            <g class="orbit-cw" opacity="0.72">
+              <circle cx="110" cy="110" r="102" fill="none" stroke="rgba(56,232,255,0.35)" stroke-width="1.1" stroke-dasharray="4 7"/>
+              <circle cx="110" cy="8" r="3.2" fill="#38E8FF"/>
+              <circle cx="110" cy="212" r="3.2" fill="#E2B76E"/>
+              <circle cx="8" cy="110" r="2.8" fill="#D9382C"/>
+              <circle cx="212" cy="110" r="2.8" fill="#38E8FF"/>
+            </g>
+            <g class="orbit-ccw" opacity="0.65">
+              <circle cx="110" cy="110" r="82" fill="none" stroke="rgba(226,183,110,0.38)" stroke-width="1" stroke-dasharray="14 6"/>
+              <polygon points="110,22 115,32 105,32" fill="#38E8FF"/>
+              <polygon points="110,198 115,188 105,188" fill="#E2B76E"/>
+            </g>
+            <g transform="translate(60, 60)">
+              <rect width="100" height="100" rx="14" fill="#04070B" stroke="rgba(56,232,255,0.5)" stroke-width="1.8"/>
+              <rect class="logo-seg l-left" x="13" y="26" width="15" height="62" fill="#FFFFFF"/>
+              <rect class="logo-seg l-right" x="72" y="26" width="15" height="62" fill="#FFFFFF"/>
+              <rect class="logo-seg l-mid" x="13" y="45" width="74" height="14" fill="#FFFFFF"/>
+              <rect class="logo-seg l-bot" x="13" y="74" width="74" height="14" fill="#FFFFFF"/>
+              <rect class="logo-seg l-red1" x="13" y="11" width="15" height="15" fill="#D9382C"/>
+              <rect class="logo-seg l-red2" x="72" y="11" width="15" height="15" fill="#D9382C"/>
+            </g>
+          </svg>
+        </div>
+
+        <h1 class="hero-title">周易决策学</h1>
+        <div class="hero-badge">全息交互演示系列</div>
+        <div class="hero-sub-en">I CHING DECISION SCIENCE · INTERACTIVE EDITION</div>
+        <div class="hero-sub-author">主讲 · 王仙之</div>
+      </section>
+
+      <!-- 2. Smart Resume Banner (Dynamic via localStorage: lht_last_visit) -->
+      <div class="resume-banner" id="resumeBanner" role="button" tabindex="0">
+        <div class="resume-left">
+          <span class="resume-icon">↺</span>
+          <span class="resume-text" id="resumeText">继续上次演易：第一章 · 第 01 幕</span>
+        </div>
+        <button class="resume-close" id="resumeCloseBtn" title="收起续播提示" aria-label="收起续播提示">✕</button>
+      </div>
+
+      <!-- 3. Interactive Chapter Cards -->
+      <section class="cards-grid" id="cardsGrid">
+        <!-- Chapter 01 -->
+        <article class="tech-card">
+          <div>
+            <div class="ch-top">
+              <span class="ch-code">CH.01 · IC01.HTML</span>
+              <span class="ch-count">10 幕演易</span>
+            </div>
+            <h2 class="ch-title">第一章 · 易学的基础</h2>
+            <div class="ch-sub">观象授时 · 河洛八卦 · 律吕五行</div>
+          </div>
+          <div class="lab-tags">
+            <span class="lab-tag">十二消息卦天球</span>
+            <span class="lab-tag">五行双极能量仪</span>
+            <span class="lab-tag">苍龙六宿银河星图</span>
+          </div>
+          <div class="ch-actions">
+            <button class="ch-btn-outline" data-outline="ch1">❖ 10幕大纲</button>
+            <button class="ch-btn-enter" data-enter="ic01.html" data-label="第一章 · 易学的基础">进入 ↗</button>
+          </div>
+        </article>
+
+        <!-- Chapter 02 -->
+        <article class="tech-card">
+          <div>
+            <div class="ch-top">
+              <span class="ch-code">CH.02 · IC02.HTML</span>
+              <span class="ch-count">10 幕演易</span>
+            </div>
+            <h2 class="ch-title">第二章 · 占筮的原理</h2>
+            <div class="ch-sub">潜意识算力 · 实相时空 · 大衍坍缩</div>
+          </div>
+          <div class="lab-tags">
+            <span class="lab-tag">六大脑波示波器</span>
+            <span class="lab-tag">实相三层与轨迹树</span>
+            <span class="lab-tag">四营大衍演易台</span>
+          </div>
+          <div class="ch-actions">
+            <button class="ch-btn-outline" data-outline="ch2">❖ 10幕大纲</button>
+            <button class="ch-btn-enter" data-enter="ic02.html" data-label="第二章 · 占筮的原理">进入 ↗</button>
+          </div>
+        </article>
+
+        <!-- Chapter 03 -->
+        <article class="tech-card">
+          <div>
+            <div class="ch-top">
+              <span class="ch-code">CH.03 · IC03.HTML</span>
+              <span class="ch-count">10 幕演易</span>
+            </div>
+            <h2 class="ch-title">第三章 · 吉凶的规则</h2>
+            <div class="ch-sub">比应承乘 · 错综卦变 · 泰否物理场</div>
+          </div>
+          <div class="lab-tags">
+            <span class="lab-tag">64卦六爻演武场</span>
+            <span class="lab-tag">冰期退潮与卦变弧</span>
+            <span class="lab-tag">泰否粒子与算力仪</span>
+          </div>
+          <div class="ch-actions">
+            <button class="ch-btn-outline" data-outline="ch3">❖ 10幕大纲</button>
+            <button class="ch-btn-enter" data-enter="ic03.html" data-label="第三章 · 吉凶的规则">进入 ↗</button>
+          </div>
+        </article>
+
+        <!-- Chapter 04 Locked Slot -->
+        <article class="tech-card locked" id="lockedSlot" style="cursor:pointer;">
+          <div>
+            <div class="ch-top">
+              <span class="ch-code" style="color:var(--ink-muted);">CH.04 · LOCKED</span>
+              <span class="ch-count" style="color:var(--ink-muted);border-color:rgba(143,168,184,0.28);">敬请期待</span>
+            </div>
+            <h2 class="ch-title" style="color:var(--ink-dim);">第四章 · 实战演易</h2>
+            <div class="ch-sub" style="color:var(--ink-muted);">六十四卦推演 · 现代决策实战案例</div>
+          </div>
+          <div style="font-size:10.5px;color:var(--ink-muted);display:flex;align-items:center;justify-content:space-between;">
+            <span>❖ 天工仪扩展槽位已预留</span>
+            <span style="font-family:var(--font-mono);font-size:9.5px;">STANDBY</span>
+          </div>
+        </article>
+      </section>
+
+    </main>
+
+    <!-- ======================================================================
+         COMPACT FOOTER
+         ====================================================================== -->
+    <footer class="portal-footer">
+      <span class="footer-copy">© 2024 龍鶴堂風水事務所 · 下元甲辰</span>
+      <button class="rune-pill" id="guideBtn" style="height:26px;font-size:10.5px;">❖ 演示指南</button>
+    </footer>
+
+    <!-- ======================================================================
+         HOLOGRAPHIC MODAL (10幕大纲 / 演示指南)
+         ====================================================================== -->
+    <div class="holo-overlay" id="holoOverlay" role="dialog" aria-modal="true">
+      <div class="holo-modal">
+        <div class="holo-laser-line"></div>
+        <div class="holo-head">
+          <div>
+            <div class="holo-title" id="holoTitle">章节全息大纲</div>
+            <div class="holo-sub" id="holoSub">DIRECT SLIDE ACCESS</div>
+          </div>
+          <button class="rune-pill icon-pill" id="closeHoloBtn" aria-label="关闭弹窗">✕</button>
+        </div>
+        <div class="holo-body" id="holoBody"></div>
+      </div>
+    </div>
+
+    <div class="toast" id="toastEl"></div>
+  </div>
+</div>
+
+<!-- ==========================================================================
+     PURE NATIVE JAVASCRIPT — SFX + STARDUST + VFX + PORTAL ROUTER
+     ========================================================================== -->
+<script>
+(function () {
+  'use strict';
+
+  /* ==========================================================================
+     1. STORAGE KEYS & CHAPTER OUTLINE DATA
+     ========================================================================== */
+  const STORAGE_SFX = 'lht_sfx';
+  const STORAGE_EXPANDED = 'lht_expanded';
+  const STORAGE_LAST = 'lht_last_visit';
+
+  const CHAPTERS = {
+    ch1: {
+      file: 'ic01.html',
+      title: '第一章 · 易学的基础',
+      sub: 'CH.01 · 点击任意一幕直达演讲',
+      slides: [
+        '启仪 · 易学的基础',
+        '观象授时与十二消息卦',
+        '一阴一阳之谓道',
+        '爻象、三才与八卦生成树',
+        '先天为体，后天为用',
+        '立表测影与五行时空',
+        '日廷九宫与五音十二律',
+        '洛书演化与史前八角纹',
+        '河图真源 · 苍龙与天河',
+        '终极合龙 · 先天配洛书'
+      ]
+    },
+    ch2: {
+      file: 'ic02.html',
+      title: '第二章 · 占筮的原理',
+      sub: 'CH.02 · 点击任意一幕直达演讲',
+      slides: [
+        '启仪 · 占筮的原理',
+        '模拟宇宙的二进制语言',
+        '顶级硬件与落后操作系统',
+        '潜意识算力与深度学习',
+        '跨维度意识跃迁与脑波谱',
+        '中有密法、净土调频与禅行',
+        '代码层渲染层与轨迹森林',
+        '跨文明共识与两次觉醒',
+        '梅花易数与时空采样',
+        '大衍筮法 · 量子坍缩演易台'
+      ]
+    },
+    ch3: {
+      file: 'ic03.html',
+      title: '第三章 · 吉凶的规则',
+      sub: 'CH.03 · 点击任意一幕直达演讲',
+      slides: [
+        '启仪 · 吉凶的规则',
+        '时位之衡与九级断语仪',
+        '六爻互动演武场',
+        '取象取义与《天水讼》',
+        '卦序密码与洪荒纪年',
+        '变卦与卦变 · 消息演化',
+        '趋势之眼 · 泰否动能',
+        '破局心法 · 残局与直觉',
+        '欺骗大脑的 Bug · 算力唤醒',
+        '易圣镜鉴与实战决胜台'
+      ]
+    }
+  };
+
+  /* ==========================================================================
+     2. ANCIENT-TECH SFX ENGINE (STRICTLY ZERO BGM)
+     ========================================================================== */
+  class AncientTechSFX {
+    constructor() {
+      this.ctx = null;
+      this.enabled = true;
+      try {
+        const saved = localStorage.getItem(STORAGE_SFX);
+        if (saved === '0') this.enabled = false;
+      } catch (e) {}
+      this.barsEl = document.getElementById('sfxBars');
+    }
+
+    ensureCtx() {
+      if (!this.enabled) return null;
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return null;
+        if (!this.ctx) this.ctx = new AC();
+        if (this.ctx.state === 'suspended') this.ctx.resume();
+        this._pulseBars();
+        return this.ctx;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    _pulseBars() {
+      if (!this.barsEl) return;
+      this.barsEl.classList.remove('pulse');
+      void this.barsEl.offsetWidth;
+      this.barsEl.classList.add('pulse');
+    }
+
+    playBoot() {
+      const ctx = this.ensureCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      [146.83, 220.00].forEach((f, idx) => {
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(f, now);
+        g.gain.setValueAtTime(0.0001, now);
+        g.gain.linearRampToValueAtTime(idx === 0 ? 0.15 : 0.08, now + 0.03);
+        g.gain.exponentialRampToValueAtTime(0.0005, now + 1.1);
+        osc.connect(g); g.connect(ctx.destination);
+        osc.start(now); osc.stop(now + 1.15);
+      });
+      [587.33, 880.00, 1174.66, 1567.98].forEach((f, i) => {
+        const t = now + 0.03 + i * 0.055;
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(f, t);
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.linearRampToValueAtTime(0.085 - i * 0.012, t + 0.01);
+        g.gain.exponentialRampToValueAtTime(0.0005, t + 0.38);
+        osc.connect(g); g.connect(ctx.destination);
+        osc.start(t); osc.stop(t + 0.42);
+      });
+    }
+
+    playRuneClick(pitchMult = 1.0) {
+      const ctx = this.ensureCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const base = 780 * pitchMult;
+      const o = ctx.createOscillator();
+      const g = ctx.createGain();
+      o.type = 'sine';
+      o.frequency.setValueAtTime(base * 0.88, now);
+      o.frequency.exponentialRampToValueAtTime(base * 1.24, now + 0.045);
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.linearRampToValueAtTime(0.11, now + 0.006);
+      g.gain.exponentialRampToValueAtTime(0.0005, now + 0.22);
+      o.connect(g); g.connect(ctx.destination);
+      o.start(now); o.stop(now + 0.24);
+    }
+
+    playScrollOpen() {
+      const ctx = this.ensureCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      [587.33, 880.00, 1318.51].forEach((f, i) => {
+        const t = now + 0.04 + i * 0.035;
+        const o = ctx.createOscillator();
+        const g = ctx.createGain();
+        o.type = 'sine';
+        o.frequency.setValueAtTime(f, t);
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.linearRampToValueAtTime(0.075, t + 0.01);
+        g.gain.exponentialRampToValueAtTime(0.0005, t + 0.36);
+        o.connect(g); g.connect(ctx.destination);
+        o.start(t); o.stop(t + 0.4);
+      });
+    }
+
+    playScrollClose() {
+      const ctx = this.ensureCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      [880.00, 523.25].forEach((f, i) => {
+        const t = now + i * 0.05;
+        const o = ctx.createOscillator();
+        const g = ctx.createGain();
+        o.type = 'sine';
+        o.frequency.setValueAtTime(f, t);
+        g.gain.setValueAtTime(0.07, t);
+        g.gain.exponentialRampToValueAtTime(0.0005, t + 0.16);
+        o.connect(g); g.connect(ctx.destination);
+        o.start(t); o.stop(t + 0.18);
+      });
+    }
+  }
+
+  const sfx = new AncientTechSFX();
+
+  /* ==========================================================================
+     3. LIGHTWEIGHT STARDUST BACKGROUND & CLICK RIPPLE VFX CANVASES
+     ========================================================================== */
+  const deckShell = document.getElementById('deckShell');
+  const starCanvas = document.getElementById('starBgCanvas');
+  const starCtx = starCanvas.getContext('2d');
+  const fxCanvas = document.getElementById('fxCanvas');
+  const fxCtx = fxCanvas.getContext('2d');
+
+  let shellW = 432, shellH = 880;
+  const bgStars = Array.from({ length: 46 }, () => ({
+    x: Math.random(),
+    y: Math.random(),
+    vy: -0.00018 - Math.random() * 0.00032,
+    r: 0.7 + Math.random() * 1.4,
+    phase: Math.random() * Math.PI * 2,
+    col: Math.random() > 0.72 ? '#E2B76E' : '#38E8FF'
+  }));
+  const ripples = [];
+  const dust = [];
+
+  function resizeCanvases() {
+    const rect = deckShell.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    shellW = rect.width;
+    shellH = rect.height;
+
+    starCanvas.width = shellW * dpr;
+    starCanvas.height = shellH * dpr;
+    starCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    fxCanvas.width = shellW * dpr;
+    fxCanvas.height = shellH * dpr;
+    fxCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  function spawnRuneBurst(clientX, clientY, warm = false) {
+    const rect = deckShell.getBoundingClientRect();
+    const x = clientX - rect.left;
+    const y = clientY - rect.top;
+    const color = warm ? '#FF6B35' : '#38E8FF';
+    ripples.push({ x, y, r: 6, maxR: 46, alpha: 0.95, color, rot: Math.random() * Math.PI });
+    ripples.push({ x, y, r: 2, maxR: 28, alpha: 0.85, color: '#E2B76E', rot: -Math.random() * Math.PI });
+    for (let i = 0; i < 10; i++) {
+      const ang = (Math.PI * 2 * i) / 10 + (Math.random() - 0.5) * 0.4;
+      const spd = 0.7 + Math.random() * 1.6;
+      dust.push({
+        x, y,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd - 0.9,
+        size: 1.4 + Math.random() * 1.8,
+        alpha: 1,
+        color: i % 3 === 0 ? '#E2B76E' : color
+      });
+    }
+  }
+
+  let tick = 0;
+  function animateLoop() {
+    requestAnimationFrame(animateLoop);
+    tick += 0.025;
+
+    // 1. Background floating stardust
+    starCtx.clearRect(0, 0, shellW, shellH);
+    bgStars.forEach(s => {
+      s.y += s.vy;
+      if (s.y < -0.02) { s.y = 1.02; s.x = Math.random(); }
+      const alpha = 0.16 + 0.38 * (0.5 + 0.5 * Math.sin(tick + s.phase));
+      starCtx.globalAlpha = alpha;
+      starCtx.fillStyle = s.col;
+      starCtx.beginPath();
+      starCtx.arc(s.x * shellW, s.y * shellH, s.r, 0, Math.PI * 2);
+      starCtx.fill();
+    });
+    starCtx.globalAlpha = 1;
+
+    // 2. Foreground click VFX
+    if (!ripples.length && !dust.length) return;
+    fxCtx.clearRect(0, 0, shellW, shellH);
+    for (let i = ripples.length - 1; i >= 0; i--) {
+      const rp = ripples[i];
+      rp.r += (rp.maxR - rp.r) * 0.14 + 0.6;
+      rp.alpha -= 0.042;
+      rp.rot += 0.04;
+      if (rp.alpha <= 0) { ripples.splice(i, 1); continue; }
+      fxCtx.save();
+      fxCtx.translate(rp.x, rp.y);
+      fxCtx.rotate(rp.rot);
+      fxCtx.globalAlpha = rp.alpha;
+      fxCtx.strokeStyle = rp.color;
+      fxCtx.lineWidth = 1.4;
+      fxCtx.beginPath();
+      fxCtx.arc(0, 0, rp.r, 0, Math.PI * 2);
+      fxCtx.stroke();
+      fxCtx.restore();
+    }
+    for (let i = dust.length - 1; i >= 0; i--) {
+      const p = dust[i];
+      p.x += p.vx; p.y += p.vy; p.vy -= 0.03; p.alpha -= 0.032;
+      if (p.alpha <= 0) { dust.splice(i, 1); continue; }
+      fxCtx.globalAlpha = p.alpha;
+      fxCtx.fillStyle = p.color;
+      fxCtx.beginPath();
+      fxCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+      fxCtx.fill();
+    }
+    fxCtx.globalAlpha = 1;
+  }
+
+  deckShell.addEventListener('pointerdown', (e) => {
+    const target = e.target.closest('button, .resume-banner, .outline-item, #lockedSlot');
+    if (target) {
+      const isWarm = target.classList.contains('active-crimson') || target.id === 'cinemaAllBtn';
+      spawnRuneBurst(e.clientX, e.clientY, isWarm);
+    }
+  }, { passive: true });
+
+  /* ==========================================================================
+     4. UI CONTROLS, TOAST, SEAMLESS PORTAL TRANSITION & RESUME BANNER
+     ========================================================================== */
+  const toastEl = document.getElementById('toastEl');
+  const portalVeil = document.getElementById('portalVeil');
+  const veilText = document.getElementById('veilText');
+  let toastTimer = null;
+
+  function showToast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2000);
+  }
+
+  function navigateTo(url, label = '正在启动天工仪…', useBootSfx = true) {
+    if (!url || typeof url !== 'string') {
+      showToast('目标章节路径未配置');
+      return;
+    }
+
+    veilText.textContent = label;
+    if (useBootSfx) sfx.playBoot();
+    else sfx.playRuneClick(1.1);
+    portalVeil.classList.remove('hidden');
+
+    // 检测是否处于标准网页或本地文件环境（about:srcdoc / blob: 沙盒无法解析相对路径）
+    const proto = window.location.protocol;
+    const isStandardHost = (proto === 'http:' || proto === 'https:' || proto === 'file:');
+    let resolvedUrl = null;
+
+    if (isStandardHost) {
+      try {
+        resolvedUrl = new URL(url, window.location.href).href;
+      } catch (err) {
+        resolvedUrl = null;
+      }
+    }
+
+    setTimeout(() => {
+      if (resolvedUrl) {
+        try {
+          window.location.assign(resolvedUrl);
+          return;
+        } catch (err) {
+          // 捕获受限环境下的跳转异常，回退至友好提示
+        }
+      }
+      // 沙盒预览模式：自动揭开转场幕布并提示目标地址，避免报错或卡死
+      portalVeil.classList.add('hidden');
+      showToast(`预览沙盒：部署同目录后将直达 ${url}`);
+    }, 280);
+  }
+
+  // Sync SFX UI
+  const sfxBtn = document.getElementById('sfxBtn');
+  const sfxBars = document.getElementById('sfxBars');
+  const sfxLabel = document.getElementById('sfxLabel');
+  function syncSfxUI() {
+    sfxBtn.classList.toggle('active-cyan', sfx.enabled);
+    sfxBars.classList.toggle('on', sfx.enabled);
+    sfxBars.classList.toggle('off', !sfx.enabled);
+    sfxLabel.textContent = sfx.enabled ? '音效' : '静音';
+  }
+  syncSfxUI();
+
+  sfxBtn.addEventListener('click', () => {
+    sfx.enabled = !sfx.enabled;
+    try { localStorage.setItem(STORAGE_SFX, sfx.enabled ? '1' : '0'); } catch (e) {}
+    syncSfxUI();
+    if (sfx.enabled) { sfx.playRuneClick(1.1); showToast('上古科技音效已开启'); }
+    else showToast('已切换为静音模式');
+  });
+
+  // Sync Desktop Expand State
+  const expandBtn = document.getElementById('expandBtn');
+  try {
+    if (localStorage.getItem(STORAGE_EXPANDED) === '1') {
+      deckShell.classList.add('expanded');
+    }
+  } catch (e) {}
+  expandBtn.addEventListener('click', () => {
+    sfx.playRuneClick(1.15);
+    const isExp = deckShell.classList.toggle('expanded');
+    try { localStorage.setItem(STORAGE_EXPANDED, isExp ? '1' : '0'); } catch (e) {}
+    setTimeout(resizeCanvases, 460);
+  });
+
+  // Full Cinema Chain Button
+  document.getElementById('cinemaAllBtn').addEventListener('click', () => {
+    navigateTo('ic01.html?cinema=1', '启动全套自动连播 · 第一章', true);
+  });
+
+  // Chapter Direct Entry Buttons
+  document.querySelectorAll('[data-enter]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      navigateTo(btn.dataset.enter, `进入 ${btn.dataset.label}`, true);
+    });
+  });
+
+  // Locked Chapter 04 Slot
+  document.getElementById('lockedSlot').addEventListener('click', () => {
+    sfx.playRuneClick(0.7);
+    showToast('第四章《实战演易》天工仪槽位已预留，敬请期待');
+  });
+
+  // Smart Resume Banner (localStorage: lht_last_visit)
+  const resumeBanner = document.getElementById('resumeBanner');
+  const resumeText = document.getElementById('resumeText');
+  let resumeTargetUrl = null;
+
+  function initResumeBanner() {
+    try {
+      const raw = localStorage.getItem(STORAGE_LAST);
+      if (!raw) return;
+      const data = JSON.parse(raw);
+      if (!data || !data.file) return;
+      const chMap = { 'ic01.html': '第一章', 'ic02.html': '第二章', 'ic03.html': '第三章' };
+      const chName = data.chLabel || chMap[data.file] || '上次章节';
+      const slideNum = (typeof data.slide === 'number' ? data.slide : 0) + 1;
+      const padNum = String(slideNum).padStart(2, '0');
+      resumeText.textContent = `继续上次演易：${chName} · 第 ${padNum} 幕`;
+      resumeTargetUrl = `${data.file}?slide=${slideNum - 1}`;
+      resumeBanner.classList.add('visible');
+    } catch (e) {}
+  }
+
+  resumeBanner.addEventListener('click', (e) => {
+    if (e.target.closest('#resumeCloseBtn')) return;
+    if (resumeTargetUrl) navigateTo(resumeTargetUrl, '正在恢复上次演易进度…', true);
+  });
+
+  document.getElementById('resumeCloseBtn').addEventListener('click', (e) => {
+    e.stopPropagation();
+    sfx.playScrollClose();
+    resumeBanner.classList.remove('visible');
+  });
+
+  /* ==========================================================================
+     5. HOLOGRAPHIC MODAL (10幕大纲 / 演示指南)
+     ========================================================================== */
+  const holoOverlay = document.getElementById('holoOverlay');
+  const holoTitle = document.getElementById('holoTitle');
+  const holoSub = document.getElementById('holoSub');
+  const holoBody = document.getElementById('holoBody');
+
+  function openHolo(title, sub, html) {
+    holoTitle.textContent = title;
+    holoSub.textContent = sub;
+    holoBody.innerHTML = html;
+    holoBody.scrollTop = 0;
+    holoOverlay.classList.add('open');
+    sfx.playScrollOpen();
+  }
+
+  function closeHolo() {
+    if (!holoOverlay.classList.contains('open')) return;
+    holoOverlay.classList.remove('open');
+    sfx.playScrollClose();
+  }
+
+  document.getElementById('closeHoloBtn').addEventListener('click', closeHolo);
+  holoOverlay.addEventListener('click', (e) => { if (e.target === holoOverlay) closeHolo(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeHolo(); });
+
+  // Open Chapter 10-Slide Outline
+  document.querySelectorAll('[data-outline]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const ch = CHAPTERS[btn.dataset.outline];
+      if (!ch) return;
+      const listHtml = `<div class="outline-list">` + ch.slides.map((name, idx) => {
+        const num = String(idx + 1).padStart(2, '0');
+        return `<button class="outline-item" data-jump="${ch.file}?slide=${idx}" data-jlabel="${ch.title} · 第${num}幕">
+          <span class="outline-num">${num}</span>
+          <span class="outline-name">${name}</span>
+          <span class="outline-go">直达 ↗</span>
+        </button>`;
+      }).join('') + `</div>`;
+
+      openHolo(`${ch.title} · 10幕大纲`, ch.sub, listHtml);
+
+      holoBody.querySelectorAll('[data-jump]').forEach(item => {
+        item.addEventListener('click', () => {
+          navigateTo(item.dataset.jump, item.dataset.jlabel, false);
+        });
+      });
+    });
+  });
+
+  // Open Presentation Guide
+  document.getElementById('guideBtn').addEventListener('click', () => {
+    const guideHtml = `
+      <div class="guide-box">
+        <h4>⌨ 翻页与手势操控</h4>
+        <p>桌面端支持键盘 <strong>← / →</strong> 方向键或 <strong>PageUp / PageDown</strong> 翻页，点击右上角 <strong>⤢</strong> 可切换 720px 宽屏演示剧场；移动端支持自然左右滑屏。</p>
+      </div>
+      <div class="guide-box">
+        <h4>✦ 全套连播与单幕直达</h4>
+        <p>点击顶部「全套连播」可从第一章启动自动演易放映；点击任意章节卡片的「❖ 10幕大纲」，可一步直达指定幕数进行精准跳讲。</p>
+      </div>
+      <div class="guide-box">
+        <h4>❖ 独立章节分享与状态记忆</h4>
+        <p>三章均为独立零依赖 HTML 文件（<code>ic01.html</code> / <code>ic02.html</code> / <code>ic03.html</code>），可直接单独发送给学员；音效开关、宽屏状态与上次阅读进度会自动跨章记忆。</p>
+      </div>
+    `;
+    openHolo('天工仪 · 演示操作指南', 'PRESENTATION & NAVIGATION GUIDE', guideHtml);
+  });
+
+  /* ==========================================================================
+     6. INITIALIZATION
+     ========================================================================== */
+  window.addEventListener('resize', resizeCanvases);
+  window.addEventListener('pageshow', () => {
+    portalVeil.classList.add('hidden');
+  });
+
+  window.onload = function () {
+    resizeCanvases();
+    animateLoop();
+    initResumeBanner();
+    requestAnimationFrame(() => {
+      document.body.classList.add('ready');
+      setTimeout(() => portalVeil.classList.add('hidden'), 120);
+    });
+  };
+})();
+</script>
+</body>
+</html>
