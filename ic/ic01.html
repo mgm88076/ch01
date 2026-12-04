@@ -1700,11 +1700,11 @@
           <button class="seg-btn" data-s5mode="liuzi">乾坤六子·斜线</button>
         </div>
 
-        <div class="tech-card reveal d3" style="flex:1;display:flex;flex-direction:column;justify-content:space-between;" data-no-swipe="true">
-          <div style="flex:1;min-height:214px;display:flex;align-items:center;justify-content:center;">
-            <svg id="s5CompassSvg" viewBox="0 0 320 232" style="width:100%;max-width:320px;height:auto;max-height:232px;display:block;overflow:visible;"></svg>
+        <div class="tech-card reveal d3" style="flex:1;display:flex;flex-direction:column;justify-content:space-between;padding:10px 10px 12px;" data-no-swipe="true">
+          <div style="flex:1;min-height:296px;display:flex;align-items:center;justify-content:center;padding:2px 0;">
+            <svg id="s5CompassSvg" viewBox="0 0 360 350" style="width:100%;max-width:386px;height:auto;max-height:376px;display:block;overflow:visible;"></svg>
           </div>
-          <div id="s5Readout" style="padding:7px 10px;border-radius:9px;background:rgba(5,12,20,0.88);border:1px solid rgba(56,232,255,0.28);font-size:11px;line-height:1.48;color:var(--ink);">
+          <div id="s5Readout" style="margin-top:6px;padding:9px 12px;border-radius:10px;background:rgba(5,12,20,0.9);border:1px solid rgba(56,232,255,0.32);font-size:13px;line-height:1.58;color:var(--ink);">
             <strong style="color:var(--cyan);">乾卦（先天名：天）：</strong>纯阳至盛，“天地定位”，居夏至阳极，为震→离→兑→乾阳长阴消之顶点。
           </div>
         </div>
@@ -3172,48 +3172,48 @@
   // Keyed by trigram so each node smoothly glides between Early & Later Heaven slots
   const GUA_COMPASS = [
     {
-      name:'乾', nat:'天', xtSlot:0, htSlot:3, isYang:true, role:'老父', roleFull:'老父·阳',
+      name:'乾', sym:'☰', nat:'天', xtSlot:0, htSlot:3, isYang:true, role:'老父', roleFull:'老父·阳',
       xtInfo:'纯阳至盛，“天地定位”，居夏至阳极，为震→离→兑→乾阳长阴消之顶点。',
       htInfo:'西北 · 入夜/冬初：战乎乾，天地间阴阳相薄、交替转换。'
     },
     {
-      name:'巽', nat:'风', xtSlot:1, htSlot:7, isYang:false, role:'长女', roleFull:'长女·阴',
+      name:'巽', sym:'☴', nat:'风', xtSlot:1, htSlot:7, isYang:false, role:'长女', roleFull:'长女·阴',
       xtInfo:'一阴初生，“雷风相薄”，开启右侧巽→坎→艮→坤阴长阳消之序。',
       htInfo:'东南 · 上午/春夏：齐乎巽，阳光渐强，万物洁齐茁壮生长。'
     },
     {
-      name:'坎', nat:'水', xtSlot:2, htSlot:4, isYang:true, role:'中男', roleFull:'中男·阳',
+      name:'坎', sym:'☵', nat:'水', xtSlot:2, htSlot:4, isYang:true, role:'中男', roleFull:'中男·阳',
       xtInfo:'阴气渐盛，“水火不相射”，对应秋分节令，寒暑平分。',
       htInfo:'正北 · 深夜/冬至：劳乎坎，万物伏藏休养，蓄势待发。'
     },
     {
-      name:'艮', nat:'山', xtSlot:3, htSlot:5, isYang:true, role:'少男', roleFull:'少男·阳',
+      name:'艮', sym:'☶', nat:'山', xtSlot:3, htSlot:5, isYang:true, role:'少男', roleFull:'少男·阳',
       xtInfo:'二阴在下、一阳居上，“山泽通气”，阳气渐趋收敛归藏。',
       htInfo:'东北 · 黎明/冬春：成言乎艮，终结旧周期、孕育新起点。'
     },
     {
-      name:'坤', nat:'地', xtSlot:4, htSlot:1, isYang:false, role:'老母', roleFull:'老母·阴',
+      name:'坤', sym:'☷', nat:'地', xtSlot:4, htSlot:1, isYang:false, role:'老母', roleFull:'老母·阴',
       xtInfo:'纯阴极寒，“天地定位”，居冬至阴极，亦是一阳复始之基。',
       htInfo:'西南 · 午后/夏秋：致役乎坤，大地养育万物走向成熟。'
     },
     {
-      name:'震', nat:'雷', xtSlot:5, htSlot:6, isYang:true, role:'长男', roleFull:'长男·阳',
+      name:'震', sym:'☳', nat:'雷', xtSlot:5, htSlot:6, isYang:true, role:'长男', roleFull:'长男·阳',
       xtInfo:'一阳初动于下，“雷风相薄”，开启左侧阳气生发之路。',
       htInfo:'正东 · 日出/春分：帝出乎震，万物萌发、生机初现。'
     },
     {
-      name:'离', nat:'火', xtSlot:6, htSlot:0, isYang:false, role:'中女', roleFull:'中女·阴',
+      name:'离', sym:'☲', nat:'火', xtSlot:6, htSlot:0, isYang:false, role:'中女', roleFull:'中女·阴',
       xtInfo:'光明初显，“水火不相射”，对应春分节令，阳气升发。',
       htInfo:'正南 · 正午/夏至：光明最盛，“圣人南面而听天下，向明而治”。'
     },
     {
-      name:'兑', nat:'泽', xtSlot:7, htSlot:2, isYang:false, role:'少女', roleFull:'少女·阴',
+      name:'兑', sym:'☱', nat:'泽', xtSlot:7, htSlot:2, isYang:false, role:'少女', roleFull:'少女·阴',
       xtInfo:'二阳在下、一阴在上，“山泽通气”，阳气充盈将极。',
       htInfo:'正西 · 傍晚/正秋：说言乎兑，秋收喜悦，光线渐趋柔和。'
     }
   ];
 
-  const S5_CX = 160, S5_CY = 116, S5_R = 80;
+  const S5_CX = 180, S5_CY = 175, S5_R = 128;
   let curS5Mode = 'xiantian';
   let activeS5Gua = '乾';
   let s5AnimFrame = null;
@@ -3252,30 +3252,39 @@
       const pt = s5PolarXY(ang, S5_R);
       nodesHtml += `
         <g class="s5-node" data-gua="${g.name}" data-interactive="true" transform="translate(${pt.x.toFixed(1)}, ${pt.y.toFixed(1)})" style="cursor:pointer;">
-          <circle class="s5-bg" cx="0" cy="0" r="17" fill="rgba(8,16,26,0.94)" stroke="rgba(56,232,255,0.4)" stroke-width="1.2"/>
-          <text class="s5-title" x="0" y="1" text-anchor="middle" fill="#FFFFFF" font-family="serif" font-size="11.5" font-weight="700">${g.name}</text>
-          <text class="s5-sub" x="0" y="11.5" text-anchor="middle" fill="#8FA8B8" font-family="serif" font-size="8">${g.nat}</text>
+          <circle class="s5-bg" cx="0" cy="0" r="32" fill="rgba(8,16,26,0.95)" stroke="rgba(56,232,255,0.45)" stroke-width="1.5"/>
+          <text class="s5-sym" x="0" y="-12" text-anchor="middle" fill="${g.isYang ? '#38E8FF' : '#E2B76E'}" font-size="14">${g.sym}</text>
+          <text class="s5-title" x="0" y="6" text-anchor="middle" fill="#FFFFFF" font-family="serif" font-size="17" font-weight="700">${g.name}</text>
+          <text class="s5-sub" x="0" y="21.5" text-anchor="middle" fill="#E2B76E" font-family="serif" font-size="12" font-weight="600">${g.nat}</text>
         </g>`;
     });
 
     s5CompassSvg.innerHTML = `
-      <circle cx="${S5_CX}" cy="${S5_CY}" r="${S5_R}" fill="none" stroke="rgba(56,232,255,0.22)" stroke-dasharray="4 5"/>
+      <circle cx="${S5_CX}" cy="${S5_CY}" r="${S5_R}" fill="none" stroke="rgba(56,232,255,0.24)" stroke-width="1.2" stroke-dasharray="5 6"/>
+      <circle cx="${S5_CX}" cy="${S5_CY}" r="91" fill="none" stroke="rgba(226,183,110,0.14)" stroke-width="1" stroke-dasharray="3 5"/>
       <g id="s5OverlayXt" style="transition:opacity 0.55s ease;">
-        <path d="M 108 168 C 72 132, 82 60, 160 36 C 238 60, 248 132, 212 168" fill="none" stroke="rgba(56,232,255,0.42)" stroke-width="1.5" stroke-dasharray="4 3"/>
-        <text x="${S5_CX}" y="${S5_CY - 45}" text-anchor="middle" fill="rgba(226,183,110,0.68)" font-family="serif" font-size="8">夏至</text>
-        <text x="${S5_CX}" y="${S5_CY + 51}" text-anchor="middle" fill="rgba(56,232,255,0.68)" font-family="serif" font-size="8">冬至</text>
-        <text x="${S5_CX - 50}" y="${S5_CY + 3}" text-anchor="middle" fill="rgba(226,183,110,0.65)" font-family="serif" font-size="8">春分</text>
-        <text x="${S5_CX + 50}" y="${S5_CY + 3}" text-anchor="middle" fill="rgba(56,232,255,0.65)" font-family="serif" font-size="8">秋分</text>
+        <path d="M 114 241 A 93 93 0 0 1 180 82" fill="none" stroke="rgba(56,232,255,0.5)" stroke-width="1.8" stroke-dasharray="5 4"/>
+        <path d="M 246 109 A 93 93 0 0 1 180 268" fill="none" stroke="rgba(226,183,110,0.5)" stroke-width="1.8" stroke-dasharray="5 4"/>
+        <text x="${S5_CX}" y="103" text-anchor="middle" fill="#E2B76E" font-family="serif" font-size="12.5" font-weight="600">夏至</text>
+        <text x="${S5_CX}" y="255" text-anchor="middle" fill="#38E8FF" font-family="serif" font-size="12.5" font-weight="600">冬至</text>
+        <text x="104" y="179" text-anchor="middle" fill="#E2B76E" font-family="serif" font-size="12.5" font-weight="600">春分</text>
+        <text x="256" y="179" text-anchor="middle" fill="#38E8FF" font-family="serif" font-size="12.5" font-weight="600">秋分</text>
       </g>
       <g id="s5OverlayLz" style="opacity:0;pointer-events:none;transition:opacity 0.55s ease;">
-        <line x1="66" y1="80" x2="254" y2="152" stroke="#FF6B35" stroke-width="2" stroke-dasharray="5 3"/>
-        <text x="86" y="73" fill="#E2B76E" font-size="8.5" font-family="serif">日出后·四阴卦</text>
-        <text x="234" y="166" text-anchor="end" fill="#38E8FF" font-size="8.5" font-family="serif">日落后·四阳卦</text>
+        <line x1="36" y1="115" x2="324" y2="235" stroke="#FF6B35" stroke-width="2.4" stroke-dasharray="6 4"/>
+        <g transform="translate(216, 100)">
+          <rect x="-46" y="-11" width="92" height="22" rx="11" fill="rgba(5,12,20,0.9)" stroke="rgba(226,183,110,0.55)" stroke-width="1"/>
+          <text x="0" y="4" text-anchor="middle" fill="#E2B76E" font-size="11.5" font-family="serif" font-weight="600">日出后·四阴卦</text>
+        </g>
+        <g transform="translate(144, 250)">
+          <rect x="-46" y="-11" width="92" height="22" rx="11" fill="rgba(5,12,20,0.9)" stroke="rgba(56,232,255,0.55)" stroke-width="1"/>
+          <text x="0" y="4" text-anchor="middle" fill="#38E8FF" font-size="11.5" font-family="serif" font-weight="600">日落后·四阳卦</text>
+        </g>
       </g>
       <g id="s5TrailsLayer" style="pointer-events:none;"></g>
-      <circle cx="${S5_CX}" cy="${S5_CY}" r="37" fill="rgba(6,14,23,0.92)" stroke="rgba(226,183,110,0.38)" stroke-width="1.1"/>
-      <text id="s5CenterTitle" x="${S5_CX}" y="${S5_CY - 3}" text-anchor="middle" fill="#38E8FF" font-family="serif" font-size="11" font-weight="700">先天八卦</text>
-      <text id="s5CenterSub" x="${S5_CX}" y="${S5_CY + 12}" text-anchor="middle" fill="#8FA8B8" font-family="serif" font-size="8.5">先天名 · 天时消息</text>
+      <circle cx="${S5_CX}" cy="${S5_CY}" r="56" fill="rgba(6,14,23,0.94)" stroke="rgba(226,183,110,0.45)" stroke-width="1.4"/>
+      <text id="s5CenterTitle" x="${S5_CX}" y="${S5_CY - 4}" text-anchor="middle" fill="#38E8FF" font-family="serif" font-size="17" font-weight="700">先天八卦</text>
+      <text id="s5CenterSub" x="${S5_CX}" y="${S5_CY + 17}" text-anchor="middle" fill="#B5CBD8" font-family="serif" font-size="11.5">先天名·天时消息</text>
       <g id="s5NodesLayer">${nodesHtml}</g>
     `;
 
@@ -3300,14 +3309,17 @@
       const isAct = g.name === activeS5Gua;
       const bg = nodeEl.querySelector('.s5-bg');
       const sub = nodeEl.querySelector('.s5-sub');
+      const sym = nodeEl.querySelector('.s5-sym');
       const strokeCol = isAct
         ? '#FFFFFF'
-        : (isLz ? (g.isYang ? '#38E8FF' : '#E2B76E') : (isXt ? (g.isYang ? 'rgba(56,232,255,0.5)' : 'rgba(226,183,110,0.5)') : 'rgba(56,232,255,0.42)'));
+        : (isLz ? (g.isYang ? '#38E8FF' : '#E2B76E') : (isXt ? (g.isYang ? 'rgba(56,232,255,0.58)' : 'rgba(226,183,110,0.58)') : 'rgba(56,232,255,0.48)'));
 
-      bg.setAttribute('r', isAct ? '19.5' : '17');
-      bg.setAttribute('fill', isAct ? 'rgba(0,184,217,0.32)' : 'rgba(8,16,26,0.94)');
+      bg.setAttribute('r', isAct ? '35' : '32');
+      bg.setAttribute('fill', isAct ? 'rgba(0,184,217,0.34)' : 'rgba(8,16,26,0.95)');
       bg.setAttribute('stroke', strokeCol);
-      bg.setAttribute('stroke-width', isAct ? '2' : '1.2');
+      bg.setAttribute('stroke-width', isAct ? '2.4' : '1.4');
+
+      if (sym) sym.setAttribute('fill', isAct ? '#FFFFFF' : (g.isYang ? '#38E8FF' : '#E2B76E'));
 
       if (isXt) {
         sub.textContent = g.nat; // 先天名：天、地、雷、风、山、泽、水、火
@@ -3317,7 +3329,7 @@
         sub.setAttribute('fill', isAct ? '#FFFFFF' : (g.isYang ? '#38E8FF' : '#E2B76E'));
       } else {
         sub.textContent = COMPASS_DIRS[g.htSlot].dir;
-        sub.setAttribute('fill', isAct ? '#38E8FF' : '#8FA8B8');
+        sub.setAttribute('fill', isAct ? '#38E8FF' : '#B5CBD8');
       }
     });
 
@@ -3355,7 +3367,7 @@
     overlayLz.style.opacity = mode === 'liuzi' ? '1' : '0';
 
     const finalTitle = mode === 'xiantian' ? '先天八卦' : (mode === 'houtian' ? '后天八卦' : '乾坤六子');
-    const finalSub = mode === 'xiantian' ? '先天名 · 天时消息' : (mode === 'houtian' ? '上南下北 · 地利方位' : '日出四阴 · 日落四阳');
+    const finalSub = mode === 'xiantian' ? '先天名·天时消息' : (mode === 'houtian' ? '上南下北·地利方位' : '日出四阴·日落四阳');
 
     // Check whether actual positional migration is needed (先天 <-> 后天/六子)
     const needsGlide = animate && ((prevMode === 'xiantian') !== (mode === 'xiantian'));
@@ -3379,13 +3391,13 @@
       return;
     }
 
-    // Prepare smooth double-orbit migration (阳卦外轨 +9px, 阴卦内轨 -9px)
+    // Prepare smooth double-orbit migration (阳卦外轨 +13px, 阴卦内轨 -13px)
     const plan = GUA_COMPASS.map(g => {
       const fromAng = s5NodeState[g.name].ang;
       const toSlot = mode === 'xiantian' ? g.xtSlot : g.htSlot;
       const toAng = COMPASS_DIRS[toSlot].ang;
       const delta = s5ShortestDelta(fromAng, toAng);
-      const swell = g.isYang ? 9.5 : -9.5;
+      const swell = g.isYang ? 13 : -13;
       return { g, fromAng, toAng, delta, swell };
     });
 
@@ -3394,11 +3406,11 @@
       const isAct = p.g.name === activeS5Gua;
       const col = isAct ? '#FFFFFF' : (p.g.isYang ? '#38E8FF' : '#E2B76E');
       const d = buildS5ArcPath(p.fromAng, p.delta, S5_R, p.swell);
-      return `<path d="${d}" fill="none" stroke="${col}" stroke-width="${isAct ? 2.1 : 1.1}" stroke-dasharray="${isAct ? 'none' : '3 3'}" opacity="${isAct ? 0.85 : 0.42}"/>`;
+      return `<path d="${d}" fill="none" stroke="${col}" stroke-width="${isAct ? 2.6 : 1.4}" stroke-dasharray="${isAct ? 'none' : '4 3'}" opacity="${isAct ? 0.88 : 0.45}"/>`;
     }).join('');
 
     centerTitle.textContent = mode === 'xiantian' ? '后天 → 先天' : '先天 → 后天';
-    centerSub.textContent = '八卦动态演进落位中…';
+    centerSub.textContent = '八卦动态演进中…';
     if (withSound) sfx.playCollapseLock();
 
     const duration = 860;
